@@ -84,7 +84,11 @@ const MapPicker = ({ value, onChange, height = "300px" }) => {
     setPos(latlng);
     const addr = await reverseGeocode(latlng);
     setAddress(addr);
-    onChange?.({ coordinates: [latlng.lng, latlng.lat], address: addr });
+    onChange?.({
+      type: "Point",
+      coordinates: [latlng.lng, latlng.lat],
+      address: addr,
+    });
   };
 
   const handleGPS = () => {

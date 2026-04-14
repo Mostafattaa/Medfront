@@ -95,7 +95,12 @@ const ProfilePage = () => {
     onDrop: ([file]) => file && avatarMut.mutate(file),
   });
 
-  const onSubmit = (data) => updateMut.mutate({ ...data, isAvailable });
+  const onSubmit = (data) =>
+    updateMut.mutate({
+      ...data,
+      isAvailable,
+      location: data.location ? { ...data.location, type: "Point" } : undefined,
+    });
 
   if (isLoading) return <LoadingSpinner fullPage />;
 
