@@ -182,7 +182,7 @@ const ProfilePage = () => {
                   Age
                 </label>
                 <input
-                  {...register("age")}
+                  {...register("age", { valueAsNumber: true })}
                   type="number"
                   className="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:border-primary outline-none text-sm transition"
                 />

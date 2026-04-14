@@ -5,7 +5,20 @@ import {
   RiDropLine,
   RiTestTubeLine,
   RiInformationLine,
+  RiMapPinLine,
+  RiTimeLine,
+  RiAlertLine,
 } from "react-icons/ri";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  getBloodBoard,
+  acceptBloodBoardRequest,
+  getProfile,
+} from "../api/user.api";
+import useAuthStore from "../store/authStore";
+import toast from "react-hot-toast";
+import LoadingSpinner from "../components/shared/LoadingSpinner";
+import EmptyState from "../components/shared/EmptyState";
 
 const BLOOD_TYPES = ["O-", "O+", "A-", "A+", "B-", "B+", "AB-", "AB+"];
 
@@ -62,11 +75,52 @@ const ELIGIBILITY_RULES = [
 
 export default function BloodFinderPage() {
   const [selected, setSelected] = useState(null);
+  const { user: storeUser } = useAuthStore();
+  const qc = useQueryClient();
+
+  // Fetch live board data
+  const { data: boardData, isLoading: boardLoading } = useQuery({
+    queryKey: ["blood-board"],
+    queryFn: () =>
+      getBloodBoard({
+        lat: storeUser?.location?.coordinates?.[1],
+        lng: storeUser?.location?.coordinates?.[0],
+        radius: 30, // 30km radius
+      }),
+    refetchInterval: 30000,
+  });
+
+  // Fetch user profile for eligibility/compatibility checks
+  const { data: profileData } = useQuery({
+    queryKey: ["profile"],
+    queryFn: getProfile,
+  });
+  const user = profileData?.data || storeUser;
+
+  const acceptMut = useMutation({
+    mutationFn: acceptBloodBoardRequest,
+    onSuccess: () => {
+      qc.invalidateQueries(["blood-board"]);
+      qc.invalidateQueries(["my-requests"]);
+      toast.success(
+        "Request accepted! Check your notifications for next steps.",
+      );
+    },
+    error: (e) =>
+      toast.error(e.response?.data?.message || "Failed to accept request"),
+  });
 
   const abo = selected ? toABO(selected) : null;
   const donateTo = selected ? BLOOD_DONATE_TO[selected] : [];
   const receiveFrom = selected ? BLOOD_RECEIVE_FROM[selected] : [];
   const plasmaDonateTo = abo ? PLASMA_DONATE_TO[abo] || [] : [];
+
+  const requests = Array.isArray(boardData) ? boardData : [];
+
+  const checkCompatibility = (donorType, patientType) => {
+    if (!donorType || !patientType) return false;
+    return BLOOD_DONATE_TO[donorType]?.includes(patientType);
+  };
 
   return (
     <div className="min-h-screen bg-gray-50 font-sans">
@@ -180,13 +234,127 @@ export default function BloodFinderPage() {
               </div>
             </div>
           )}
+        </div>
+      </section>
 
-          {!selected && (
-            <div className="mt-8 flex items-center gap-3 bg-blue-50 border border-blue-100 rounded-2xl p-5 text-blue-700">
-              <RiInformationLine size={20} className="flex-shrink-0" />
-              <p className="text-sm font-medium">
-                Select a blood type above to see your full compatibility chart.
+      {/* Live Blood Board Section */}
+      <section className="py-12 px-6">
+        <div className="max-w-3xl mx-auto">
+          <div className="flex items-center justify-between mb-8">
+            <div>
+              <h2 className="text-2xl font-black text-gray-900">
+                Live Blood Board
+              </h2>
+              <p className="text-gray-500 text-sm">
+                Urgent requests from donors near you
               </p>
+            </div>
+            <div className="text-right">
+              <span className="text-[10px] font-black uppercase text-gray-400 block mb-1">
+                Status
+              </span>
+              <div className="flex items-center gap-1.5 text-green-600 font-bold text-xs bg-green-50 px-3 py-1 rounded-full">
+                <div className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse" />
+                Live Polling
+              </div>
+            </div>
+          </div>
+
+          {boardLoading ? (
+            <LoadingSpinner />
+          ) : requests.length === 0 ? (
+            <EmptyState
+              icon={RiDropLine}
+              title="Board is Clear"
+              message="No pending blood requests in your area right now."
+            />
+          ) : (
+            <div className="grid gap-4">
+              {requests.map((req) => {
+                const isCompatible = checkCompatibility(
+                  user?.bloodType,
+                  req.bloodType,
+                );
+                const isEligible = user?.bloodEligible;
+                const canAccept =
+                  isCompatible && isEligible && req.status === "Pending";
+
+                return (
+                  <div
+                    key={req._id}
+                    className={`bg-white rounded-2xl p-5 border shadow-sm transition-all hover:shadow-md flex flex-col md:flex-row gap-5 items-start md:items-center justify-between ${req.isUrgent ? "border-red-100 ring-4 ring-red-50" : "border-slate-100"}`}
+                  >
+                    <div className="flex items-center gap-4">
+                      <div
+                        className={`w-14 h-14 rounded-2xl flex flex-col items-center justify-center shrink-0 ${req.isUrgent ? "bg-red-600 text-white" : "bg-slate-100 text-slate-700"}`}
+                      >
+                        <span className="text-xs font-black uppercase leading-none opacity-80 decoration-slate-900 underline-offset-1">
+                          Type
+                        </span>
+                        <span className="text-xl font-black">
+                          {req.bloodType}
+                        </span>
+                      </div>
+                      <div>
+                        <div className="flex items-center gap-2 mb-1">
+                          <h4 className="font-black text-slate-800">
+                            {req.userId?.firstName || "Anonymous"}{" "}
+                            {req.userId?.lastName?.[0]}.
+                          </h4>
+                          {req.isUrgent && (
+                            <span className="bg-red-100 text-red-600 text-[10px] font-black px-2 py-0.5 rounded uppercase">
+                              Urgent
+                            </span>
+                          )}
+                        </div>
+                        <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-400">
+                          <div className="flex items-center gap-1">
+                            <RiMapPinLine size={14} className="text-primary" />
+                            {req.location?.address || "Nearby Location"}
+                          </div>
+                          <div className="flex items-center gap-1">
+                            <RiTimeLine size={14} />
+                            {new Date(req.createdAt).toLocaleDateString()}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="w-full md:w-auto flex flex-col items-end gap-2">
+                      {!isCompatible && user?.bloodType && (
+                        <p className="text-[10px] text-orange-600 font-bold bg-orange-50 px-2 py-0.5 rounded italic">
+                          Incompatible with your {user.bloodType}
+                        </p>
+                      )}
+
+                      {!isEligible && user?.bloodEligible === false && (
+                        <p className="text-[10px] text-red-600 font-black bg-red-50 px-2 py-0.5 rounded">
+                          Rest Period Active
+                        </p>
+                      )}
+
+                      <button
+                        onClick={() => acceptMut.mutate(req._id)}
+                        disabled={!canAccept || acceptMut.isPending}
+                        className={`w-full md:w-auto px-6 py-2.5 rounded-xl font-black text-sm transition-all shadow-sm flex items-center justify-center gap-2
+                          ${
+                            canAccept
+                              ? "bg-primary text-white hover:bg-red-700 hover:scale-105 active:scale-95"
+                              : "bg-slate-100 text-slate-400 cursor-not-allowed opacity-60"
+                          }
+                        `}
+                      >
+                        {acceptMut.isPending
+                          ? "Processing..."
+                          : canAccept
+                            ? "Accept Request"
+                            : "Cannot Accept"}
+                        {canAccept && <RiArrowRightLine size={16} />}
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           )}
         </div>

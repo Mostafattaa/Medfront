@@ -135,7 +135,10 @@ const MedicalRecordPage = () => {
           <Field label="Date of Birth">
             <Input
               type="date"
-              {...register("dateOfBirth", { required: true })}
+              {...register("dateOfBirth", {
+                required: true,
+                valueAsDate: true,
+              })}
             />
           </Field>
           <Field label="Gender">
@@ -155,11 +158,17 @@ const MedicalRecordPage = () => {
             <Input
               type="number"
               step="0.1"
-              {...register("weight", { required: true })}
+              {...register("weight", {
+                required: true,
+                valueAsNumber: true,
+              })}
             />
           </Field>
           <Field label="Height (cm)">
-            <Input type="number" {...register("height")} />
+            <Input
+              type="number"
+              {...register("height", { valueAsNumber: true })}
+            />
           </Field>
         </Section>
 
@@ -178,28 +187,49 @@ const MedicalRecordPage = () => {
             </select>
           </Field>
           <Field label="Hemoglobin (g/dL)">
-            <Input type="number" step="0.1" {...register("hemoglobin")} />
+            <Input
+              type="number"
+              step="0.1"
+              {...register("hemoglobin", { valueAsNumber: true })}
+            />
           </Field>
         </Section>
 
         <Section title="Plasma Info" color="border-[#8a30b0]">
           <Field label="Protein Level (g/dL)">
-            <Input type="number" step="0.1" {...register("proteinLevel")} />
+            <Input
+              type="number"
+              step="0.1"
+              {...register("proteinLevel", { valueAsNumber: true })}
+            />
           </Field>
         </Section>
 
         <Section title="Vitals" color="border-orange-400">
           <Field label="Systolic BP (mmHg)">
-            <Input type="number" {...register("bloodPressureSystolic")} />
+            <Input
+              type="number"
+              {...register("bloodPressureSystolic", { valueAsNumber: true })}
+            />
           </Field>
           <Field label="Diastolic BP (mmHg)">
-            <Input type="number" {...register("bloodPressureDiastolic")} />
+            <Input
+              type="number"
+              {...register("bloodPressureDiastolic", { valueAsNumber: true })}
+            />
           </Field>
           <Field label="Pulse (bpm)">
-            <Input type="number" {...register("pulse")} />
+            <Input
+              type="number"
+              {...register("pulse", { valueAsNumber: true })}
+            />
           </Field>
           <Field label="Temperature (°C)">
-            <Input type="number" step="0.1" {...register("temperature")} />
+            <Input
+              type="number"
+              step="0.1"
+              {...register("temperature", { valueAsNumber: true })}
+            />
           </Field>
         </Section>
 
@@ -217,10 +247,16 @@ const MedicalRecordPage = () => {
 
         <Section title="Donation History" color="border-teal-500">
           <Field label="Last Blood Donation">
-            <Input type="date" {...register("lastBloodDonationDate")} />
+            <Input
+              type="date"
+              {...register("lastBloodDonationDate", { valueAsDate: true })}
+            />
           </Field>
           <Field label="Last Plasma Donation">
-            <Input type="date" {...register("lastPlasmaDonationDate")} />
+            <Input
+              type="date"
+              {...register("lastPlasmaDonationDate", { valueAsDate: true })}
+            />
           </Field>
         </Section>
 
