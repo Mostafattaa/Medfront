@@ -143,7 +143,7 @@ const ProfilePage = () => {
             </div>
           )}
 
-          <div className="mt-4 w-full">
+          <div className="mt-4 w-full space-y-3">
             <div className="flex items-center justify-between p-3 bg-slate-50 rounded-xl">
               <span className="text-sm font-semibold text-slate-600">
                 Available to Donate
@@ -160,6 +160,46 @@ const ProfilePage = () => {
                 />
               </button>
             </div>
+
+            {/* Eligibility Banner */}
+            {user?.hasMedicalRecord && (
+              <div
+                className={`p-3 rounded-xl border text-left ${user.bloodEligible ? "bg-green-50 border-green-100" : "bg-amber-50 border-amber-100"}`}
+              >
+                <div className="flex items-center gap-2 mb-1">
+                  <div
+                    className={`w-2 h-2 rounded-full ${user.bloodEligible ? "bg-green-500" : "bg-amber-500"}`}
+                  />
+                  <span
+                    className={`text-xs font-bold uppercase tracking-wider ${user.bloodEligible ? "text-green-700" : "text-amber-700"}`}
+                  >
+                    {user.bloodEligible ? "Eligible" : "Not Eligible"}
+                  </span>
+                </div>
+                <p className="text-[11px] leading-tight text-slate-600">
+                  {user.bloodEligible
+                    ? "You meet all health requirements to donate blood."
+                    : user.bloodEligibilityReason}
+                </p>
+
+                {user.nextBloodEligibleDate && (
+                  <div className="mt-2 pt-2 border-t border-amber-100 flex items-center justify-between">
+                    <span className="text-[10px] font-bold text-amber-600 uppercase">
+                      Next Donation
+                    </span>
+                    <span className="text-[11px] font-black text-amber-700">
+                      {new Date(user.nextBloodEligibleDate).toLocaleDateString(
+                        "en-EG",
+                        {
+                          day: "numeric",
+                          month: "short",
+                        },
+                      )}
+                    </span>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         </div>
 
