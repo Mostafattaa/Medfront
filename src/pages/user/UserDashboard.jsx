@@ -14,7 +14,6 @@ import {
   RiHeartPulseLine,
   RiAlertLine,
   RiArrowRightLine,
-  RiAddLine,
   RiCloseLine,
 } from "react-icons/ri";
 import { MdBloodtype } from "react-icons/md";
@@ -123,7 +122,7 @@ const UserDashboard = () => {
             <span className="text-primary">{user?.firstName || "User"}</span>
           </h1>
           <p className="text-slate-400 text-sm mt-0.5">
-            Here's your donation overview
+            Here&apos;s your donation overview
           </p>
         </div>
         {user?.bloodType && <MdBloodtype size={28} className="text-primary" />}

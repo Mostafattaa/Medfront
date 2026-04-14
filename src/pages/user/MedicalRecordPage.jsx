@@ -1,46 +1,66 @@
-﻿import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { useForm } from 'react-hook-form'
-import { getMedicalRecord, saveMedicalRecord, updateMedicalRecord } from '../../api/user.api'
-import LoadingSpinner from '../../components/shared/LoadingSpinner.jsx'
-import { RiSaveLine, RiCheckLine, RiCloseLine } from 'react-icons/ri'
-import toast from 'react-hot-toast'
+﻿import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useForm } from "react-hook-form";
+import {
+  getMedicalRecord,
+  saveMedicalRecord,
+  updateMedicalRecord,
+} from "../../api/user.api";
+import LoadingSpinner from "../../components/shared/LoadingSpinner.jsx";
+import { RiSaveLine, RiCheckLine } from "react-icons/ri";
+import toast from "react-hot-toast";
 
-const BLOOD_TYPES = ['O-','O+','A-','A+','B-','B+','AB-','AB+']
+const BLOOD_TYPES = ["O-", "O+", "A-", "A+", "B-", "B+", "AB-", "AB+"];
 
 const Section = ({ title, color, children }) => (
   <div className="bg-white rounded-xl shadow-sm overflow-hidden">
     <div className={`px-6 py-3 border-l-4 ${color}`}>
-      <h3 className="font-black text-sm uppercase tracking-wider text-slate-600">{title}</h3>
+      <h3 className="font-black text-sm uppercase tracking-wider text-slate-600">
+        {title}
+      </h3>
     </div>
-    <div className="p-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">{children}</div>
+    <div className="p-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      {children}
+    </div>
   </div>
-)
+);
 
 const Field = ({ label, children }) => (
   <div>
-    <label className="block text-xs font-bold text-slate-400 uppercase tracking-wide mb-1.5">{label}</label>
+    <label className="block text-xs font-bold text-slate-400 uppercase tracking-wide mb-1.5">
+      {label}
+    </label>
     {children}
   </div>
-)
+);
 
 const Input = (props) => (
-  <input {...props} className="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:border-primary outline-none text-sm transition bg-white" />
-)
+  <input
+    {...props}
+    className="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:border-primary outline-none text-sm transition bg-white"
+  />
+);
 
 const MedicalRecordPage = () => {
-  const qc = useQueryClient()
-  const { data, isLoading } = useQuery({ queryKey: ['medical-record'], queryFn: getMedicalRecord })
-  const record = data?.data
+  const qc = useQueryClient();
+  const { data, isLoading } = useQuery({
+    queryKey: ["medical-record"],
+    queryFn: getMedicalRecord,
+  });
+  const record = data?.data;
 
-  const { register, handleSubmit } = useForm({ values: record || {} })
+  const { register, handleSubmit } = useForm({ values: record || {} });
 
   const saveMut = useMutation({
-    mutationFn: (d) => record ? updateMedicalRecord(d) : saveMedicalRecord(d),
-    onSuccess: () => { qc.invalidateQueries(['medical-record']); qc.invalidateQueries(['eligibility']); toast.success('Medical record saved') },
-    onError: (e) => toast.error(e.response?.data?.message || 'Save failed'),
-  })
+    mutationFn: (d) => (record ? updateMedicalRecord(d) : saveMedicalRecord(d)),
+    onSuccess: () => {
+      qc.invalidateQueries(["medical-record"]);
+      qc.invalidateQueries(["eligibility"]);
+      toast.success("Medical record saved");
+    },
+    onError: (e) => toast.error(e.response?.data?.message || "Save failed"),
+  });
 
-  if (isLoading) return <LoadingSpinner fullPage />
+  if (isLoading) return <LoadingSpinner fullPage />;
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
@@ -56,32 +76,73 @@ const MedicalRecordPage = () => {
       {/* Auto-calculated eligibility */}
       {record && (
         <div className="grid md:grid-cols-2 gap-4">
-          <div className={`rounded-xl p-4 border-l-4 ${record.bloodEligible ? 'bg-green-50 border-green-400' : 'bg-red-50 border-red-400'}`}>
-            <p className="text-xs font-black uppercase tracking-wider text-slate-500 mb-1">Blood Eligibility</p>
-            <p className={`font-bold ${record.bloodEligible ? 'text-green-700' : 'text-red-600'}`}>
-              {record.bloodEligible ? 'Eligible' : 'Not Eligible'}
+          <div
+            className={`rounded-xl p-4 border-l-4 ${record.bloodEligible ? "bg-green-50 border-green-400" : "bg-red-50 border-red-400"}`}
+          >
+            <p className="text-xs font-black uppercase tracking-wider text-slate-500 mb-1">
+              Blood Eligibility
             </p>
-            {record.bloodEligibilityReason && <p className="text-xs text-slate-500 mt-1">{record.bloodEligibilityReason}</p>}
-            {record.nextBloodEligibleDate && <p className="text-xs text-slate-400 mt-1">Next eligible: {new Date(record.nextBloodEligibleDate).toLocaleDateString()}</p>}
+            <p
+              className={`font-bold ${record.bloodEligible ? "text-green-700" : "text-red-600"}`}
+            >
+              {record.bloodEligible ? "Eligible" : "Not Eligible"}
+            </p>
+            {record.bloodEligibilityReason && (
+              <p className="text-xs text-slate-500 mt-1">
+                {record.bloodEligibilityReason}
+              </p>
+            )}
+            {record.nextBloodEligibleDate && (
+              <p className="text-xs text-slate-400 mt-1">
+                Next eligible:{" "}
+                {new Date(record.nextBloodEligibleDate).toLocaleDateString()}
+              </p>
+            )}
           </div>
-          <div className={`rounded-xl p-4 border-l-4 ${record.plasmaEligible ? 'bg-purple-50 border-purple-400' : 'bg-slate-50 border-slate-300'}`}>
-            <p className="text-xs font-black uppercase tracking-wider text-slate-500 mb-1">Plasma Eligibility</p>
-            <p className={`font-bold ${record.plasmaEligible ? 'text-purple-700' : 'text-slate-500'}`}>
-              {record.plasmaEligible ? `Eligible — up to ${record.plasmaAllowedVolumeML}ml` : 'Not Eligible'}
+          <div
+            className={`rounded-xl p-4 border-l-4 ${record.plasmaEligible ? "bg-purple-50 border-purple-400" : "bg-slate-50 border-slate-300"}`}
+          >
+            <p className="text-xs font-black uppercase tracking-wider text-slate-500 mb-1">
+              Plasma Eligibility
             </p>
-            {record.plasmaEligibilityReason && <p className="text-xs text-slate-500 mt-1">{record.plasmaEligibilityReason}</p>}
-            {record.nextPlasmaEligibleDate && <p className="text-xs text-slate-400 mt-1">Next eligible: {new Date(record.nextPlasmaEligibleDate).toLocaleDateString()}</p>}
+            <p
+              className={`font-bold ${record.plasmaEligible ? "text-purple-700" : "text-slate-500"}`}
+            >
+              {record.plasmaEligible
+                ? `Eligible — up to ${record.plasmaAllowedVolumeML}ml`
+                : "Not Eligible"}
+            </p>
+            {record.plasmaEligibilityReason && (
+              <p className="text-xs text-slate-500 mt-1">
+                {record.plasmaEligibilityReason}
+              </p>
+            )}
+            {record.nextPlasmaEligibleDate && (
+              <p className="text-xs text-slate-400 mt-1">
+                Next eligible:{" "}
+                {new Date(record.nextPlasmaEligibleDate).toLocaleDateString()}
+              </p>
+            )}
           </div>
         </div>
       )}
 
-      <form onSubmit={handleSubmit(d => saveMut.mutate(d))} className="space-y-4">
+      <form
+        onSubmit={handleSubmit((d) => saveMut.mutate(d))}
+        className="space-y-4"
+      >
         <Section title="Demographics" color="border-[#0060a8]">
           <Field label="Date of Birth">
-            <Input type="date" {...register('dateOfBirth', { required: true })} />
+            <Input
+              type="date"
+              {...register("dateOfBirth", { required: true })}
+            />
           </Field>
           <Field label="Gender">
-            <select {...register('gender', { required: true })} className="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:border-primary outline-none text-sm bg-white">
+            <select
+              {...register("gender", { required: true })}
+              className="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:border-primary outline-none text-sm bg-white"
+            >
               <option value="">Select</option>
               <option value="Male">Male</option>
               <option value="Female">Female</option>
@@ -90,54 +151,92 @@ const MedicalRecordPage = () => {
         </Section>
 
         <Section title="Biometrics" color="border-green-500">
-          <Field label="Weight (kg)"><Input type="number" step="0.1" {...register('weight', { required: true })} /></Field>
-          <Field label="Height (cm)"><Input type="number" {...register('height')} /></Field>
+          <Field label="Weight (kg)">
+            <Input
+              type="number"
+              step="0.1"
+              {...register("weight", { required: true })}
+            />
+          </Field>
+          <Field label="Height (cm)">
+            <Input type="number" {...register("height")} />
+          </Field>
         </Section>
 
         <Section title="Blood Info" color="border-[#b7131a]">
           <Field label="Blood Type">
-            <select {...register('bloodType', { required: true })} className="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:border-primary outline-none text-sm bg-white">
+            <select
+              {...register("bloodType", { required: true })}
+              className="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:border-primary outline-none text-sm bg-white"
+            >
               <option value="">Select</option>
-              {BLOOD_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
+              {BLOOD_TYPES.map((t) => (
+                <option key={t} value={t}>
+                  {t}
+                </option>
+              ))}
             </select>
           </Field>
-          <Field label="Hemoglobin (g/dL)"><Input type="number" step="0.1" {...register('hemoglobin')} /></Field>
+          <Field label="Hemoglobin (g/dL)">
+            <Input type="number" step="0.1" {...register("hemoglobin")} />
+          </Field>
         </Section>
 
         <Section title="Plasma Info" color="border-[#8a30b0]">
-          <Field label="Protein Level (g/dL)"><Input type="number" step="0.1" {...register('proteinLevel')} /></Field>
+          <Field label="Protein Level (g/dL)">
+            <Input type="number" step="0.1" {...register("proteinLevel")} />
+          </Field>
         </Section>
 
         <Section title="Vitals" color="border-orange-400">
-          <Field label="Systolic BP (mmHg)"><Input type="number" {...register('bloodPressureSystolic')} /></Field>
-          <Field label="Diastolic BP (mmHg)"><Input type="number" {...register('bloodPressureDiastolic')} /></Field>
-          <Field label="Pulse (bpm)"><Input type="number" {...register('pulse')} /></Field>
-          <Field label="Temperature (°C)"><Input type="number" step="0.1" {...register('temperature')} /></Field>
+          <Field label="Systolic BP (mmHg)">
+            <Input type="number" {...register("bloodPressureSystolic")} />
+          </Field>
+          <Field label="Diastolic BP (mmHg)">
+            <Input type="number" {...register("bloodPressureDiastolic")} />
+          </Field>
+          <Field label="Pulse (bpm)">
+            <Input type="number" {...register("pulse")} />
+          </Field>
+          <Field label="Temperature (°C)">
+            <Input type="number" step="0.1" {...register("temperature")} />
+          </Field>
         </Section>
 
         <Section title="Medical History" color="border-slate-400">
           <div className="md:col-span-2 lg:col-span-3">
             <Field label="Chronic Diseases / Notes">
-              <textarea {...register('chronicDiseases')} rows={3}
-                className="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:border-primary outline-none text-sm transition resize-none" />
+              <textarea
+                {...register("chronicDiseases")}
+                rows={3}
+                className="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:border-primary outline-none text-sm transition resize-none"
+              />
             </Field>
           </div>
         </Section>
 
         <Section title="Donation History" color="border-teal-500">
-          <Field label="Last Blood Donation"><Input type="date" {...register('lastBloodDonationDate')} /></Field>
-          <Field label="Last Plasma Donation"><Input type="date" {...register('lastPlasmaDonationDate')} /></Field>
+          <Field label="Last Blood Donation">
+            <Input type="date" {...register("lastBloodDonationDate")} />
+          </Field>
+          <Field label="Last Plasma Donation">
+            <Input type="date" {...register("lastPlasmaDonationDate")} />
+          </Field>
         </Section>
 
         <div className="flex justify-end">
-          <button type="submit" disabled={saveMut.isPending}
-            className="flex items-center gap-2 bg-primary text-white font-bold px-8 py-3 rounded-xl hover:opacity-90 transition disabled:opacity-60 shadow-lg shadow-red-900/20">
-            <RiSaveLine size={18} /> {saveMut.isPending ? 'Saving...' : 'Save Medical Record'}
+          <button
+            type="submit"
+            disabled={saveMut.isPending}
+            className="flex items-center gap-2 bg-primary text-white font-bold px-8 py-3 rounded-xl hover:opacity-90 transition disabled:opacity-60 shadow-lg shadow-red-900/20"
+          >
+            <RiSaveLine size={18} />{" "}
+            {saveMut.isPending ? "Saving..." : "Save Medical Record"}
           </button>
         </div>
       </form>
     </div>
-  )
-}
+  );
+};
 
-export default MedicalRecordPage
+export default MedicalRecordPage;

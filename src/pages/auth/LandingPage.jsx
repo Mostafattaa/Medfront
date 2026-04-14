@@ -739,7 +739,7 @@ const LandingPage = () => {
                     {blood}
                   </div>
                   <p className="text-[#5b403d] italic mb-8 mt-4 leading-relaxed">
-                    "{quote}"
+                    &quot;{quote}&quot;
                   </p>
                   <div className="flex items-center space-x-4">
                     <div className="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 font-bold text-lg">

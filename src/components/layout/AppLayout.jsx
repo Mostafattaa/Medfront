@@ -4,9 +4,15 @@ import Navbar from "./Navbar.jsx";
 import useAuthStore from "../../store/authStore";
 import { MdBloodtype } from "react-icons/md";
 import {
-  RiDashboardLine, RiDropLine, RiCalendarLine, RiHeartPulseLine,
-  RiBellLine, RiFileList3Line, RiUserSearchLine, RiAlertLine,
-  RiGroupLine, RiHospitalLine,
+  RiDashboardLine,
+  RiCalendarLine,
+  RiHeartPulseLine,
+  RiBellLine,
+  RiFileList3Line,
+  RiUserSearchLine,
+  RiAlertLine,
+  RiGroupLine,
+  RiHospitalLine,
 } from "react-icons/ri";
 
 const MOBILE_USER = [
@@ -15,27 +21,31 @@ const MOBILE_USER = [
   { to: "/appointments", icon: RiCalendarLine, label: "Appts" },
   { to: "/medical-record", icon: RiHeartPulseLine, label: "Record" },
   { to: "/notifications", icon: RiBellLine, label: "Alerts" },
-]
+];
 const MOBILE_HOSPITAL = [
   { to: "/hospital/dashboard", icon: RiDashboardLine, label: "Home" },
   { to: "/hospital/requests", icon: RiFileList3Line, label: "Requests" },
   { to: "/hospital/matched-donors", icon: RiUserSearchLine, label: "Donors" },
   { to: "/hospital/inventory", icon: MdBloodtype, label: "Inventory" },
   { to: "/hospital/alerts", icon: RiAlertLine, label: "Alert" },
-]
+];
 const MOBILE_ADMIN = [
   { to: "/admin/dashboard", icon: RiDashboardLine, label: "Home" },
   { to: "/admin/users", icon: RiGroupLine, label: "Users" },
   { to: "/admin/hospitals", icon: RiHospitalLine, label: "Hospitals" },
   { to: "/admin/donation-requests", icon: MdBloodtype, label: "Requests" },
   { to: "/admin/alerts", icon: RiAlertLine, label: "Alerts" },
-]
-const MOBILE_MAP = { User: MOBILE_USER, Hospital: MOBILE_HOSPITAL, Admin: MOBILE_ADMIN }
+];
+const MOBILE_MAP = {
+  User: MOBILE_USER,
+  Hospital: MOBILE_HOSPITAL,
+  Admin: MOBILE_ADMIN,
+};
 
 export default function AppLayout() {
-  const { role } = useAuthStore()
-  const mobileLinks = MOBILE_MAP[role] || MOBILE_USER
-  const isAdmin = role === "Admin"
+  const { role } = useAuthStore();
+  const mobileLinks = MOBILE_MAP[role] || MOBILE_USER;
+  const isAdmin = role === "Admin";
 
   return (
     <div className="flex min-h-screen bg-gray-50">
@@ -52,21 +62,30 @@ export default function AppLayout() {
       </div>
 
       {/* Mobile bottom nav */}
-      <nav className={`md:hidden fixed bottom-0 left-0 right-0 z-50 flex justify-around items-center h-16 border-t shadow-lg ${isAdmin ? 'bg-[#1a237e] border-white/10' : 'bg-white border-gray-100'}`}>
+      <nav
+        className={`md:hidden fixed bottom-0 left-0 right-0 z-50 flex justify-around items-center h-16 border-t shadow-lg ${isAdmin ? "bg-[#1a237e] border-white/10" : "bg-white border-gray-100"}`}
+      >
         {mobileLinks.map(({ to, icon: Icon, label }) => (
-          <NavLink key={to} to={to}
+          <NavLink
+            key={to}
+            to={to}
             className={({ isActive }) =>
               `flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg transition-all ${
                 isActive
-                  ? isAdmin ? 'text-white' : 'text-primary'
-                  : isAdmin ? 'text-white/40' : 'text-gray-400'
+                  ? isAdmin
+                    ? "text-white"
+                    : "text-primary"
+                  : isAdmin
+                    ? "text-white/40"
+                    : "text-gray-400"
               }`
-            }>
+            }
+          >
             <Icon size={20} />
             <span className="text-[10px] font-bold">{label}</span>
           </NavLink>
         ))}
       </nav>
     </div>
-  )
+  );
 }

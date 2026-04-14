@@ -10,7 +10,7 @@ import NotificationCard from "../../components/cards/NotificationCard.jsx";
 import EmptyState from "../../components/shared/EmptyState.jsx";
 import { RiBellLine, RiCheckDoubleLine } from "react-icons/ri";
 import toast from "react-hot-toast";
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 
 const NotificationsPage = () => {
   const qc = useQueryClient();
@@ -22,11 +22,11 @@ const NotificationsPage = () => {
     refetchInterval: 15000,
     refetchIntervalInBackground: false,
   });
-  const notifications = data?.data || [];
+  const notifications = useMemo(() => data?.data || [], [data?.data]);
 
   useEffect(() => {
     if (notifications.length) setNotifications(notifications);
-  }, [notifications]);
+  }, [notifications, setNotifications]);
 
   const readMut = useMutation({
     mutationFn: markNotifRead,

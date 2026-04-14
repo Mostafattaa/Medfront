@@ -5,12 +5,10 @@ import {
   getHospitalAppointments,
   scheduleAppointment,
   completeAppointment,
-  rescheduleAppointment,
 } from "../../api/hospital.api";
 import LoadingSpinner from "../../components/shared/LoadingSpinner.jsx";
 import StatusBadge from "../../components/shared/StatusBadge.jsx";
 import EmptyState from "../../components/shared/EmptyState.jsx";
-import ConfirmDialog from "../../components/shared/ConfirmDialog.jsx";
 import {
   RiCalendarLine,
   RiAddLine,

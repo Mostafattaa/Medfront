@@ -1,6 +1,6 @@
 ﻿import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
-import { getHospitalDashboard, getInventory } from "../../api/hospital.api";
+import { getHospitalDashboard } from "../../api/hospital.api";
 import LoadingSpinner from "../../components/shared/LoadingSpinner.jsx";
 import {
   BarChart,
@@ -30,15 +30,8 @@ const HospitalDashboard = () => {
     refetchInterval: 30000,
     refetchIntervalInBackground: false,
   });
-  const { data: invData } = useQuery({
-    queryKey: ["inventory"],
-    queryFn: getInventory,
-    refetchInterval: 30000,
-  });
 
   const stats = data?.data;
-  const inventory = Array.isArray(invData?.data) ? invData.data : [];
-  const lowStock = inventory.filter((i) => i.availableBags < i.requiredBags);
 
   const chartData = [
     {
