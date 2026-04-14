@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Medical Record | Clinical Pulse</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&amp;family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-dim": "#d9dadb",
+                        "on-primary": "#ffffff",
+                        "surface-variant": "#e1e3e4",
+                        "tertiary": "#8a30b0",
+                        "surface-bright": "#f8f9fa",
+                        "secondary-fixed": "#d3e4ff",
+                        "on-tertiary": "#ffffff",
+                        "on-primary-container": "#fffbff",
+                        "background": "#f8f9fa",
+                        "surface-container-lowest": "#ffffff",
+                        "surface": "#f8f9fa",
+                        "on-secondary-container": "#003663",
+                        "on-tertiary-fixed-variant": "#721199",
+                        "inverse-on-surface": "#f0f1f2",
+                        "secondary-container": "#47a1ff",
+                        "on-primary-fixed": "#410002",
+                        "inverse-primary": "#ffb4ac",
+                        "secondary": "#0060a8",
+                        "outline": "#906f6c",
+                        "on-tertiary-container": "#fffbff",
+                        "on-error-container": "#93000a",
+                        "tertiary-fixed": "#f8d8ff",
+                        "on-secondary-fixed": "#001c38",
+                        "on-secondary": "#ffffff",
+                        "on-primary-fixed-variant": "#93000d",
+                        "on-error": "#ffffff",
+                        "outline-variant": "#e4beb9",
+                        "error-container": "#ffdad6",
+                        "tertiary-fixed-dim": "#ebb2ff",
+                        "on-surface": "#191c1d",
+                        "surface-container-low": "#f3f4f5",
+                        "on-secondary-fixed-variant": "#004881",
+                        "surface-tint": "#bb171c",
+                        "on-tertiary-fixed": "#320047",
+                        "on-background": "#191c1d",
+                        "inverse-surface": "#2e3132",
+                        "primary-fixed-dim": "#ffb4ac",
+                        "surface-container-high": "#e7e8e9",
+                        "primary-container": "#db322f",
+                        "on-surface-variant": "#5b403d",
+                        "surface-container": "#edeeef",
+                        "primary-fixed": "#ffdad6",
+                        "surface-container-highest": "#e1e3e4",
+                        "primary": "#b7131a",
+                        "secondary-fixed-dim": "#a2c9ff",
+                        "tertiary-container": "#a54dcc",
+                        "error": "#ba1a1a"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "fontFamily": {
+                        "headline": ["Montserrat", "sans-serif"],
+                        "body": ["Montserrat", "sans-serif"],
+                        "label": ["Montserrat", "sans-serif"],
+                        "montserrat": ["Montserrat", "sans-serif"]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        body { font-family: 'Montserrat', sans-serif; }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .click-bounce-effect:active { transform: scale(0.95); transition: transform 0.1s; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 10px; }
+    </style>
+</head>
+<body class="bg-surface text-on-surface font-montserrat">
+<!-- Side Navigation Bar -->
+<nav class="h-screen w-64 fixed left-0 top-0 border-r-0 bg-slate-50 dark:bg-slate-950 flex flex-col h-full p-4 space-y-2 z-40">
+<div class="flex flex-col mb-8 px-2">
+<span class="text-xl font-black text-red-700 dark:text-red-500">Clinical Pulse</span>
+<span class="text-xs font-medium tracking-wide text-slate-500 uppercase">Life-Saving Network</span>
+</div>
+<div class="flex-1 space-y-1">
+<a class="flex items-center space-x-3 px-3 py-2.5 text-slate-500 dark:text-slate-400 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 hover:translate-x-1 transition-all duration-200 text-sm font-medium tracking-wide" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span>Dashboard</span>
+</a>
+<a class="flex items-center space-x-3 px-3 py-2.5 bg-white dark:bg-slate-900 text-red-700 dark:text-red-400 shadow-sm rounded-lg font-bold text-sm tracking-wide" href="#">
+<span class="material-symbols-outlined" data-icon="description">description</span>
+<span>Medical Record</span>
+</a>
+<a class="flex items-center space-x-3 px-3 py-2.5 text-slate-500 dark:text-slate-400 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 hover:translate-x-1 transition-all duration-200 text-sm font-medium tracking-wide" href="#">
+<span class="material-symbols-outlined" data-icon="verified">verified</span>
+<span>Eligibility</span>
+</a>
+<a class="flex items-center space-x-3 px-3 py-2.5 text-slate-500 dark:text-slate-400 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 hover:translate-x-1 transition-all duration-200 text-sm font-medium tracking-wide" href="#">
+<span class="material-symbols-outlined" data-icon="bloodtype">bloodtype</span>
+<span>Compatibility</span>
+</a>
+<a class="flex items-center space-x-3 px-3 py-2.5 text-slate-500 dark:text-slate-400 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 hover:translate-x-1 transition-all duration-200 text-sm font-medium tracking-wide" href="#">
+<span class="material-symbols-outlined" data-icon="list_alt">list_alt</span>
+<span>My Requests</span>
+</a>
+<a class="flex items-center space-x-3 px-3 py-2.5 text-slate-500 dark:text-slate-400 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 hover:translate-x-1 transition-all duration-200 text-sm font-medium tracking-wide" href="#">
+<span class="material-symbols-outlined" data-icon="event">event</span>
+<span>Appointments</span>
+</a>
+<a class="flex items-center space-x-3 px-3 py-2.5 text-slate-500 dark:text-slate-400 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 hover:translate-x-1 transition-all duration-200 text-sm font-medium tracking-wide" href="#">
+<span class="material-symbols-outlined" data-icon="smart_toy">smart_toy</span>
+<span>Chatbot</span>
+</a>
+</div>
+<button class="mt-auto bg-primary text-on-primary py-3 rounded-xl font-bold text-sm click-bounce-effect shadow-md">
+            Donate Now
+        </button>
+</nav>
+<!-- Top Navigation Bar -->
+<header class="fixed top-0 left-64 right-0 z-30 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md shadow-sm">
+<div class="flex justify-between items-center px-8 py-4 w-full">
+<h1 class="text-2xl font-extrabold tracking-tighter text-red-700 dark:text-red-500">Medical Record</h1>
+<div class="flex items-center space-x-6">
+<button class="text-slate-600 dark:text-slate-400 hover:text-red-600 transition-colors">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+<div class="flex items-center space-x-3 cursor-pointer group">
+<div class="text-right">
+<p class="text-sm font-bold text-on-surface">Dr. Ahmed El-Sayed</p>
+<p class="text-[10px] text-on-surface-variant font-semibold uppercase tracking-widest">Medical Admin</p>
+</div>
+<img alt="Doctor profile" class="w-10 h-10 rounded-full object-cover ring-2 ring-primary/20" data-alt="Close-up portrait of a professional male doctor with glasses and a warm smile in a clinical setting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDwzdxGUj6flNNVFh1dCUpz8Jmwt-RbNNEiq4XgbRNa9enmMcZ-86wzQ5YPMr1I0q5UJQc_z7yZkrI-WfHqQQokbc2PMTxQf6CAiLsUisyPyI2QPNrLiVw4uwLnihF002Le4D-O6FpTkWq51pf3qawgh8KzFEKRlrLVcceyBTmYsyB3dV16eQ3aBx4i11pZ5TAZqeIopnKmlJNy416SsgYoLknm826kZa2OqaULDFzKp-h5kZFK0e5J6V5wq4PIkD1YA5hBDzMaSQ"/>
+</div>
+</div>
+</div>
+</header>
+<!-- Main Content -->
+<main class="ml-64 pt-24 pb-12 px-8 max-w-6xl mx-auto">
+<!-- Eligibility Summary Section (Auto-calculated/Read-only) -->
+<section class="mb-10 bg-surface-container-low p-8 rounded-xl flex flex-col md:flex-row gap-8 items-stretch border border-surface-dim/30">
+<div class="flex-1 space-y-4">
+<div class="flex items-center space-x-2 text-primary">
+<span class="material-symbols-outlined" data-icon="check_circle">check_circle</span>
+<h2 class="font-bold text-lg tracking-tight">Blood Eligibility</h2>
+</div>
+<div class="bg-white p-6 rounded-lg shadow-sm border-l-4 border-primary">
+<p class="text-xs text-on-surface-variant font-semibold uppercase tracking-wider mb-1">Status</p>
+<p class="text-2xl font-extrabold text-on-surface mb-2">ELIGIBLE NOW</p>
+<p class="text-sm text-on-surface-variant">Last donation: <span class="font-bold">14 Oct 2023</span>. You can donate full blood today to save up to 3 lives.</p>
+</div>
+</div>
+<div class="flex-1 space-y-4">
+<div class="flex items-center space-x-2 text-tertiary">
+<span class="material-symbols-outlined" data-icon="bolt">bolt</span>
+<h2 class="font-bold text-lg tracking-tight">Plasma Eligibility</h2>
+</div>
+<div class="bg-white p-6 rounded-lg shadow-sm border-l-4 border-tertiary">
+<p class="text-xs text-on-surface-variant font-semibold uppercase tracking-wider mb-1">Next Eligible Date</p>
+<p class="text-2xl font-extrabold text-tertiary mb-2">28 MAY 2024</p>
+<p class="text-sm text-on-surface-variant">Wait time remaining: <span class="font-bold text-tertiary">12 days</span>. Plasma donation requires 14 days recovery period.</p>
+</div>
+</div>
+</section>
+<!-- Wide Single-Column Form -->
+<form class="space-y-12">
+<!-- Demographics (Blue) -->
+<section class="space-y-6">
+<div class="flex items-center space-x-4">
+<div class="h-10 w-1.5 bg-secondary rounded-full"></div>
+<h3 class="text-xl font-bold text-secondary uppercase tracking-wide">Demographics</h3>
+</div>
+<div class="bg-surface-container-lowest p-8 rounded-xl shadow-sm grid grid-cols-1 md:grid-cols-3 gap-6">
+<div class="col-span-1">
+<label class="block text-xs font-bold text-on-surface-variant uppercase mb-2">Full Name</label>
+<input class="w-full bg-surface-container-highest border-0 border-b-2 border-transparent focus:border-secondary focus:ring-0 rounded-t-lg font-medium p-3" type="text" value="Ahmed Mohamed Ibrahim"/>
+</div>
+<div>
+<label class="block text-xs font-bold text-on-surface-variant uppercase mb-2">Date of Birth</label>
+<input class="w-full bg-surface-container-highest border-0 border-b-2 border-transparent focus:border-secondary focus:ring-0 rounded-t-lg font-medium p-3" type="date" value="1992-05-15"/>
+</div>
+<div>
+<label class="block text-xs font-bold text-on-surface-variant uppercase mb-2">National ID</label>
+<input class="w-full bg-surface-container-highest border-0 border-b-2 border-transparent focus:border-secondary focus:ring-0 rounded-t-lg font-medium p-3" type="text" value="29205150102345"/>
+</div>
+<div class="col-span-1 md:col-span-2">
+<label class="block text-xs font-bold text-on-surface-variant uppercase mb-2">Home Address</label>
+<input class="w-full bg-surface-container-highest border-0 border-b-2 border-transparent focus:border-secondary focus:ring-0 rounded-t-lg font-medium p-3" type="text" value="15 Tahrir Square, Cairo, Egypt"/>
+</div>
+<div>
+<label class="block text-xs font-bold text-on-surface-variant uppercase mb-2">Occupation</label>
+<input class="w-full bg-surface-container-highest border-0 border-b-2 border-transparent focus:border-secondary focus:ring-0 rounded-t-lg font-medium p-3" type="text" value="Software Engineer"/>
+</div>
+</div>
+</section>
+<!-- Biometrics (Green/Secondary-variant) -->
+<section class="space-y-6">
+<div class="flex items-center space-x-4">
+<div class="h-10 w-1.5 bg-emerald-600 rounded-full"></div>
+<h3 class="text-xl font-bold text-emerald-600 uppercase tracking-wide">Biometrics</h3>
+</div>
+<div class="bg-surface-container-lowest p-8 rounded-xl shadow-sm grid grid-cols-1 md:grid-cols-4 gap-6">
+<div>
+<label class="block text-xs font-bold text-on-surface-variant uppercase mb-2">Height (cm)</label>
+<input class="w-full bg-surface-container-highest border-0 border-b-2 border-transparent focus:border-emerald-600 focus:ring-0 rounded-t-lg font-medium p-3" type="number" value="182"/>
+</div>
+<div>
+<label class="block text-xs font-bold text-on-surface-variant uppercase mb-2">Weight (kg)</label>
+<input class="w-full bg-surface-container-highest border-0 border-b-2 border-transparent focus:border-emerald-600 focus:ring-0 rounded-t-lg font-medium p-3" type="number" value="78"/>
+</div>
+<div>
+<label class="block text-xs font-bold text-on-surface-variant uppercase mb-2">BMI</label>
+<input class="w-full bg-surface-container-low border-0 rounded-lg font-bold text-emerald-700 p-3" disabled="" type="text" value="23.5"/>
+</div>
+<div>
+<label class="block text-xs font-bold text-on-surface-variant uppercase mb-2">Gender</label>
+<select class="w-full bg-surface-container-highest border-0 border-b-2 border-transparent focus:border-emerald-600 focus:ring-0 rounded-t-lg font-medium p-3">
+<option selected="">Male</option>
+<option>Female</option>
+<option>Other</option>
+</select>
+</div>
+</div>
+</section>
+<!-- Blood Info (Red) -->
+<section class="space-y-6">
+<div class="flex items-center space-x-4">
+<div class="h-10 w-1.5 bg-primary rounded-full"></div>
+<h3 class="text-xl font-bold text-primary uppercase tracking-wide">Blood Info</h3>
+</div>
+<div class="bg-surface-container-lowest p-8 rounded-xl shadow-sm flex flex-col md:flex-row gap-10">
+<div class="flex-shrink-0 flex flex-col items-center justify-center p-6 bg-primary/5 rounded-2xl">
+<div class="w-20 h-20 bg-primary text-white rounded-full flex items-center justify-center text-4xl font-extrabold shadow-lg">A+</div>
+<span class="mt-3 text-xs font-bold text-primary tracking-widest uppercase">Verified Type</span>
+</div>
+<div class="flex-grow grid grid-cols-1 md:grid-cols-2 gap-6">
+<div>
+<label class="block text-xs font-bold text-on-surface-variant uppercase mb-2">Hemoglobin Level (g/dL)</label>
+<input class="w-full bg-surface-container-highest border-0 border-b-2 border-transparent focus:border-primary focus:ring-0 rounded-t-lg font-medium p-3" type="text" value="14.8"/>
+</div>
+<div>
+<label class="block text-xs font-bold text-on-surface-variant uppercase mb-2">Iron Level (Ferritin)</label>
+<input class="w-full bg-surface-container-highest border-0 border-b-2 border-transparent focus:border-primary focus:ring-0 rounded-t-lg font-medium p-3" type="text" value="120 ng/mL"/>
+</div>
+<div class="col-span-1 md:col-span-2">
+<label class="block text-xs font-bold text-on-surface-variant uppercase mb-2">Infectious Disease Screening</label>
+<div class="flex flex-wrap gap-3">
+<span class="px-4 py-2 bg-emerald-100 text-emerald-700 text-xs font-bold rounded-full">HIV Negative</span>
+<span class="px-4 py-2 bg-emerald-100 text-emerald-700 text-xs font-bold rounded-full">HEPATITIS B Negative</span>
+<span class="px-4 py-2 bg-emerald-100 text-emerald-700 text-xs font-bold rounded-full">HEPATITIS C Negative</span>
+<span class="px-4 py-2 bg-emerald-100 text-emerald-700 text-xs font-bold rounded-full">SYPHILIS Negative</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Plasma Info (Purple) -->
+<section class="space-y-6">
+<div class="flex items-center space-x-4">
+<div class="h-10 w-1.5 bg-tertiary rounded-full"></div>
+<h3 class="text-xl font-bold text-tertiary uppercase tracking-wide">Plasma Info</h3>
+</div>
+<div class="bg-surface-container-lowest p-8 rounded-xl shadow-sm grid grid-cols-1 md:grid-cols-3 gap-6">
+<div>
+<label class="block text-xs font-bold text-on-surface-variant uppercase mb-2">Total Protein (g/dL)</label>
+<input class="w-full bg-surface-container-highest border-0 border-b-2 border-transparent focus:border-tertiary focus:ring-0 rounded-t-lg font-medium p-3" type="text" value="7.2"/>
+</div>
+<div>
+<label class="block text-xs font-bold text-on-surface-variant uppercase mb-2">Platelet Count</label>
+<input class="w-full bg-surface-container-highest border-0 border-b-2 border-transparent focus:border-tertiary focus:ring-0 rounded-t-lg font-medium p-3" type="text" value="280,000/μL"/>
+</div>
+<div>
+<label class="block text-xs font-bold text-on-surface-variant uppercase mb-2">Albumin Level</label>
+<input class="w-full bg-surface-container-highest border-0 border-b-2 border-transparent focus:border-tertiary focus:ring-0 rounded-t-lg font-medium p-3" type="text" value="4.5 g/dL"/>
+</div>
+</div>
+</section>
+<!-- Vitals (Orange) -->
+<section class="space-y-6">
+<div class="flex items-center space-x-4">
+<div class="h-10 w-1.5 bg-orange-500 rounded-full"></div>
+<h3 class="text-xl font-bold text-orange-500 uppercase tracking-wide">Vitals</h3>
+</div>
+<div class="bg-surface-container-lowest p-8 rounded-xl shadow-sm grid grid-cols-1 md:grid-cols-4 gap-6">
+<div>
+<label class="block text-xs font-bold text-on-surface-variant uppercase mb-2">Blood Pressure</label>
+<input class="w-full bg-surface-container-highest border-0 border-b-2 border-transparent focus:border-orange-500 focus:ring-0 rounded-t-lg font-medium p-3" type="text" value="120/80"/>
+</div>
+<div>
+<label class="block text-xs font-bold text-on-surface-variant uppercase mb-2">Pulse (BPM)</label>
+<input class="w-full bg-surface-container-highest border-0 border-b-2 border-transparent focus:border-orange-500 focus:ring-0 rounded-t-lg font-medium p-3" type="text" value="72"/>
+</div>
+<div>
+<label class="block text-xs font-bold text-on-surface-variant uppercase mb-2">Temp (°C)</label>
+<input class="w-full bg-surface-container-highest border-0 border-b-2 border-transparent focus:border-orange-500 focus:ring-0 rounded-t-lg font-medium p-3" type="text" value="36.6"/>
+</div>
+<div>
+<label class="block text-xs font-bold text-on-surface-variant uppercase mb-2">SpO2 (%)</label>
+<input class="w-full bg-surface-container-highest border-0 border-b-2 border-transparent focus:border-orange-500 focus:ring-0 rounded-t-lg font-medium p-3" type="text" value="98"/>
+</div>
+</div>
+</section>
+<!-- Medical History (Gray) -->
+<section class="space-y-6">
+<div class="flex items-center space-x-4">
+<div class="h-10 w-1.5 bg-slate-500 rounded-full"></div>
+<h3 class="text-xl font-bold text-slate-500 uppercase tracking-wide">Medical History</h3>
+</div>
+<div class="bg-surface-container-lowest p-8 rounded-xl shadow-sm space-y-6">
+<div>
+<label class="block text-xs font-bold text-on-surface-variant uppercase mb-2">Known Allergies</label>
+<input class="w-full bg-surface-container-highest border-0 border-b-2 border-transparent focus:border-slate-500 focus:ring-0 rounded-t-lg font-medium p-3" type="text" value="Penicillin, Peanuts"/>
+</div>
+<div>
+<label class="block text-xs font-bold text-on-surface-variant uppercase mb-2">Current Medications</label>
+<input class="w-full bg-surface-container-highest border-0 border-b-2 border-transparent focus:border-slate-500 focus:ring-0 rounded-t-lg font-medium p-3" type="text" value="None"/>
+</div>
+<div>
+<label class="block text-xs font-bold text-on-surface-variant uppercase mb-2">Chronic Conditions</label>
+<div class="flex items-center space-x-6 py-2">
+<label class="inline-flex items-center">
+<input class="form-checkbox h-5 w-5 text-slate-600 border-surface-dim rounded" type="checkbox"/>
+<span class="ml-2 text-sm">Diabetes</span>
+</label>
+<label class="inline-flex items-center">
+<input class="form-checkbox h-5 w-5 text-slate-600 border-surface-dim rounded" type="checkbox"/>
+<span class="ml-2 text-sm">Hypertension</span>
+</label>
+<label class="inline-flex items-center">
+<input checked="" class="form-checkbox h-5 w-5 text-slate-600 border-surface-dim rounded" type="checkbox"/>
+<span class="ml-2 text-sm">Asthma</span>
+</label>
+</div>
+</div>
+</div>
+</section>
+<!-- Donation History (Teal) -->
+<section class="space-y-6">
+<div class="flex items-center space-x-4">
+<div class="h-10 w-1.5 bg-teal-500 rounded-full"></div>
+<h3 class="text-xl font-bold text-teal-500 uppercase tracking-wide">Donation History</h3>
+</div>
+<div class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-teal-50">
+<th class="p-4 text-xs font-bold text-teal-800 uppercase tracking-wider">Date</th>
+<th class="p-4 text-xs font-bold text-teal-800 uppercase tracking-wider">Type</th>
+<th class="p-4 text-xs font-bold text-teal-800 uppercase tracking-wider">Center</th>
+<th class="p-4 text-xs font-bold text-teal-800 uppercase tracking-wider">Status</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-surface-container">
+<tr>
+<td class="p-4 text-sm font-semibold">14 Oct 2023</td>
+<td class="p-4"><span class="px-3 py-1 bg-primary/10 text-primary text-[10px] font-black rounded-full uppercase">Whole Blood</span></td>
+<td class="p-4 text-sm">Cairo Regional Center</td>
+<td class="p-4"><span class="text-emerald-600 font-bold text-sm">Successful</span></td>
+</tr>
+<tr>
+<td class="p-4 text-sm font-semibold">12 May 2023</td>
+<td class="p-4"><span class="px-3 py-1 bg-tertiary/10 text-tertiary text-[10px] font-black rounded-full uppercase">Plasma</span></td>
+<td class="p-4 text-sm">Nile Medical Lab</td>
+<td class="p-4"><span class="text-emerald-600 font-bold text-sm">Successful</span></td>
+</tr>
+<tr>
+<td class="p-4 text-sm font-semibold">05 Jan 2023</td>
+<td class="p-4"><span class="px-3 py-1 bg-primary/10 text-primary text-[10px] font-black rounded-full uppercase">Whole Blood</span></td>
+<td class="p-4 text-sm">Cairo Regional Center</td>
+<td class="p-4"><span class="text-emerald-600 font-bold text-sm">Successful</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<!-- Form Actions -->
+<div class="flex justify-end items-center space-x-4 pt-8 border-t border-surface-dim">
+<button class="px-8 py-3 rounded-xl font-bold text-on-surface-variant hover:bg-surface-container-high transition-colors click-bounce-effect" type="button">Discard Changes</button>
+<button class="px-10 py-3 bg-primary text-on-primary rounded-xl font-extrabold shadow-lg shadow-primary/20 hover:opacity-90 transition-all click-bounce-effect" type="submit">Update Medical Record</button>
+</div>
+</form>
+<!-- Aesthetic Branding Element -->
+<div class="mt-20 flex flex-col items-center opacity-20 pointer-events-none">
+<span class="material-symbols-outlined text-8xl text-primary" data-icon="monitor_heart">monitor_heart</span>
+<p class="font-black text-2xl tracking-tighter mt-2">THE CLINICAL PULSE</p>
+</div>
+</main>
+<!-- Contextual FAB - Restricted to home/dashboard, but visible here for demonstration if it were top level -->
+<!-- (Per prompt instructions, usually hidden on Details, but this is a main destination) -->
+<button class="fixed bottom-8 right-8 w-16 h-16 bg-primary text-on-primary rounded-full shadow-2xl flex items-center justify-center click-bounce-effect z-50">
+<span class="material-symbols-outlined text-3xl" data-icon="add">add</span>
+</button>
+</body></html>

@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+
+<html class="scroll-smooth" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MedBridge | Every Drop Counts</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&amp;family=Manrope:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "surface-container-high": "#e7e8e9",
+                        "error-container": "#ffdad6",
+                        "surface": "#f8f9fa",
+                        "on-tertiary-fixed": "#320047",
+                        "on-tertiary": "#ffffff",
+                        "surface-container": "#edeeef",
+                        "on-secondary-fixed": "#001c38",
+                        "surface-container-lowest": "#ffffff",
+                        "on-error-container": "#93000a",
+                        "secondary-fixed": "#d3e4ff",
+                        "on-secondary-container": "#003663",
+                        "secondary-fixed-dim": "#a2c9ff",
+                        "on-surface": "#191c1d",
+                        "surface-dim": "#d9dadb",
+                        "outline-variant": "#e4beb9",
+                        "inverse-surface": "#2e3132",
+                        "on-secondary": "#ffffff",
+                        "secondary": "#0060a8",
+                        "on-tertiary-container": "#fffbff",
+                        "primary-container": "#db322f",
+                        "surface-variant": "#e1e3e4",
+                        "on-primary-fixed-variant": "#93000d",
+                        "on-secondary-fixed-variant": "#004881",
+                        "on-primary-container": "#fffbff",
+                        "surface-tint": "#bb171c",
+                        "background": "#f8f9fa",
+                        "error": "#ba1a1a",
+                        "on-background": "#191c1d",
+                        "primary-fixed": "#ffdad6",
+                        "inverse-primary": "#ffb4ac",
+                        "on-primary-fixed": "#410002",
+                        "tertiary": "#8a30b0",
+                        "surface-container-highest": "#e1e3e4",
+                        "on-tertiary-fixed-variant": "#721199",
+                        "primary": "#b7131a",
+                        "tertiary-container": "#a54dcc",
+                        "tertiary-fixed-dim": "#ebb2ff",
+                        "on-surface-variant": "#5b403d",
+                        "on-error": "#ffffff",
+                        "secondary-container": "#47a1ff",
+                        "surface-container-low": "#f3f4f5",
+                        "surface-bright": "#f8f9fa",
+                        "on-primary": "#ffffff",
+                        "inverse-on-surface": "#f0f1f2",
+                        "primary-fixed-dim": "#ffb4ac",
+                        "outline": "#906f6c",
+                        "tertiary-fixed": "#f8d8ff",
+                        "charcoal-dark": "#1a1a2e"
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "1.5rem",
+                        "full": "9999px"
+                    },
+                    fontFamily: {
+                        "montserrat": ["Montserrat", "sans-serif"],
+                        "headline": ["Manrope", "sans-serif"],
+                        "body": ["Manrope", "sans-serif"],
+                        "label": ["Manrope", "sans-serif"]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .editorial-asymmetry {
+            margin-left: 5.5%;
+        }
+        .glass-header {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(20px);
+        }
+        .blood-gradient {
+            background: linear-gradient(135deg, #b7131a 0%, #db322f 100%);
+        }
+    </style>
+</head>
+<body class="bg-surface font-body text-on-surface overflow-x-hidden">
+<!-- TopNavBar (JSON Anchor) -->
+<header class="bg-white dark:bg-slate-950 shadow-sm border-b border-slate-100 dark:border-slate-800 docked full-width top-0 z-50 fixed w-full">
+<div class="flex justify-between items-center h-16 px-6 w-full max-w-7xl mx-auto">
+<div class="text-xl font-extrabold text-red-700 dark:text-red-500 font-montserrat tracking-tight">MedBridge</div>
+<nav class="hidden md:flex items-center space-x-8">
+<a class="text-red-700 dark:text-red-500 font-semibold font-montserrat text-sm hover:bg-slate-50 dark:hover:bg-slate-900 transition-colors px-3 py-2 rounded-lg" href="#">Home</a>
+<a class="text-slate-500 dark:text-slate-400 font-medium font-montserrat text-sm hover:bg-slate-50 dark:hover:bg-slate-900 transition-colors px-3 py-2 rounded-lg" href="#">Find Blood</a>
+<a class="text-slate-500 dark:text-slate-400 font-medium font-montserrat text-sm hover:bg-slate-50 dark:hover:bg-slate-900 transition-colors px-3 py-2 rounded-lg" href="#">Hospital Network</a>
+<a class="text-slate-500 dark:text-slate-400 font-medium font-montserrat text-sm hover:bg-slate-50 dark:hover:bg-slate-900 transition-colors px-3 py-2 rounded-lg" href="#">Transparency</a>
+</nav>
+<div class="flex items-center space-x-4">
+<button class="material-symbols-outlined text-slate-500 hover:bg-slate-50 p-2 rounded-full transition-colors scale-95 active:duration-150">notifications</button>
+<button class="material-symbols-outlined text-slate-500 hover:bg-slate-50 p-2 rounded-full transition-colors scale-95 active:duration-150">account_circle</button>
+</div>
+</div>
+</header>
+<main class="pt-16">
+<!-- Section 1: Hero -->
+<section class="relative h-screen min-h-[700px] bg-charcoal-dark flex items-center overflow-hidden">
+<div class="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center w-full">
+<div class="z-10">
+<h1 class="font-montserrat font-[800] text-6xl md:text-8xl leading-tight tracking-tighter mb-6 text-white">
+                        Every Drop <br/><span class="text-primary-container">Counts.</span>
+</h1>
+<p class="text-white/80 text-xl max-w-[520px] mb-10 leading-relaxed">
+                        Egypt’s first blockchain-verified blood and plasma network. Bridging the gap between life-saving donors and patients with clinical precision and absolute transparency.
+                    </p>
+<div class="flex flex-wrap gap-4">
+<button class="blood-gradient text-white px-8 py-4 rounded-xl font-montserrat font-[800] text-lg hover:shadow-lg hover:shadow-primary/20 transition-all scale-100 active:scale-95">
+                            Donate Now
+                        </button>
+<button class="border-2 border-white text-white px-8 py-4 rounded-xl font-montserrat font-[800] text-lg hover:bg-white hover:text-charcoal-dark transition-all scale-100 active:scale-95">
+                            Find Blood
+                        </button>
+</div>
+</div>
+<div class="relative hidden lg:block">
+<div class="absolute -inset-10 bg-primary/20 blur-[100px] rounded-full"></div>
+<img alt="Life Saving Network" class="relative z-10 w-full h-auto object-cover transform scale-110 drop-shadow-2xl" data-alt="3D abstract rendering of a glowing red liquid sphere connected by digital network lines on a dark background with blue and red cinematic lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAdCOtwHY_ond9krX76jPt12KqLaYKFoeD1AiuXCF9XJvLt2vdL1S4JgiUrlDva4EXvIVMPi6qIcH3ov1yK2bryN1duWDKxRj4whCQtra-im9X2qEufLpTpWiIy8ozaMYCHI-vAeYylLQ_MF1s8E_2lAMxlHg1LBpsGxbccgmRd65kr5ExAWrdm6d7S-ztuZGTIPsH0maEesCUPXWhmqYbMO_mHAn7DGU1MGSfF8Q07JAMHxGdQex0Yy3b3g1QllFHqRdzEKb0PIg"/>
+</div>
+</div>
+</section>
+<!-- Section 2: Live Stats Bar -->
+<section class="bg-surface-container-lowest py-10 shadow-sm relative z-20">
+<div class="max-w-7xl mx-auto px-6 grid grid-cols-2 md:grid-cols-4 gap-8">
+<div class="text-center md:border-r border-slate-100 last:border-0">
+<div class="font-montserrat font-[800] text-4xl text-primary mb-1">12.5k+</div>
+<div class="font-label text-on-surface-variant font-semibold tracking-wider text-xs uppercase">Verified Donors</div>
+</div>
+<div class="text-center md:border-r border-slate-100 last:border-0">
+<div class="font-montserrat font-[800] text-4xl text-secondary mb-1">85</div>
+<div class="font-label text-on-surface-variant font-semibold tracking-wider text-xs uppercase">Partner Hospitals</div>
+</div>
+<div class="text-center md:border-r border-slate-100 last:border-0">
+<div class="font-montserrat font-[800] text-4xl text-primary mb-1">45k+</div>
+<div class="font-label text-on-surface-variant font-semibold tracking-wider text-xs uppercase">Donations Completed</div>
+</div>
+<div class="text-center">
+<div class="font-montserrat font-[800] text-4xl text-tertiary mb-1">100%</div>
+<div class="font-label text-on-surface-variant font-semibold tracking-wider text-xs uppercase">Blockchain Verified</div>
+</div>
+</div>
+</section>
+<!-- Section 3: What We Do - Two Donation Types -->
+<section class="py-24 bg-surface px-6">
+<div class="max-w-7xl mx-auto">
+<div class="editorial-asymmetry mb-16">
+<h2 class="font-montserrat font-bold text-4xl mb-4 text-on-surface">The Life Pillars</h2>
+<p class="text-on-surface-variant max-w-md">Specialized donation categories tailored for clinical needs and patient urgency.</p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+<!-- Blood Card -->
+<div class="group relative overflow-hidden rounded-xl bg-surface-container-lowest p-8 transition-all hover:-translate-y-2 hover:shadow-2xl">
+<div class="mb-6 inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 text-primary">
+<span class="material-symbols-outlined text-3xl" style="font-variation-settings: 'FILL' 1;">water_drop</span>
+</div>
+<h3 class="font-montserrat font-bold text-2xl mb-4">Whole Blood Donation</h3>
+<p class="text-on-surface-variant mb-8 leading-relaxed">The most common type of donation, where you give about a pint of whole blood. Used primarily for surgery and trauma patients.</p>
+<div class="flex items-center text-primary font-bold tracking-tight">
+                            LEARN MORE <span class="material-symbols-outlined ml-2">arrow_forward</span>
+</div>
+<div class="absolute top-0 right-0 p-8 opacity-5 group-hover:opacity-10 transition-opacity">
+<span class="material-symbols-outlined text-[120px]">bloodtype</span>
+</div>
+</div>
+<!-- Plasma Card -->
+<div class="group relative overflow-hidden rounded-xl bg-surface-container-lowest p-8 transition-all hover:-translate-y-2 hover:shadow-2xl">
+<div class="mb-6 inline-flex items-center justify-center w-16 h-16 rounded-full bg-tertiary/10 text-tertiary">
+<span class="material-symbols-outlined text-3xl" style="font-variation-settings: 'FILL' 1;">biotech</span>
+</div>
+<h3 class="font-montserrat font-bold text-2xl mb-4">Plasma Specialty</h3>
+<p class="text-on-surface-variant mb-8 leading-relaxed">Plasma is used to treat patients with burn, shock, and rare genetic disorders. A specialized process that saves distinct lives.</p>
+<div class="flex items-center text-tertiary font-bold tracking-tight">
+                            LEARN MORE <span class="material-symbols-outlined ml-2">arrow_forward</span>
+</div>
+<div class="absolute top-0 right-0 p-8 opacity-5 group-hover:opacity-10 transition-opacity">
+<span class="material-symbols-outlined text-[120px]">science</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Section 4: How It Works -->
+<section class="py-24 bg-surface-container-low overflow-hidden">
+<div class="max-w-7xl mx-auto px-6">
+<h2 class="font-montserrat font-bold text-4xl mb-20 text-center">The Journey to Saving a Life</h2>
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-12 relative">
+<div class="hidden lg:block absolute top-12 left-0 w-full h-0.5 bg-slate-200 z-0"></div>
+<div class="relative z-10 text-center">
+<div class="w-24 h-24 bg-white rounded-full flex items-center justify-center mx-auto mb-6 shadow-md border-4 border-surface-container-low group hover:border-primary transition-colors">
+<span class="material-symbols-outlined text-3xl text-primary">person_add</span>
+</div>
+<h4 class="font-montserrat font-bold mb-2">Register</h4>
+<p class="text-sm text-on-surface-variant">Create your profile on the secure MedBridge portal.</p>
+</div>
+<div class="relative z-10 text-center">
+<div class="w-24 h-24 bg-white rounded-full flex items-center justify-center mx-auto mb-6 shadow-md border-4 border-surface-container-low group hover:border-primary transition-colors">
+<span class="material-symbols-outlined text-3xl text-primary">description</span>
+</div>
+<h4 class="font-montserrat font-bold mb-2">Medical Record</h4>
+<p class="text-sm text-on-surface-variant">Sync your health data for compatibility matching.</p>
+</div>
+<div class="relative z-10 text-center">
+<div class="w-24 h-24 bg-white rounded-full flex items-center justify-center mx-auto mb-6 shadow-md border-4 border-surface-container-low group hover:border-primary transition-colors">
+<span class="material-symbols-outlined text-3xl text-primary">water_drop</span>
+</div>
+<h4 class="font-montserrat font-bold mb-2">Donate/Request</h4>
+<p class="text-sm text-on-surface-variant">Either provide life or request it through our network.</p>
+</div>
+<div class="relative z-10 text-center">
+<div class="w-24 h-24 bg-white rounded-full flex items-center justify-center mx-auto mb-6 shadow-md border-4 border-surface-container-low group hover:border-primary transition-colors">
+<span class="material-symbols-outlined text-3xl text-primary">local_hospital</span>
+</div>
+<h4 class="font-montserrat font-bold mb-2">Hospital Match</h4>
+<p class="text-sm text-on-surface-variant">Automated matching with the nearest medical facility.</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Section 5: Blockchain Transparency -->
+<section class="py-24 bg-charcoal-dark text-white overflow-hidden">
+<div class="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+<div>
+<span class="inline-block px-4 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed text-xs font-bold font-label uppercase tracking-widest mb-6">Powered by Blockchain</span>
+<h2 class="font-montserrat font-[800] text-4xl md:text-5xl mb-8 leading-tight">Immutable Integrity. Every Pint Tracked.</h2>
+<p class="text-white/70 text-lg mb-10 leading-relaxed">
+                        We leverage distributed ledger technology to ensure that every blood donation is tracked from donor to recipient. No tampering, no black market, just pure medical transparency.
+                    </p>
+<button class="flex items-center space-x-3 bg-white/10 hover:bg-white/20 border border-white/20 px-8 py-4 rounded-xl transition-all font-montserrat font-bold">
+<span class="material-symbols-outlined">account_tree</span>
+<span>View Chain Explorer</span>
+</button>
+</div>
+<div class="relative">
+<div class="grid grid-cols-2 gap-4">
+<div class="space-y-4 pt-12">
+<div class="h-40 rounded-xl bg-gradient-to-br from-primary/20 to-secondary/20 border border-white/10 p-6 backdrop-blur-sm">
+<div class="text-xs font-bold text-white/40 mb-2">BLOCK #882102</div>
+<div class="text-sm font-bold">Donation Verified: A+</div>
+</div>
+<div class="h-40 rounded-xl bg-gradient-to-br from-primary/20 to-secondary/20 border border-white/10 p-6 backdrop-blur-sm opacity-50">
+<div class="text-xs font-bold text-white/40 mb-2">BLOCK #882101</div>
+<div class="text-sm font-bold">Transfer Initialized</div>
+</div>
+</div>
+<div class="space-y-4">
+<div class="h-40 rounded-xl bg-gradient-to-br from-primary/20 to-secondary/20 border border-white/10 p-6 backdrop-blur-sm">
+<div class="text-xs font-bold text-white/40 mb-2">BLOCK #882103</div>
+<div class="text-sm font-bold">Hospital Receipt Confirmed</div>
+</div>
+<div class="h-40 rounded-xl bg-gradient-to-br from-primary/20 to-secondary/20 border border-white/10 p-6 backdrop-blur-sm">
+<div class="text-xs font-bold text-white/40 mb-2">BLOCK #882104</div>
+<div class="text-sm font-bold text-primary-container">Live Sync Active</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Section 6: Blood Compatibility Quick Reference -->
+<section class="py-24 bg-surface px-6">
+<div class="max-w-7xl mx-auto">
+<div class="text-center mb-16">
+<h2 class="font-montserrat font-bold text-4xl mb-4">Compatibility Matrix</h2>
+<p class="text-on-surface-variant">Instant clinical reference for cross-matching recipients and donors.</p>
+</div>
+<div class="grid grid-cols-1 xl:grid-cols-3 gap-12">
+<div class="xl:col-span-2 overflow-x-auto bg-white rounded-xl shadow-sm p-6">
+<h3 class="font-montserrat font-bold text-xl mb-6 flex items-center">
+<span class="material-symbols-outlined mr-2 text-primary">water_drop</span> Whole Blood Cross-Match
+                        </h3>
+<table class="w-full text-center border-collapse">
+<thead>
+<tr class="border-b border-slate-100">
+<th class="p-4 bg-slate-50 font-bold text-xs uppercase text-slate-400">Recipient</th>
+<th class="p-4 bg-primary text-white font-bold rounded-t-lg">O-</th>
+<th class="p-4 bg-primary text-white font-bold rounded-t-lg">O+</th>
+<th class="p-4 bg-primary text-white font-bold rounded-t-lg">A-</th>
+<th class="p-4 bg-primary text-white font-bold rounded-t-lg">A+</th>
+<th class="p-4 bg-primary text-white font-bold rounded-t-lg">B-</th>
+<th class="p-4 bg-primary text-white font-bold rounded-t-lg">B+</th>
+<th class="p-4 bg-primary text-white font-bold rounded-t-lg">AB-</th>
+<th class="p-4 bg-primary text-white font-bold rounded-t-lg">AB+</th>
+</tr>
+</thead>
+<tbody class="font-bold text-sm">
+<tr class="border-b border-slate-50">
+<td class="p-4 bg-slate-50 text-slate-600">O-</td>
+<td class="p-4 text-primary">✔</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td>
+</tr>
+<tr class="border-b border-slate-50">
+<td class="p-4 bg-slate-50 text-slate-600">O+</td>
+<td class="p-4 text-primary">✔</td><td class="p-4 text-primary">✔</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td>
+</tr>
+<tr class="border-b border-slate-50">
+<td class="p-4 bg-slate-50 text-slate-600">AB+</td>
+<td class="p-4 text-primary">✔</td><td class="p-4 text-primary">✔</td><td class="p-4 text-primary">✔</td><td class="p-4 text-primary">✔</td><td class="p-4 text-primary">✔</td><td class="p-4 text-primary">✔</td><td class="p-4 text-primary">✔</td><td class="p-4 text-primary">✔</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="bg-surface-container-lowest rounded-xl shadow-sm p-6 h-fit">
+<h3 class="font-montserrat font-bold text-xl mb-6 flex items-center">
+<span class="material-symbols-outlined mr-2 text-tertiary">biotech</span> Plasma Matrix
+                        </h3>
+<table class="w-full text-center border-collapse">
+<thead>
+<tr class="border-b border-slate-100">
+<th class="p-4 bg-slate-50 text-xs font-bold text-slate-400 uppercase">Donors</th>
+<th class="p-4 bg-tertiary text-white font-bold rounded-t-lg">O</th>
+<th class="p-4 bg-tertiary text-white font-bold rounded-t-lg">A</th>
+<th class="p-4 bg-tertiary text-white font-bold rounded-t-lg">B</th>
+<th class="p-4 bg-tertiary text-white font-bold rounded-t-lg">AB</th>
+</tr>
+</thead>
+<tbody class="font-bold text-sm">
+<tr class="border-b border-slate-50">
+<td class="p-4 bg-slate-50">Recipient O</td>
+<td class="p-4 text-tertiary">✔</td><td class="p-4 text-tertiary">✔</td><td class="p-4 text-tertiary">✔</td><td class="p-4 text-tertiary">✔</td>
+</tr>
+<tr class="border-b border-slate-50">
+<td class="p-4 bg-slate-50">Recipient AB</td>
+<td>-</td><td>-</td><td>-</td><td class="p-4 text-tertiary">✔</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</section>
+<!-- Section 7: Testimonials -->
+<section class="py-24 bg-surface-container-low">
+<div class="max-w-7xl mx-auto px-6">
+<h2 class="font-montserrat font-bold text-4xl mb-16 text-center">Voices of the Pulse</h2>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+<!-- Testimonial 1 -->
+<div class="bg-white p-8 rounded-xl shadow-sm relative">
+<div class="absolute -top-6 left-8 w-12 h-12 bg-primary rounded-full flex items-center justify-center text-white font-montserrat font-bold text-lg shadow-lg">A+</div>
+<p class="text-on-surface-variant italic mb-8 mt-4">"The blockchain verification gave me so much peace of mind. Knowing my donation actually reached the Cairo Medical Center within hours was incredible."</p>
+<div class="flex items-center space-x-4">
+<div class="w-12 h-12 rounded-full overflow-hidden bg-slate-100">
+<img alt="Ahmed" class="w-full h-full object-cover" data-alt="professional portrait of a middle-aged man smiling warmly in a bright urban office setting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD7HK7QdPHzqzh0q4rWC6rdT2PyQVhMQx9JoKq4r6UlDX16tiAKoznFDt-EXerEDpSkZN3JiCqRJ-w55cUx7SOZfM_BjvknwGveO2810QTkkbs86WTgVo7N6QYsmpc-jVDB0A7n4ZEdiER9Tas3n6jpExxSliBN0gNXKytMAO-BT0yS1YnE3MAJ2AZopQ5nt6ytxVWK-fkv7AI3x0PpS9HIETN8pbzfm6ecEatnn0HdHvWLWDQF9VdNoule7LSGanjo7PCO66rBqg"/>
+</div>
+<div>
+<h4 class="font-bold text-sm">Ahmed Mansour</h4>
+<p class="text-xs text-on-surface-variant">Donated 15 times</p>
+</div>
+</div>
+</div>
+<!-- Testimonial 2 -->
+<div class="bg-white p-8 rounded-xl shadow-sm relative">
+<div class="absolute -top-6 left-8 w-12 h-12 bg-primary rounded-full flex items-center justify-center text-white font-montserrat font-bold text-lg shadow-lg">O-</div>
+<p class="text-on-surface-variant italic mb-8 mt-4">"As a universal donor, I used to get calls at 3 AM. MedBridge's automated scheduling makes everything so much more professional and manageable."</p>
+<div class="flex items-center space-x-4">
+<div class="w-12 h-12 rounded-full overflow-hidden bg-slate-100">
+<img alt="Sara" class="w-full h-full object-cover" data-alt="vibrant portrait of a young woman with a friendly expression in soft natural daylight" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBgTJQajsFJYkL7TRAijwxN7QAGd-4tPT00IBg2SruODn1nhYVYKrJYHHlW3GMyFDOgwUHjjF7j7OE5CmiVn_PbuwGacHQErYyTAMFLKjfOMGUlGKHWT0JohWXFlHhtps1gIQLsdFLrM9IPbEBkJJgcnGO5c-i1A1DvqAJclRRx5QKqWdY6WfbW8VQmVjJPWZjLorTnsb4zE57D2zUntltPOWbwHWpaQWtMXaU3ZdHThkOT6eZhAS8s-vK0UO1V-qnfQ1OsNAIB6w"/>
+</div>
+<div>
+<h4 class="font-bold text-sm">Sara Khalil</h4>
+<p class="text-xs text-on-surface-variant">Emergency Donor</p>
+</div>
+</div>
+</div>
+<!-- Testimonial 3 -->
+<div class="bg-white p-8 rounded-xl shadow-sm relative">
+<div class="absolute -top-6 left-8 w-12 h-12 bg-tertiary rounded-full flex items-center justify-center text-white font-montserrat font-bold text-lg shadow-lg">AB</div>
+<p class="text-on-surface-variant italic mb-8 mt-4">"The plasma donation process was so smooth. The medical staff were great and the app tracked everything perfectly. Truly modern healthcare."</p>
+<div class="flex items-center space-x-4">
+<div class="w-12 h-12 rounded-full overflow-hidden bg-slate-100">
+<img alt="Omar" class="w-full h-full object-cover" data-alt="studio portrait of a man with spectacles looking thoughtful and professional against a neutral background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDX6yRxxYh84RwN3HlK_jYzlupk-0vlsAlVdt6GbtQLUthDL6o1EBVsNhv8I4eohhlxHnMsGHIWURcJvoiVnxAcQs2dB_MWyiZdNegv_Utax7JFD_zGhyxont2NP-fosI1efwTQ0B4eeIyL9hgcx53UpJUV7Z7MTsz2TrwUzVWcSigkkGbsZg3aUkuWncf3GSjhUY4oT90CSq0hCvCqB3xvZ11bjMk1rIJrt8OOrP6lPIgG3f4i5cSsSScPVaBGzUtij1I6YFrCeA"/>
+</div>
+<div>
+<h4 class="font-bold text-sm">Omar Zayed</h4>
+<p class="text-xs text-on-surface-variant">Plasma Specialist</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Section 8: CTA Banner -->
+<section class="py-20 px-6">
+<div class="max-w-7xl mx-auto blood-gradient rounded-3xl p-12 md:p-20 text-center text-white relative overflow-hidden">
+<div class="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full blur-3xl -mr-32 -mt-32"></div>
+<div class="relative z-10">
+<h2 class="font-montserrat font-[800] text-4xl md:text-5xl mb-6">Ready to Save a Life?</h2>
+<p class="text-xl text-white/90 mb-12 max-w-2xl mx-auto">Join thousands of donors in Egypt's most secure and efficient blood donation network.</p>
+<div class="flex flex-wrap justify-center gap-6">
+<button class="bg-white text-primary px-10 py-5 rounded-xl font-montserrat font-[800] text-lg hover:shadow-xl hover:scale-105 transition-all">
+                            Register as a Donor
+                        </button>
+<button class="bg-transparent border-2 border-white text-white px-10 py-5 rounded-xl font-montserrat font-[800] text-lg hover:bg-white/10 transition-all">
+                            Register Hospital
+                        </button>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- Footer -->
+<footer class="bg-charcoal-dark text-white pt-20 pb-10 border-t border-white/5">
+<div class="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-20">
+<div>
+<div class="text-2xl font-extrabold text-primary-container font-montserrat tracking-tight mb-6">MedBridge</div>
+<p class="text-white/50 leading-relaxed mb-8">Redefining blood and plasma donation through transparency, technology, and empathy.</p>
+<div class="flex space-x-4">
+<a class="w-10 h-10 bg-white/5 rounded-full flex items-center justify-center hover:bg-primary transition-colors" href="#"><span class="material-symbols-outlined text-sm">public</span></a>
+<a class="w-10 h-10 bg-white/5 rounded-full flex items-center justify-center hover:bg-primary transition-colors" href="#"><span class="material-symbols-outlined text-sm">mail</span></a>
+<a class="w-10 h-10 bg-white/5 rounded-full flex items-center justify-center hover:bg-primary transition-colors" href="#"><span class="material-symbols-outlined text-sm">share</span></a>
+</div>
+</div>
+<div>
+<h4 class="font-montserrat font-bold text-lg mb-6">Platform</h4>
+<ul class="space-y-4 text-white/50 font-medium">
+<li><a class="hover:text-white transition-colors" href="#">How it Works</a></li>
+<li><a class="hover:text-white transition-colors" href="#">Blockchain Explorer</a></li>
+<li><a class="hover:text-white transition-colors" href="#">Privacy Policy</a></li>
+<li><a class="hover:text-white transition-colors" href="#">Emergency Portal</a></li>
+</ul>
+</div>
+<div>
+<h4 class="font-montserrat font-bold text-lg mb-6">Donors</h4>
+<ul class="space-y-4 text-white/50 font-medium">
+<li><a class="hover:text-white transition-colors" href="#">Eligibility Checker</a></li>
+<li><a class="hover:text-white transition-colors" href="#">Donation Benefits</a></li>
+<li><a class="hover:text-white transition-colors" href="#">Testimonials</a></li>
+<li><a class="hover:text-white transition-colors" href="#">FAQs</a></li>
+</ul>
+</div>
+<div>
+<h4 class="font-montserrat font-bold text-lg mb-6">Hospitals</h4>
+<ul class="space-y-4 text-white/50 font-medium">
+<li><a class="hover:text-white transition-colors" href="#">Join Network</a></li>
+<li><a class="hover:text-white transition-colors" href="#">Inventory API</a></li>
+<li><a class="hover:text-white transition-colors" href="#">Support Center</a></li>
+</ul>
+<div class="mt-8 p-4 rounded-xl bg-white/5 border border-white/10 flex items-center space-x-3">
+<span class="material-symbols-outlined text-primary-container">verified_user</span>
+<span class="text-xs font-bold uppercase tracking-widest text-white/70">Secured by Blockchain</span>
+</div>
+</div>
+</div>
+<div class="max-w-7xl mx-auto px-6 pt-10 border-t border-white/5 flex flex-col md:flex-row justify-between items-center text-white/30 text-sm">
+<p>© 2024 MedBridge Systems. All rights reserved.</p>
+<div class="flex space-x-8 mt-4 md:mt-0">
+<a class="hover:text-white" href="#">Terms</a>
+<a class="hover:text-white" href="#">Privacy</a>
+<a class="hover:text-white" href="#">Cookies</a>
+</div>
+</div>
+</footer>
+</body></html>

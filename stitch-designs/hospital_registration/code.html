@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Hospital Registration | MedBridge</title>
+<!-- Montserrat Font -->
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "tertiary-fixed": "#f8d8ff",
+                    "on-tertiary-fixed": "#320047",
+                    "on-secondary-fixed-variant": "#004881",
+                    "tertiary-container": "#a54dcc",
+                    "surface-variant": "#e1e3e4",
+                    "surface-container": "#edeeef",
+                    "surface": "#f8f9fa",
+                    "primary-fixed": "#ffdad6",
+                    "tertiary-fixed-dim": "#ebb2ff",
+                    "secondary-fixed": "#d3e4ff",
+                    "on-primary-fixed": "#410002",
+                    "on-primary-container": "#fffbff",
+                    "secondary": "#0060a8",
+                    "tertiary": "#8a30b0",
+                    "primary": "#b7131a",
+                    "error-container": "#ffdad6",
+                    "surface-container-lowest": "#ffffff",
+                    "secondary-container": "#47a1ff",
+                    "surface-dim": "#d9dadb",
+                    "primary-container": "#db322f",
+                    "on-tertiary-fixed-variant": "#721199",
+                    "on-error-container": "#93000a",
+                    "on-surface": "#191c1d",
+                    "surface-container-highest": "#e1e3e4",
+                    "outline-variant": "#e4beb9",
+                    "inverse-primary": "#ffb4ac",
+                    "error": "#ba1a1a",
+                    "surface-container-low": "#f3f4f5",
+                    "surface-container-high": "#e7e8e9",
+                    "primary-fixed-dim": "#ffb4ac",
+                    "on-primary-fixed-variant": "#93000d",
+                    "on-secondary-fixed": "#001c38",
+                    "outline": "#906f6c",
+                    "on-secondary-container": "#003663",
+                    "inverse-surface": "#2e3132",
+                    "on-surface-variant": "#5b403d",
+                    "surface-tint": "#bb171c",
+                    "on-tertiary": "#ffffff",
+                    "background": "#f8f9fa",
+                    "on-background": "#191c1d",
+                    "on-secondary": "#ffffff",
+                    "surface-bright": "#f8f9fa",
+                    "inverse-on-surface": "#f0f1f2",
+                    "on-tertiary-container": "#fffbff",
+                    "on-error": "#ffffff",
+                    "secondary-fixed-dim": "#a2c9ff",
+                    "on-primary": "#ffffff"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "fontFamily": {
+                    "sans": ["Montserrat", "sans-serif"],
+                    "headline": ["Montserrat", "sans-serif"],
+                    "body": ["Montserrat", "sans-serif"],
+                    "label": ["Montserrat", "sans-serif"]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body { font-family: 'Montserrat', sans-serif; }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .blood-type-badge {
+            font-family: 'Montserrat', sans-serif;
+            letter-spacing: 0.05em;
+        }
+    </style>
+</head>
+<body class="bg-surface text-on-surface min-h-screen flex flex-col">
+<!-- TopNavBar (Shared Component) -->
+<header class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-6 h-16 bg-white dark:bg-slate-900 border-b border-slate-100 dark:border-slate-800 shadow-sm dark:shadow-none">
+<div class="flex items-center gap-2">
+<span class="text-2xl font-extrabold text-blue-600 dark:text-blue-400 font-montserrat tracking-tight">MedBridge</span>
+</div>
+<nav class="hidden md:flex items-center gap-8">
+<a class="text-blue-700 dark:text-blue-300 font-bold border-b-2 border-blue-600 font-montserrat text-sm py-5" href="#">Registration</a>
+<a class="text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors font-montserrat text-sm py-5 px-2" href="#">Map View</a>
+<a class="text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors font-montserrat text-sm py-5 px-2" href="#">Verification</a>
+<a class="text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors font-montserrat text-sm py-5 px-2" href="#">Support</a>
+</nav>
+<div class="flex items-center gap-4">
+<button class="material-symbols-outlined text-slate-500 hover:bg-slate-50 p-2 rounded-full transition-all active:scale-95 duration-150">help_outline</button>
+<div class="w-8 h-8 rounded-full bg-secondary-container flex items-center justify-center text-white text-xs font-bold">HR</div>
+</div>
+</header>
+<main class="flex-1 mt-16 flex flex-col lg:flex-row h-[calc(100vh-64px)] overflow-hidden">
+<!-- SideNavBar (Shared Component - Hidden on Registration Page per Shell Logic, but kept as a guide if it was a dashboard. Here we use the 2-column layout requested) -->
+<!-- Registration Form Section (60%) -->
+<section class="w-full lg:w-[60%] p-8 lg:p-12 overflow-y-auto bg-surface-container-lowest">
+<div class="max-w-2xl mx-auto">
+<header class="mb-10">
+<h1 class="text-4xl font-extrabold text-on-surface mb-2 tracking-tight">Hospital Registration</h1>
+<p class="text-on-surface-variant font-medium">Join the MedBridge network to streamline blood and plasma logistics.</p>
+</header>
+<!-- Info Banner -->
+<div class="mb-8 p-4 bg-secondary-fixed text-on-secondary-fixed-variant rounded-xl flex items-start gap-4 border-l-4 border-secondary">
+<span class="material-symbols-outlined mt-0.5">info</span>
+<p class="text-sm font-semibold leading-relaxed">Your account will be reviewed by an admin before activation</p>
+</div>
+<form class="space-y-6">
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+<!-- Hospital Name -->
+<div class="space-y-2 col-span-full">
+<label class="block text-xs font-extrabold uppercase tracking-widest text-on-surface-variant ml-1">Hospital Name</label>
+<input class="w-full h-14 px-4 bg-surface-container-highest border-none rounded-xl focus:ring-0 focus:border-b-2 focus:border-secondary transition-all outline-none text-on-surface font-medium" placeholder="e.g. Cairo Central Medical" type="text"/>
+</div>
+<!-- Email -->
+<div class="space-y-2">
+<label class="block text-xs font-extrabold uppercase tracking-widest text-on-surface-variant ml-1">Official Email</label>
+<input class="w-full h-14 px-4 bg-surface-container-highest border-none rounded-xl focus:ring-0 focus:border-b-2 focus:border-secondary transition-all outline-none text-on-surface font-medium" placeholder="admin@hospital.com" type="email"/>
+</div>
+<!-- Phone -->
+<div class="space-y-2">
+<label class="block text-xs font-extrabold uppercase tracking-widest text-on-surface-variant ml-1">Emergency Phone</label>
+<input class="w-full h-14 px-4 bg-surface-container-highest border-none rounded-xl focus:ring-0 focus:border-b-2 focus:border-secondary transition-all outline-none text-on-surface font-medium" placeholder="+20 1XX XXX XXXX" type="tel"/>
+</div>
+<!-- Password -->
+<div class="space-y-2">
+<label class="block text-xs font-extrabold uppercase tracking-widest text-on-surface-variant ml-1">Password</label>
+<input class="w-full h-14 px-4 bg-surface-container-highest border-none rounded-xl focus:ring-0 focus:border-b-2 focus:border-secondary transition-all outline-none text-on-surface font-medium" placeholder="••••••••" type="password"/>
+</div>
+<!-- Blood Bank Toggle -->
+<div class="space-y-2 flex flex-col justify-end">
+<div class="flex items-center justify-between p-4 bg-surface-container-high rounded-xl h-14">
+<span class="text-sm font-bold text-on-surface">Has Blood Bank?</span>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox" value=""/>
+<div class="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-500"></div>
+</label>
+</div>
+</div>
+</div>
+<!-- Address Text Field -->
+<div class="space-y-2">
+<label class="block text-xs font-extrabold uppercase tracking-widest text-on-surface-variant ml-1">Street Address</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-4 top-4 text-on-surface-variant">location_on</span>
+<textarea class="w-full pt-4 pb-4 pl-12 pr-4 bg-surface-container-highest border-none rounded-xl focus:ring-0 focus:border-b-2 focus:border-secondary transition-all outline-none text-on-surface font-medium resize-none" placeholder="Click on the map to auto-fill address..." rows="3"></textarea>
+</div>
+</div>
+<!-- Register Button -->
+<div class="pt-4">
+<button class="w-full md:w-auto px-12 h-16 bg-gradient-to-r from-secondary to-secondary-container text-white rounded-xl font-extrabold text-lg shadow-lg active:scale-[0.98] transition-all flex items-center justify-center gap-3">
+<span>Register Hospital</span>
+<span class="material-symbols-outlined">arrow_forward</span>
+</button>
+</div>
+</form>
+</div>
+</section>
+<!-- Map Section (40%) -->
+<section class="hidden lg:block lg:w-[40%] relative bg-surface-container-low border-l border-outline-variant/10">
+<div class="absolute inset-0 z-0">
+<!-- Static map representation as requested, with pin -->
+<div class="w-full h-full bg-slate-200 relative overflow-hidden">
+<img class="w-full h-full object-cover grayscale opacity-60" data-alt="clean minimal city map with blue and gray tones, showing medical district with modern architectural outlines and soft shadows" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBiAEC-Bf_oF4y71VyGBy6RB6t3fLyDcbw48yfwqASaR-MWB7R8OKzTjy05OdeDBqNSFgROGxO2RROrHLm_Cs-T4uTC5UlZufW8bM5hNZCmkBPKeR8BSx76Bj-jLOGUQFJ79013K5YtUMEGNutF6-ZS1yz-JyV31iOKWs0wd9Y0D3BMoMWUPhDJBiFhXXg46PjcjDm6oh1jSrMyQ8emUfRp4qDi1ToRnh9uh5q3uPJCDbfh2b38BqBPrdBxd2m5r5X1HdTkdJ98og"/>
+<!-- Overlay pin indicator -->
+<div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center">
+<div class="w-12 h-12 bg-secondary text-white rounded-full flex items-center justify-center shadow-xl ring-4 ring-white relative z-10">
+<span class="material-symbols-outlined" data-weight="fill">local_hospital</span>
+</div>
+<div class="w-1 h-8 bg-secondary -mt-1 shadow-md"></div>
+<div class="w-3 h-3 bg-secondary/30 rounded-full blur-sm -mt-1"></div>
+</div>
+<!-- Map Legend/Prompt -->
+<div class="absolute bottom-10 left-10 right-10 p-6 bg-white/90 backdrop-blur-md rounded-2xl shadow-2xl border border-white/50">
+<div class="flex items-center gap-4">
+<div class="w-10 h-10 bg-secondary/10 rounded-full flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined">touch_app</span>
+</div>
+<div>
+<h3 class="font-bold text-on-surface leading-tight">Interactive Map</h3>
+<p class="text-xs text-on-surface-variant font-medium">Click to place your hospital pin and auto-fill address.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Floating Search in Map -->
+<div class="absolute top-8 left-8 right-8 z-20">
+<div class="bg-white/80 backdrop-blur-xl p-2 rounded-2xl shadow-xl flex items-center gap-3 border border-white/40">
+<span class="material-symbols-outlined text-on-surface-variant ml-2">search</span>
+<input class="bg-transparent border-none focus:ring-0 flex-1 font-medium text-sm" placeholder="Search hospital location..." type="text"/>
+<button class="bg-secondary text-white px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider">Locate</button>
+</div>
+</div>
+</section>
+</main>
+<!-- Mobile Navigation Shell (Logic Check: Primary Top Level) -->
+<div class="lg:hidden fixed bottom-0 left-0 w-full bg-white dark:bg-slate-900 flex justify-around items-center h-16 border-t border-slate-100 shadow-2xl z-50">
+<button class="flex flex-col items-center gap-1 text-blue-700 font-bold">
+<span class="material-symbols-outlined" data-weight="fill">app_registration</span>
+<span class="text-[10px] uppercase font-bold tracking-tighter">Register</span>
+</button>
+<button class="flex flex-col items-center gap-1 text-slate-500">
+<span class="material-symbols-outlined">map</span>
+<span class="text-[10px] uppercase font-bold tracking-tighter">Map</span>
+</button>
+<button class="flex flex-col items-center gap-1 text-slate-500">
+<span class="material-symbols-outlined">verified_user</span>
+<span class="text-[10px] uppercase font-bold tracking-tighter">Verify</span>
+</button>
+<button class="flex flex-col items-center gap-1 text-slate-500">
+<span class="material-symbols-outlined">contact_support</span>
+<span class="text-[10px] uppercase font-bold tracking-tighter">Support</span>
+</button>
+</div>
+</body></html>

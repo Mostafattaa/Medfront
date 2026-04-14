@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MedBridge Admin - Hospitals</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&amp;family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-surface-variant": "#5b403d",
+                    "tertiary-container": "#a54dcc",
+                    "surface-variant": "#e1e3e4",
+                    "on-secondary-fixed": "#001c38",
+                    "surface": "#f8f9fa",
+                    "secondary-container": "#47a1ff",
+                    "on-tertiary-container": "#fffbff",
+                    "surface-dim": "#d9dadb",
+                    "on-background": "#191c1d",
+                    "background": "#f8f9fa",
+                    "inverse-primary": "#ffb4ac",
+                    "on-primary-fixed-variant": "#93000d",
+                    "on-error-container": "#93000a",
+                    "secondary": "#0060a8",
+                    "on-secondary-container": "#003663",
+                    "outline": "#906f6c",
+                    "surface-container-low": "#f3f4f5",
+                    "tertiary-fixed-dim": "#ebb2ff",
+                    "primary": "#b7131a",
+                    "tertiary": "#8a30b0",
+                    "primary-fixed": "#ffdad6",
+                    "on-tertiary-fixed": "#320047",
+                    "on-tertiary-fixed-variant": "#721199",
+                    "surface-container-high": "#e7e8e9",
+                    "surface-tint": "#bb171c",
+                    "on-primary": "#ffffff",
+                    "on-error": "#ffffff",
+                    "secondary-fixed": "#d3e4ff",
+                    "primary-fixed-dim": "#ffb4ac",
+                    "error-container": "#ffdad6",
+                    "on-primary-container": "#fffbff",
+                    "secondary-fixed-dim": "#a2c9ff",
+                    "on-surface": "#191c1d",
+                    "primary-container": "#db322f",
+                    "error": "#ba1a1a",
+                    "surface-bright": "#f8f9fa",
+                    "on-tertiary": "#ffffff",
+                    "inverse-on-surface": "#f0f1f2",
+                    "on-primary-fixed": "#410002",
+                    "surface-container": "#edeeef",
+                    "tertiary-fixed": "#f8d8ff",
+                    "surface-container-highest": "#e1e3e4",
+                    "on-secondary-fixed-variant": "#004881",
+                    "on-secondary": "#ffffff",
+                    "inverse-surface": "#2e3132",
+                    "surface-container-lowest": "#ffffff",
+                    "outline-variant": "#e4beb9"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "fontFamily": {
+                    "headline": ["Montserrat", "sans-serif"],
+                    "body": ["Montserrat", "sans-serif"],
+                    "label": ["Montserrat", "sans-serif"]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body { font-family: 'Montserrat', sans-serif; }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+    </style>
+</head>
+<body class="bg-surface text-on-surface overflow-hidden">
+<!-- SideNavBar -->
+<aside class="h-screen w-64 fixed left-0 top-0 overflow-y-auto bg-[#1a237e] shadow-xl flex flex-col py-6 custom-scrollbar z-50">
+<div class="px-6 mb-10">
+<h1 class="text-2xl font-extrabold tracking-tighter text-white">MedBridge</h1>
+<p class="text-xs text-slate-400 font-semibold tracking-widest uppercase">Admin Console</p>
+</div>
+<nav class="flex-1 space-y-1">
+<a class="flex items-center px-6 py-3 space-x-4 text-slate-300 hover:text-white hover:bg-white/5 transition-colors group" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span class="font-medium">Dashboard</span>
+</a>
+<a class="flex items-center px-6 py-3 space-x-4 text-slate-300 hover:text-white hover:bg-white/5 transition-colors group" href="#">
+<span class="material-symbols-outlined" data-icon="group">group</span>
+<span class="font-medium">Users</span>
+</a>
+<a class="flex items-center px-6 py-3 space-x-4 bg-white/10 text-white font-semibold border-r-4 border-red-600 group" href="#">
+<span class="material-symbols-outlined text-red-500" data-icon="local_hospital">local_hospital</span>
+<span class="font-medium">Hospitals</span>
+</a>
+<a class="flex items-center px-6 py-3 space-x-4 text-slate-300 hover:text-white hover:bg-white/5 transition-colors group" href="#">
+<span class="material-symbols-outlined" data-icon="volunteer_activism">volunteer_activism</span>
+<span class="font-medium">Donation Requests</span>
+</a>
+<a class="flex items-center px-6 py-3 space-x-4 text-slate-300 hover:text-white hover:bg-white/5 transition-colors group" href="#">
+<span class="material-symbols-outlined" data-icon="bloodtype">bloodtype</span>
+<span class="font-medium">Receive Requests</span>
+</a>
+<a class="flex items-center px-6 py-3 space-x-4 text-slate-300 hover:text-white hover:bg-white/5 transition-colors group" href="#">
+<span class="material-symbols-outlined" data-icon="notifications_active">notifications_active</span>
+<span class="font-medium">Alerts</span>
+</a>
+<a class="flex items-center px-6 py-3 space-x-4 text-slate-300 hover:text-white hover:bg-white/5 transition-colors group" href="#">
+<span class="material-symbols-outlined" data-icon="event_available">event_available</span>
+<span class="font-medium">Appointments</span>
+</a>
+<a class="flex items-center px-6 py-3 space-x-4 text-slate-300 hover:text-white hover:bg-white/5 transition-colors group" href="#">
+<span class="material-symbols-outlined" data-icon="account_balance_wallet">account_balance_wallet</span>
+<span class="font-medium">Blockchain Explorer</span>
+</a>
+</nav>
+<div class="px-6 mt-auto">
+<div class="bg-white/5 rounded-xl p-4 flex items-center space-x-3">
+<img alt="Administrator Avatar" class="w-10 h-10 rounded-full bg-slate-700" data-alt="Close-up professional portrait of a medical administrator in a modern hospital setting with soft lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDFo9JH2fhGITO4b0qA11jt_371lhsqyedpy12T5YcqyqcVwoj3VWFgbv-yuz4uw1O-7tQMVpLwYN2XNRjS2ySz6RUbyZn5tRB3grhAH943DFl-CZak4myafAmHgYhngC3xTKIGunFpX6gykvxSbyQJSAIzJh9qEIQH0_MlIHADlTmiP2b9PsUuxhc_anwzWdc8v0PRQnhvVBymp85PYzuMEdYNWDOgpgPjleU6_d6WakYTHW1WRDYGIxs1vC5KZlEnDRBlsyrJlA"/>
+<div class="overflow-hidden">
+<p class="text-sm font-bold text-white truncate">Admin Profile</p>
+<p class="text-xs text-slate-400">Super Admin</p>
+</div>
+</div>
+</div>
+</aside>
+<!-- TopNavBar -->
+<header class="fixed top-0 right-0 left-64 h-16 z-40 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md shadow-sm flex items-center justify-between px-8">
+<div class="flex items-center space-x-4 flex-1">
+<div class="relative w-full max-w-md group">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary transition-colors" data-icon="search">search</span>
+<input class="w-full bg-slate-100 border-none rounded-full py-2 pl-11 pr-4 focus:ring-2 focus:ring-primary/20 text-sm font-medium transition-all" placeholder="Search hospitals by name or ID..." type="text"/>
+</div>
+</div>
+<div class="flex items-center space-x-6">
+<button class="text-slate-500 hover:text-primary transition-colors">
+<span class="material-symbols-outlined" data-icon="help_outline">help_outline</span>
+</button>
+<button class="text-slate-500 hover:text-primary transition-colors">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+</button>
+<div class="h-8 w-px bg-slate-200 mx-2"></div>
+<div class="flex items-center space-x-3">
+<span class="text-sm font-bold text-[#1a237e]">MedBridge Admin</span>
+</div>
+</div>
+</header>
+<!-- Main Content -->
+<main class="ml-64 pt-16 min-h-screen bg-surface">
+<div class="p-8 max-w-7xl mx-auto">
+<!-- Header Section -->
+<div class="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-6">
+<div>
+<h2 class="text-3xl font-extrabold text-[#1a237e] tracking-tight mb-2">Hospital Management</h2>
+<p class="text-on-surface-variant font-medium">Oversee healthcare providers and blood bank certifications across the network.</p>
+</div>
+<!-- Filter Chips -->
+<div class="flex items-center bg-surface-container p-1 rounded-xl">
+<button class="px-6 py-2 rounded-lg text-sm font-bold bg-white shadow-sm text-primary transition-all">All</button>
+<button class="px-6 py-2 rounded-lg text-sm font-bold text-slate-500 hover:text-primary transition-all">Verified</button>
+<button class="px-6 py-2 rounded-lg text-sm font-bold text-slate-500 hover:text-primary transition-all">Unverified</button>
+</div>
+</div>
+<!-- Bento Data Table -->
+<div class="bg-surface-container-lowest rounded-2xl shadow-sm border border-outline-variant/10 overflow-hidden">
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low border-b border-outline-variant/10">
+<th class="px-6 py-4 text-xs font-extrabold text-slate-500 uppercase tracking-widest">Hospital ID</th>
+<th class="px-6 py-4 text-xs font-extrabold text-slate-500 uppercase tracking-widest">Provider Details</th>
+<th class="px-6 py-4 text-xs font-extrabold text-slate-500 uppercase tracking-widest text-center">Status</th>
+<th class="px-6 py-4 text-xs font-extrabold text-slate-500 uppercase tracking-widest text-center">Blood Bank</th>
+<th class="px-6 py-4 text-xs font-extrabold text-slate-500 uppercase tracking-widest">Created At</th>
+<th class="px-6 py-4 text-xs font-extrabold text-slate-500 uppercase tracking-widest text-right">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant/5">
+<!-- Row 1 (Unverified) -->
+<tr class="hover:bg-surface-container-low/50 transition-colors group">
+<td class="px-6 py-5 font-mono text-sm text-secondary font-semibold">MB-HOSP-0824</td>
+<td class="px-6 py-5">
+<div class="flex flex-col">
+<span class="font-bold text-[#1a237e]">Cairo General Medical Center</span>
+<span class="text-sm text-on-surface-variant">admin@cairomedical.eg</span>
+</div>
+</td>
+<td class="px-6 py-5 text-center">
+<span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-700">
+<span class="w-1.5 h-1.5 rounded-full bg-amber-500 mr-2"></span>
+                                        Pending
+                                    </span>
+</td>
+<td class="px-6 py-5 text-center">
+<div class="flex justify-center">
+<div class="relative inline-block w-10 h-5 align-middle select-none transition duration-200 ease-in">
+<input class="toggle-checkbox absolute block w-5 h-5 rounded-full bg-white border-4 border-slate-300 appearance-none cursor-pointer focus:ring-0 checked:right-0 checked:border-primary" id="toggle1" name="toggle" type="checkbox"/>
+<label class="toggle-label block overflow-hidden h-5 rounded-full bg-slate-200 cursor-pointer" for="toggle1"></label>
+</div>
+</div>
+</td>
+<td class="px-6 py-5 text-sm text-on-surface-variant font-medium">Oct 12, 2023</td>
+<td class="px-6 py-5 text-right space-x-2">
+<button class="inline-flex items-center px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg transition-all scale-95 hover:scale-100 active:scale-95 shadow-sm">
+<span class="material-symbols-outlined text-sm mr-1" data-icon="verified_user">verified_user</span>
+                                        Verify
+                                    </button>
+<button class="inline-flex items-center p-2 text-primary hover:bg-primary/10 rounded-lg transition-all">
+<span class="material-symbols-outlined" data-icon="delete">delete</span>
+</button>
+</td>
+</tr>
+<!-- Row 2 (Verified) -->
+<tr class="hover:bg-surface-container-low/50 transition-colors group">
+<td class="px-6 py-5 font-mono text-sm text-secondary font-semibold">MB-HOSP-0711</td>
+<td class="px-6 py-5">
+<div class="flex flex-col">
+<span class="font-bold text-[#1a237e]">Alexandria Hope Hospital</span>
+<span class="text-sm text-on-surface-variant">contact@alexhope.org</span>
+</div>
+</td>
+<td class="px-6 py-5 text-center">
+<span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-2"></span>
+                                        Verified
+                                    </span>
+</td>
+<td class="px-6 py-5 text-center">
+<div class="flex justify-center">
+<div class="relative inline-block w-10 h-5 align-middle select-none transition duration-200 ease-in">
+<input checked="" class="toggle-checkbox absolute block w-5 h-5 rounded-full bg-white border-4 border-primary appearance-none cursor-pointer focus:ring-0 right-0" id="toggle2" name="toggle" type="checkbox"/>
+<label class="toggle-label block overflow-hidden h-5 rounded-full bg-primary/20 cursor-pointer" for="toggle2"></label>
+</div>
+</div>
+</td>
+<td class="px-6 py-5 text-sm text-on-surface-variant font-medium">Sep 28, 2023</td>
+<td class="px-6 py-5 text-right space-x-2">
+<button class="inline-flex items-center px-4 py-2 bg-slate-100 text-slate-400 text-xs font-bold rounded-lg cursor-not-allowed opacity-50">
+<span class="material-symbols-outlined text-sm mr-1" data-icon="check_circle">check_circle</span>
+                                        Verified
+                                    </button>
+<button class="inline-flex items-center p-2 text-primary hover:bg-primary/10 rounded-lg transition-all">
+<span class="material-symbols-outlined" data-icon="delete">delete</span>
+</button>
+</td>
+</tr>
+<!-- Row 3 (Verified) -->
+<tr class="hover:bg-surface-container-low/50 transition-colors group">
+<td class="px-6 py-5 font-mono text-sm text-secondary font-semibold">MB-HOSP-0942</td>
+<td class="px-6 py-5">
+<div class="flex flex-col">
+<span class="font-bold text-[#1a237e]">Nile Valley Clinic</span>
+<span class="text-sm text-on-surface-variant">ops@nilevalley.com</span>
+</div>
+</td>
+<td class="px-6 py-5 text-center">
+<span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-2"></span>
+                                        Verified
+                                    </span>
+</td>
+<td class="px-6 py-5 text-center">
+<div class="flex justify-center">
+<div class="relative inline-block w-10 h-5 align-middle select-none transition duration-200 ease-in">
+<input class="toggle-checkbox absolute block w-5 h-5 rounded-full bg-white border-4 border-slate-300 appearance-none cursor-pointer focus:ring-0" id="toggle3" name="toggle" type="checkbox"/>
+<label class="toggle-label block overflow-hidden h-5 rounded-full bg-slate-200 cursor-pointer" for="toggle3"></label>
+</div>
+</div>
+</td>
+<td class="px-6 py-5 text-sm text-on-surface-variant font-medium">Nov 04, 2023</td>
+<td class="px-6 py-5 text-right space-x-2">
+<button class="inline-flex items-center px-4 py-2 bg-slate-100 text-slate-400 text-xs font-bold rounded-lg cursor-not-allowed opacity-50">
+<span class="material-symbols-outlined text-sm mr-1" data-icon="check_circle">check_circle</span>
+                                        Verified
+                                    </button>
+<button class="inline-flex items-center p-2 text-primary hover:bg-primary/10 rounded-lg transition-all">
+<span class="material-symbols-outlined" data-icon="delete">delete</span>
+</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Pagination -->
+<div class="px-6 py-4 bg-surface-container-low border-t border-outline-variant/10 flex items-center justify-between">
+<p class="text-sm font-medium text-slate-500">Showing <span class="text-[#1a237e] font-bold">1-10</span> of <span class="text-[#1a237e] font-bold">124</span> hospitals</p>
+<div class="flex items-center space-x-2">
+<button class="p-2 rounded-lg hover:bg-white text-slate-400 transition-colors">
+<span class="material-symbols-outlined" data-icon="chevron_left">chevron_left</span>
+</button>
+<button class="w-8 h-8 rounded-lg bg-primary text-white text-xs font-bold">1</button>
+<button class="w-8 h-8 rounded-lg hover:bg-white text-slate-600 text-xs font-bold transition-colors">2</button>
+<button class="w-8 h-8 rounded-lg hover:bg-white text-slate-600 text-xs font-bold transition-colors">3</button>
+<button class="p-2 rounded-lg hover:bg-white text-slate-400 transition-colors">
+<span class="material-symbols-outlined" data-icon="chevron_right">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Stats/Bento Grid Overlay -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-10">
+<div class="bg-primary/5 p-6 rounded-2xl border border-primary/10">
+<div class="flex items-center justify-between mb-4">
+<div class="p-2 bg-primary rounded-lg text-white">
+<span class="material-symbols-outlined" data-icon="pending_actions">pending_actions</span>
+</div>
+<span class="text-xs font-bold text-primary bg-primary/10 px-2 py-1 rounded">Action Required</span>
+</div>
+<p class="text-3xl font-extrabold text-[#1a237e]">12</p>
+<p class="text-sm font-bold text-slate-600 uppercase tracking-tighter">Unverified Hospitals</p>
+</div>
+<div class="bg-secondary/5 p-6 rounded-2xl border border-secondary/10">
+<div class="flex items-center justify-between mb-4">
+<div class="p-2 bg-secondary rounded-lg text-white">
+<span class="material-symbols-outlined" data-icon="bloodtype">bloodtype</span>
+</div>
+<span class="text-xs font-bold text-secondary bg-secondary/10 px-2 py-1 rounded">Active</span>
+</div>
+<p class="text-3xl font-extrabold text-[#1a237e]">84</p>
+<p class="text-sm font-bold text-slate-600 uppercase tracking-tighter">Blood Bank Facilities</p>
+</div>
+<div class="bg-tertiary/5 p-6 rounded-2xl border border-tertiary/10">
+<div class="flex items-center justify-between mb-4">
+<div class="p-2 bg-tertiary rounded-lg text-white">
+<span class="material-symbols-outlined" data-icon="add_location_alt">add_location_alt</span>
+</div>
+<span class="text-xs font-bold text-tertiary bg-tertiary/10 px-2 py-1 rounded">New</span>
+</div>
+<p class="text-3xl font-extrabold text-[#1a237e]">5</p>
+<p class="text-sm font-bold text-slate-600 uppercase tracking-tighter">Applications Today</p>
+</div>
+</div>
+</div>
+</main>
+<!-- Floating Action Button (Limited context) -->
+<button class="fixed bottom-8 right-8 w-14 h-14 bg-primary text-white rounded-full shadow-2xl flex items-center justify-center hover:scale-110 active:scale-95 transition-transform z-50">
+<span class="material-symbols-outlined" data-icon="add">add</span>
+</button>
+</body></html>

@@ -1,0 +1,113 @@
+﻿import { useState } from 'react'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { getAllHospitals, deleteHospital, verifyHospital } from '../../api/admin.api'
+import LoadingSpinner from '../../components/shared/LoadingSpinner.jsx'
+import ConfirmDialog from '../../components/shared/ConfirmDialog.jsx'
+import { RiSearchLine, RiDeleteBinLine, RiShieldCheckLine } from 'react-icons/ri'
+import toast from 'react-hot-toast'
+
+const AdminHospitalsPage = () => {
+  const [search, setSearch] = useState('')
+  const [filter, setFilter] = useState('all')
+  const [confirm, setConfirm] = useState(null)
+  const qc = useQueryClient()
+
+  const { data, isLoading } = useQuery({ queryKey: ['admin-hospitals'], queryFn: getAllHospitals })
+  const all = data?.data?.data?.hospitals || []
+
+  const filtered = all.filter(h => {
+    const matchSearch = !search || `${h.name} ${h.email}`.toLowerCase().includes(search.toLowerCase())
+    const matchFilter = filter === 'all' || (filter === 'verified' && h.isVerified) || (filter === 'unverified' && !h.isVerified)
+    return matchSearch && matchFilter
+  })
+
+  const verifyMut = useMutation({
+    mutationFn: verifyHospital,
+    onSuccess: () => { qc.invalidateQueries(['admin-hospitals']); toast.success('Hospital verified') },
+    onError: () => toast.error('Failed'),
+  })
+
+  const deleteMut = useMutation({
+    mutationFn: deleteHospital,
+    onSuccess: () => { qc.invalidateQueries(['admin-hospitals']); toast.success('Hospital deleted') },
+    onError: () => toast.error('Delete failed'),
+  })
+
+  if (isLoading) return <LoadingSpinner fullPage />
+
+  return (
+    <div className="space-y-5">
+      <h1 className="text-2xl font-black text-gray-900">Hospitals</h1>
+
+      <div className="flex flex-wrap gap-3">
+        <div className="relative flex-1 min-w-48">
+          <RiSearchLine className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
+          <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search hospital..."
+            className="w-full pl-9 pr-4 py-2.5 bg-gray-100 border border-gray-200 rounded-xl text-gray-900 placeholder:text-gray-400 outline-none text-sm focus:border-gray-400" />
+        </div>
+        {['all','verified','unverified'].map(f => (
+          <button key={f} onClick={() => setFilter(f)}
+            className={`px-4 py-2.5 rounded-xl text-sm font-bold transition capitalize ${filter === f ? 'bg-violet-700 text-white' : 'bg-gray-100 text-gray-500 hover:bg-gray-200'}`}>
+            {f}
+          </button>
+        ))}
+      </div>
+
+      <div className="bg-gray-100 rounded-xl overflow-hidden">
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="border-b border-gray-200">
+              {['Name','Email','Address','Blood Bank','Status','Actions'].map(h => (
+                <th key={h} className="px-4 py-3 text-left text-xs font-black text-gray-400 uppercase">{h}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-gray-100">
+            {filtered.map(h => (
+              <tr key={h._id} className="hover:bg-gray-50 transition">
+                <td className="px-4 py-3 font-semibold text-gray-900">{h.name}</td>
+                <td className="px-4 py-3 text-gray-500 text-xs">{h.email}</td>
+                <td className="px-4 py-3 text-gray-500 text-xs max-w-[150px] truncate">{h.address}</td>
+                <td className="px-4 py-3">
+                  <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${h.hasBloodBank === 'Yes' ? 'bg-blue-100 text-blue-700' : 'bg-gray-200 text-gray-400'}`}>
+                    {h.hasBloodBank}
+                  </span>
+                </td>
+                <td className="px-4 py-3">
+                  <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${h.isVerified ? 'bg-green-100 text-green-600' : 'bg-yellow-100 text-yellow-600'}`}>
+                    {h.isVerified ? 'Verified' : 'Pending'}
+                  </span>
+                </td>
+                <td className="px-4 py-3">
+                  <div className="flex items-center gap-2">
+                    {!h.isVerified && (
+                      <button onClick={() => verifyMut.mutate(h._id)}
+                        className="p-1.5 rounded-lg hover:bg-gray-200 text-gray-400 hover:text-green-600 transition">
+                        <RiShieldCheckLine size={15} />
+                      </button>
+                    )}
+                    <button onClick={() => setConfirm(h._id)}
+                      className="p-1.5 rounded-lg hover:bg-gray-200 text-gray-400 hover:text-red-500 transition">
+                      <RiDeleteBinLine size={15} />
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {filtered.length === 0 && <p className="text-center text-gray-300 text-sm py-8">No hospitals found</p>}
+      </div>
+
+      <ConfirmDialog
+        open={!!confirm}
+        message="Permanently delete this hospital?"
+        onConfirm={() => { deleteMut.mutate(confirm); setConfirm(null) }}
+        onCancel={() => setConfirm(null)}
+        confirmLabel="Delete Hospital"
+      />
+    </div>
+  )
+}
+
+export default AdminHospitalsPage

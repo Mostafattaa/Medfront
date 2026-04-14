@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Hospital Requests | MedBridge</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&amp;family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "tertiary-container": "#a54dcc",
+                        "secondary": "#0060a8",
+                        "on-secondary": "#ffffff",
+                        "tertiary": "#8a30b0",
+                        "surface-container-highest": "#e1e3e4",
+                        "outline-variant": "#e4beb9",
+                        "on-tertiary-container": "#fffbff",
+                        "on-primary-fixed": "#410002",
+                        "inverse-surface": "#2e3132",
+                        "on-tertiary": "#ffffff",
+                        "tertiary-fixed": "#f8d8ff",
+                        "on-tertiary-fixed": "#320047",
+                        "inverse-on-surface": "#f0f1f2",
+                        "tertiary-fixed-dim": "#ebb2ff",
+                        "on-surface": "#191c1d",
+                        "surface-container-high": "#e7e8e9",
+                        "outline": "#906f6c",
+                        "surface": "#f8f9fa",
+                        "error": "#ba1a1a",
+                        "surface-tint": "#bb171c",
+                        "surface-dim": "#d9dadb",
+                        "inverse-primary": "#ffb4ac",
+                        "surface-variant": "#e1e3e4",
+                        "on-tertiary-fixed-variant": "#721199",
+                        "on-secondary-fixed-variant": "#004881",
+                        "on-secondary-fixed": "#001c38",
+                        "on-secondary-container": "#003663",
+                        "on-primary-fixed-variant": "#93000d",
+                        "error-container": "#ffdad6",
+                        "secondary-container": "#47a1ff",
+                        "secondary-fixed": "#d3e4ff",
+                        "on-primary-container": "#fffbff",
+                        "primary-container": "#db322f",
+                        "on-surface-variant": "#5b403d",
+                        "on-primary": "#ffffff",
+                        "primary-fixed": "#ffdad6",
+                        "primary": "#b7131a",
+                        "on-background": "#191c1d",
+                        "secondary-fixed-dim": "#a2c9ff",
+                        "background": "#f8f9fa",
+                        "surface-container-lowest": "#ffffff",
+                        "on-error-container": "#93000a",
+                        "surface-container-low": "#f3f4f5",
+                        "surface-bright": "#f8f9fa",
+                        "on-error": "#ffffff",
+                        "surface-container": "#edeeef",
+                        "primary-fixed-dim": "#ffb4ac"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "fontFamily": {
+                        "headline": ["Montserrat", "sans-serif"],
+                        "body": ["Manrope", "sans-serif"],
+                        "label": ["Manrope", "sans-serif"]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .editorial-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+        @media (min-width: 1024px) {
+            .editorial-grid {
+                grid-template-columns: 2fr 1fr;
+            }
+        }
+    </style>
+</head>
+<body class="bg-surface font-body text-on-surface antialiased">
+<!-- SideNavBar -->
+<aside class="h-screen w-72 fixed left-0 top-0 flex flex-col h-full py-8 bg-slate-50 dark:bg-slate-950 font-['Montserrat'] font-medium antialiased z-50">
+<div class="px-10 mb-12">
+<h1 class="text-2xl font-extrabold text-blue-700 dark:text-blue-400 tracking-tight">MedBridge</h1>
+<p class="text-xs text-slate-500 font-semibold uppercase tracking-widest mt-1">Hospital Portal</p>
+</div>
+<nav class="flex-1 space-y-1">
+<a class="flex items-center space-x-4 text-slate-500 dark:text-slate-400 hover:text-blue-600 px-10 py-3 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 transition-colors duration-200 scale-95 active:scale-100 transition-transform" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span>Dashboard</span>
+</a>
+<!-- Active Tab: Requests -->
+<a class="flex items-center space-x-4 text-blue-700 dark:text-blue-400 font-bold bg-white dark:bg-slate-800 rounded-l-full ml-4 pl-6 py-3 shadow-sm scale-95 active:scale-100 transition-transform" href="#">
+<span class="material-symbols-outlined" data-icon="assignment_late">assignment_late</span>
+<span>Requests</span>
+</a>
+<a class="flex items-center space-x-4 text-slate-500 dark:text-slate-400 hover:text-blue-600 px-10 py-3 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 transition-colors duration-200 scale-95 active:scale-100 transition-transform" href="#">
+<span class="material-symbols-outlined" data-icon="person_search">person_search</span>
+<span>Matched Donors</span>
+</a>
+<a class="flex items-center space-x-4 text-slate-500 dark:text-slate-400 hover:text-blue-600 px-10 py-3 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 transition-colors duration-200 scale-95 active:scale-100 transition-transform" href="#">
+<span class="material-symbols-outlined" data-icon="calendar_today">calendar_today</span>
+<span>Appointments</span>
+</a>
+<a class="flex items-center space-x-4 text-slate-500 dark:text-slate-400 hover:text-blue-600 px-10 py-3 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 transition-colors duration-200 scale-95 active:scale-100 transition-transform" href="#">
+<span class="material-symbols-outlined" data-icon="inventory_2">inventory_2</span>
+<span>Inventory</span>
+</a>
+<a class="flex items-center space-x-4 text-slate-500 dark:text-slate-400 hover:text-blue-600 px-10 py-3 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 transition-colors duration-200 scale-95 active:scale-100 transition-transform" href="#">
+<span class="material-symbols-outlined" data-icon="warning">warning</span>
+<span>Alerts</span>
+</a>
+<a class="flex items-center space-x-4 text-slate-500 dark:text-slate-400 hover:text-blue-600 px-10 py-3 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 transition-colors duration-200 scale-95 active:scale-100 transition-transform" href="#">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+<span>Notifications</span>
+</a>
+</nav>
+<div class="px-10 mt-auto pt-8 border-t border-slate-100">
+<div class="flex items-center space-x-3">
+<div class="w-10 h-10 rounded-full overflow-hidden bg-slate-200">
+<img alt="Hospital Logo" class="w-full h-full object-cover" data-alt="professional portrait of a chief surgeon in medical scrubs with a confident smile and neutral clinic background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBGnaRS2-vB-o0BpI7ErlFJSLyy5QTu4zIZ15CvPj0rppwaXa2_T7X2W8nupLxn7dgdOG4Iig78LAN4Eejs3vZQCtqNClB0TDPyhDs8Zlde4B85OnZLMzp7Cpf6kSwBsVeyo5ky6OwUryfnK7IdM6PO4czqrIBq8tR4hc8AI8i6KXAcKmBbUBVTDK6lMXwFcNjGpv6h0nLYQjUpiJoVr10OEs6e91hXkdIx0Jzz2-yFAUjXEx-rRGBQOE2-qImRrPfXQgrn6CoW9w"/>
+</div>
+<div>
+<p class="text-sm font-bold text-slate-900">Dr. Ahmed</p>
+<p class="text-xs text-slate-500">Chief Administrator</p>
+</div>
+</div>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="ml-72 min-h-screen transition-all duration-300">
+<!-- TopAppBar -->
+<header class="fixed top-0 right-0 w-[calc(100%-18rem)] z-40 flex justify-between items-center h-20 px-12 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md shadow-sm dark:shadow-none font-['Montserrat'] font-semibold">
+<div class="flex items-center bg-surface-container-low px-4 py-2 rounded-xl w-96">
+<span class="material-symbols-outlined text-slate-400 mr-2" data-icon="search">search</span>
+<input class="bg-transparent border-none focus:ring-0 text-sm w-full placeholder:text-slate-400" placeholder="Search requests, ID, or donor..." type="text"/>
+</div>
+<div class="flex items-center space-x-6">
+<button class="text-slate-500 hover:text-blue-600 transition-colors focus:ring-2 focus:ring-blue-500 outline-none">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+<button class="text-slate-500 hover:text-blue-600 transition-colors focus:ring-2 focus:ring-blue-500 outline-none">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+</button>
+<div class="w-px h-8 bg-slate-200 mx-2"></div>
+<button class="flex items-center space-x-2 text-slate-700 hover:text-blue-600 transition-colors focus:ring-2 focus:ring-blue-500 outline-none">
+<span class="material-symbols-outlined" data-icon="account_circle">account_circle</span>
+<span class="text-sm">Hospital Portal</span>
+</button>
+</div>
+</header>
+<!-- Page Canvas -->
+<section class="mt-20 p-12 space-y-10">
+<!-- Page Header & Main Tabs -->
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-slate-100 pb-2">
+<div class="space-y-1">
+<h2 class="text-4xl font-extrabold text-on-surface tracking-tight font-headline">Request Registry</h2>
+<p class="text-on-surface-variant font-medium">Manage and track live blood and plasma fulfillments.</p>
+</div>
+<div class="flex bg-surface-container-low p-1.5 rounded-2xl">
+<button class="px-6 py-2.5 rounded-xl text-sm font-bold bg-white shadow-sm text-secondary">Donation Requests</button>
+<button class="px-6 py-2.5 rounded-xl text-sm font-bold text-on-surface-variant hover:text-secondary transition-colors">Receive Requests</button>
+</div>
+</div>
+<!-- Dashboard Stats Bento (Minimal) -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+<div class="bg-surface-container-lowest p-6 rounded-2xl shadow-sm space-y-3">
+<span class="text-xs font-bold text-secondary tracking-widest uppercase">Active Requests</span>
+<div class="flex justify-between items-end">
+<span class="text-4xl font-extrabold font-headline">124</span>
+<span class="text-xs font-bold text-green-600 flex items-center bg-green-50 px-2 py-1 rounded-full">+12% <span class="material-symbols-outlined text-xs ml-0.5" data-icon="trending_up">trending_up</span></span>
+</div>
+</div>
+<div class="bg-surface-container-lowest p-6 rounded-2xl shadow-sm space-y-3 border-l-4 border-primary">
+<span class="text-xs font-bold text-primary tracking-widest uppercase">Critical Urgency</span>
+<div class="flex justify-between items-end">
+<span class="text-4xl font-extrabold font-headline">08</span>
+<span class="material-symbols-outlined text-primary" data-icon="local_fire_department" style="font-variation-settings: 'FILL' 1;">local_fire_department</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest p-6 rounded-2xl shadow-sm space-y-3 border-l-4 border-tertiary">
+<span class="text-xs font-bold text-tertiary tracking-widest uppercase">Plasma Matches</span>
+<div class="flex justify-between items-end">
+<span class="text-4xl font-extrabold font-headline">42</span>
+<span class="text-xs font-bold text-tertiary bg-tertiary-fixed px-2 py-1 rounded-full">New Match</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest p-6 rounded-2xl shadow-sm space-y-3">
+<span class="text-xs font-bold text-on-surface-variant tracking-widest uppercase">Pending Approval</span>
+<div class="flex justify-between items-end">
+<span class="text-4xl font-extrabold font-headline">15</span>
+<span class="material-symbols-outlined text-slate-300" data-icon="schedule">schedule</span>
+</div>
+</div>
+</div>
+<!-- Filters & Actions -->
+<div class="flex flex-col md:flex-row justify-between items-center gap-6">
+<div class="flex flex-wrap gap-3">
+<button class="px-5 py-2 rounded-full bg-secondary text-on-secondary text-sm font-bold shadow-md">All Requests</button>
+<button class="px-5 py-2 rounded-full bg-surface-container-high text-on-surface-variant text-sm font-semibold hover:bg-slate-200 transition-colors">Pending</button>
+<button class="px-5 py-2 rounded-full bg-surface-container-high text-on-surface-variant text-sm font-semibold hover:bg-slate-200 transition-colors">Matched</button>
+<button class="px-5 py-2 rounded-full bg-surface-container-high text-on-surface-variant text-sm font-semibold hover:bg-slate-200 transition-colors">Approved</button>
+<button class="px-5 py-2 rounded-full bg-surface-container-high text-on-surface-variant text-sm font-semibold hover:bg-slate-200 transition-colors">Completed</button>
+</div>
+<div class="flex items-center space-x-3">
+<button class="flex items-center space-x-2 bg-surface-container-lowest border border-slate-200 px-4 py-2.5 rounded-xl text-sm font-bold text-on-surface hover:bg-slate-50 transition-all">
+<span class="material-symbols-outlined text-lg" data-icon="filter_list">filter_list</span>
+<span>Advanced Filters</span>
+</button>
+<button class="flex items-center space-x-2 bg-gradient-to-r from-primary to-primary-container text-white px-6 py-2.5 rounded-xl text-sm font-extrabold shadow-lg shadow-primary/20 hover:scale-[1.02] transition-transform">
+<span class="material-symbols-outlined text-lg" data-icon="add_circle">add_circle</span>
+<span>Create New Request</span>
+</button>
+</div>
+</div>
+<!-- Editorial Table Layout -->
+<div class="bg-surface-container-lowest rounded-[2rem] overflow-hidden shadow-sm">
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low text-on-surface-variant uppercase text-[11px] font-extrabold tracking-[0.15em]">
+<th class="px-8 py-6">ID</th>
+<th class="px-6 py-6">Blood Type</th>
+<th class="px-6 py-6">Type</th>
+<th class="px-6 py-6">Requester</th>
+<th class="px-6 py-6">Date</th>
+<th class="px-6 py-6 text-center">Urgency</th>
+<th class="px-6 py-6">Status</th>
+<th class="px-8 py-6 text-right">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-slate-100">
+<!-- Row 1 -->
+<tr class="group hover:bg-slate-50/50 transition-colors">
+<td class="px-8 py-6 font-mono text-xs font-bold text-slate-400">#BRQ-2045</td>
+<td class="px-6 py-6">
+<div class="w-12 h-12 flex items-center justify-center rounded-full bg-primary text-surface font-headline font-extrabold text-lg shadow-md shadow-primary/20">A+</div>
+</td>
+<td class="px-6 py-6">
+<span class="px-4 py-1.5 rounded-full bg-primary/10 text-primary text-[11px] font-extrabold uppercase tracking-wider">Whole Blood</span>
+</td>
+<td class="px-6 py-6">
+<div class="flex flex-col">
+<span class="font-bold text-slate-900">Cairo Central Hospital</span>
+<span class="text-xs text-slate-500">Surgery Dept. Unit 4</span>
+</div>
+</td>
+<td class="px-6 py-6 text-sm font-medium text-slate-600">Oct 24, 2023</td>
+<td class="px-6 py-6 text-center">
+<span class="material-symbols-outlined text-primary animate-pulse" data-icon="local_fire_department" style="font-variation-settings: 'FILL' 1;">local_fire_department</span>
+</td>
+<td class="px-6 py-6">
+<div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-yellow-100 text-yellow-700 text-xs font-bold">
+<span class="w-2 h-2 rounded-full bg-yellow-500"></span>
+<span>Pending Match</span>
+</div>
+</td>
+<td class="px-8 py-6 text-right">
+<div class="flex justify-end space-x-2 opacity-0 group-hover:opacity-100 transition-opacity">
+<button class="p-2 hover:bg-secondary/10 text-secondary rounded-lg transition-colors"><span class="material-symbols-outlined text-xl" data-icon="visibility">visibility</span></button>
+<button class="p-2 hover:bg-secondary/10 text-secondary rounded-lg transition-colors"><span class="material-symbols-outlined text-xl" data-icon="edit">edit</span></button>
+<button class="p-2 hover:bg-error/10 text-error rounded-lg transition-colors"><span class="material-symbols-outlined text-xl" data-icon="delete">delete</span></button>
+</div>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="group hover:bg-slate-50/50 transition-colors">
+<td class="px-8 py-6 font-mono text-xs font-bold text-slate-400">#PRQ-1102</td>
+<td class="px-6 py-6">
+<div class="w-12 h-12 flex items-center justify-center rounded-full bg-tertiary text-surface font-headline font-extrabold text-lg shadow-md shadow-tertiary/20">O-</div>
+</td>
+<td class="px-6 py-6">
+<span class="px-4 py-1.5 rounded-full bg-tertiary/10 text-tertiary text-[11px] font-extrabold uppercase tracking-wider">Plasma</span>
+</td>
+<td class="px-6 py-6">
+<div class="flex flex-col">
+<span class="font-bold text-slate-900">Alexandria Specialty</span>
+<span class="text-xs text-slate-500">Emergency Response</span>
+</div>
+</td>
+<td class="px-6 py-6 text-sm font-medium text-slate-600">Oct 23, 2023</td>
+<td class="px-6 py-6 text-center">
+<span class="material-symbols-outlined text-slate-200" data-icon="local_fire_department">local_fire_department</span>
+</td>
+<td class="px-6 py-6">
+<div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-green-100 text-green-700 text-xs font-bold">
+<span class="w-2 h-2 rounded-full bg-green-500"></span>
+<span>Matched</span>
+</div>
+</td>
+<td class="px-8 py-6 text-right">
+<div class="flex justify-end space-x-2 opacity-0 group-hover:opacity-100 transition-opacity">
+<button class="p-2 hover:bg-secondary/10 text-secondary rounded-lg transition-colors"><span class="material-symbols-outlined text-xl" data-icon="visibility">visibility</span></button>
+<button class="p-2 hover:bg-secondary/10 text-secondary rounded-lg transition-colors"><span class="material-symbols-outlined text-xl" data-icon="edit">edit</span></button>
+<button class="p-2 hover:bg-error/10 text-error rounded-lg transition-colors"><span class="material-symbols-outlined text-xl" data-icon="delete">delete</span></button>
+</div>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr class="group hover:bg-slate-50/50 transition-colors">
+<td class="px-8 py-6 font-mono text-xs font-bold text-slate-400">#BRQ-2040</td>
+<td class="px-6 py-6">
+<div class="w-12 h-12 flex items-center justify-center rounded-full bg-primary text-surface font-headline font-extrabold text-lg shadow-md shadow-primary/20">B+</div>
+</td>
+<td class="px-6 py-6">
+<span class="px-4 py-1.5 rounded-full bg-primary/10 text-primary text-[11px] font-extrabold uppercase tracking-wider">Whole Blood</span>
+</td>
+<td class="px-6 py-6">
+<div class="flex flex-col">
+<span class="font-bold text-slate-900">Giza Military Hospital</span>
+<span class="text-xs text-slate-500">Hematology Wing</span>
+</div>
+</td>
+<td class="px-6 py-6 text-sm font-medium text-slate-600">Oct 22, 2023</td>
+<td class="px-6 py-6 text-center">
+<span class="material-symbols-outlined text-slate-200" data-icon="local_fire_department">local_fire_department</span>
+</td>
+<td class="px-6 py-6">
+<div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-blue-100 text-blue-700 text-xs font-bold">
+<span class="w-2 h-2 rounded-full bg-blue-500"></span>
+<span>Approved</span>
+</div>
+</td>
+<td class="px-8 py-6 text-right">
+<div class="flex justify-end space-x-2 opacity-0 group-hover:opacity-100 transition-opacity">
+<button class="p-2 hover:bg-secondary/10 text-secondary rounded-lg transition-colors"><span class="material-symbols-outlined text-xl" data-icon="visibility">visibility</span></button>
+<button class="p-2 hover:bg-secondary/10 text-secondary rounded-lg transition-colors"><span class="material-symbols-outlined text-xl" data-icon="edit">edit</span></button>
+<button class="p-2 hover:bg-error/10 text-error rounded-lg transition-colors"><span class="material-symbols-outlined text-xl" data-icon="delete">delete</span></button>
+</div>
+</td>
+</tr>
+<!-- Row 4 -->
+<tr class="group hover:bg-slate-50/50 transition-colors">
+<td class="px-8 py-6 font-mono text-xs font-bold text-slate-400">#BRQ-2038</td>
+<td class="px-6 py-6">
+<div class="w-12 h-12 flex items-center justify-center rounded-full bg-primary text-surface font-headline font-extrabold text-lg shadow-md shadow-primary/20">AB-</div>
+</td>
+<td class="px-6 py-6">
+<span class="px-4 py-1.5 rounded-full bg-primary/10 text-primary text-[11px] font-extrabold uppercase tracking-wider">Whole Blood</span>
+</td>
+<td class="px-6 py-6">
+<div class="flex flex-col">
+<span class="font-bold text-slate-900">Nile View Clinic</span>
+<span class="text-xs text-slate-500">Post-Op Recovery</span>
+</div>
+</td>
+<td class="px-6 py-6 text-sm font-medium text-slate-600">Oct 21, 2023</td>
+<td class="px-6 py-6 text-center">
+<span class="material-symbols-outlined text-primary" data-icon="local_fire_department" style="font-variation-settings: 'FILL' 1;">local_fire_department</span>
+</td>
+<td class="px-6 py-6">
+<div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-bold">
+<span class="w-2 h-2 rounded-full bg-slate-400"></span>
+<span>Completed</span>
+</div>
+</td>
+<td class="px-8 py-6 text-right">
+<div class="flex justify-end space-x-2 opacity-0 group-hover:opacity-100 transition-opacity">
+<button class="p-2 hover:bg-secondary/10 text-secondary rounded-lg transition-colors"><span class="material-symbols-outlined text-xl" data-icon="visibility">visibility</span></button>
+<button class="p-2 hover:bg-secondary/10 text-secondary rounded-lg transition-colors"><span class="material-symbols-outlined text-xl" data-icon="edit">edit</span></button>
+<button class="p-2 hover:bg-error/10 text-error rounded-lg transition-colors"><span class="material-symbols-outlined text-xl" data-icon="delete">delete</span></button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Pagination -->
+<div class="p-8 flex items-center justify-between bg-surface-container-low/50">
+<span class="text-sm font-medium text-slate-500">Showing 1 to 10 of 42 results</span>
+<div class="flex space-x-2">
+<button class="w-10 h-10 flex items-center justify-center rounded-xl bg-white border border-slate-200 text-slate-400 hover:text-secondary transition-colors"><span class="material-symbols-outlined">chevron_left</span></button>
+<button class="w-10 h-10 flex items-center justify-center rounded-xl bg-secondary text-white font-bold">1</button>
+<button class="w-10 h-10 flex items-center justify-center rounded-xl bg-white border border-slate-200 text-slate-600 hover:text-secondary transition-colors font-bold">2</button>
+<button class="w-10 h-10 flex items-center justify-center rounded-xl bg-white border border-slate-200 text-slate-600 hover:text-secondary transition-colors font-bold">3</button>
+<button class="w-10 h-10 flex items-center justify-center rounded-xl bg-white border border-slate-200 text-slate-400 hover:text-secondary transition-colors"><span class="material-symbols-outlined">chevron_right</span></button>
+</div>
+</div>
+</div>
+<!-- Urgent Notification Overlay (Implicitly in design flow) -->
+<div class="editorial-grid">
+<div class="bg-gradient-to-br from-secondary/5 to-secondary/10 p-10 rounded-[2.5rem] flex items-center space-x-8 border border-secondary/5">
+<div class="w-20 h-20 bg-secondary/20 rounded-3xl flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-secondary text-4xl" data-icon="monitoring">monitoring</span>
+</div>
+<div>
+<h4 class="text-2xl font-bold font-headline mb-2 text-secondary">Real-time Donor Matching</h4>
+<p class="text-on-surface-variant max-w-lg">Our AI-driven system is currently scanning for matches in the Heliopolis area. Ensure all pending requests are updated with the latest patient urgency levels.</p>
+</div>
+</div>
+<div class="bg-surface-container-highest p-10 rounded-[2.5rem] flex flex-col justify-between">
+<div class="space-y-4">
+<div class="flex items-center space-x-2">
+<span class="w-3 h-3 rounded-full bg-primary"></span>
+<span class="text-xs font-bold uppercase tracking-widest text-primary">Live Stock Level</span>
+</div>
+<h4 class="text-xl font-bold font-headline leading-tight">Universal Donor (O-) reserves are low.</h4>
+</div>
+<button class="w-full py-4 mt-6 rounded-2xl bg-on-surface text-surface text-sm font-extrabold hover:bg-slate-800 transition-colors">Broadcast Appeal</button>
+</div>
+</div>
+</section>
+</main>
+</body></html>

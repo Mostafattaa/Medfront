@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MedBridge Blockchain Explorer</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&amp;family=Manrope:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-surface-variant": "#5b403d",
+                        "tertiary-container": "#a54dcc",
+                        "surface-variant": "#e1e3e4",
+                        "on-secondary-fixed": "#001c38",
+                        "surface": "#f8f9fa",
+                        "secondary-container": "#47a1ff",
+                        "on-tertiary-container": "#fffbff",
+                        "surface-dim": "#d9dadb",
+                        "on-background": "#191c1d",
+                        "background": "#f8f9fa",
+                        "inverse-primary": "#ffb4ac",
+                        "on-primary-fixed-variant": "#93000d",
+                        "on-error-container": "#93000a",
+                        "secondary": "#0060a8",
+                        "on-secondary-container": "#003663",
+                        "outline": "#906f6c",
+                        "surface-container-low": "#f3f4f5",
+                        "tertiary-fixed-dim": "#ebb2ff",
+                        "primary": "#b7131a",
+                        "tertiary": "#8a30b0",
+                        "primary-fixed": "#ffdad6",
+                        "on-tertiary-fixed": "#320047",
+                        "on-tertiary-fixed-variant": "#721199",
+                        "surface-container-high": "#e7e8e9",
+                        "surface-tint": "#bb171c",
+                        "on-primary": "#ffffff",
+                        "on-error": "#ffffff",
+                        "secondary-fixed": "#d3e4ff",
+                        "primary-fixed-dim": "#ffb4ac",
+                        "error-container": "#ffdad6",
+                        "on-primary-container": "#fffbff",
+                        "secondary-fixed-dim": "#a2c9ff",
+                        "on-surface": "#191c1d",
+                        "primary-container": "#db322f",
+                        "error": "#ba1a1a",
+                        "surface-bright": "#f8f9fa",
+                        "on-tertiary": "#ffffff",
+                        "inverse-on-surface": "#f0f1f2",
+                        "on-primary-fixed": "#410002",
+                        "surface-container": "#edeeef",
+                        "tertiary-fixed": "#f8d8ff",
+                        "surface-container-highest": "#e1e3e4",
+                        "on-secondary-fixed-variant": "#004881",
+                        "on-secondary": "#ffffff",
+                        "inverse-surface": "#2e3132",
+                        "surface-container-lowest": "#ffffff",
+                        "outline-variant": "#e4beb9"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "fontFamily": {
+                        "headline": ["Montserrat", "sans-serif"],
+                        "body": ["Manrope", "sans-serif"],
+                        "label": ["Manrope", "sans-serif"],
+                        "mono": ["JetBrains Mono", "monospace"]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body { font-family: 'Manrope', sans-serif; }
+    </style>
+</head>
+<body class="bg-surface text-on-surface selection:bg-primary-fixed">
+<!-- SideNavBar -->
+<aside class="h-screen w-64 fixed left-0 top-0 overflow-y-auto bg-[#1a237e] shadow-xl flex flex-col py-6 z-50 font-['Montserrat'] tracking-tight">
+<div class="px-6 mb-10">
+<h1 class="text-2xl font-extrabold tracking-tighter text-white">MedBridge</h1>
+<p class="text-slate-400 text-xs font-semibold uppercase tracking-widest mt-1">Admin Console</p>
+</div>
+<nav class="flex-1 space-y-1 px-3">
+<a class="flex items-center px-4 py-3 text-slate-300 hover:text-white hover:bg-white/5 transition-colors rounded-xl group" href="#">
+<span class="material-symbols-outlined mr-3">dashboard</span>
+                Dashboard
+            </a>
+<a class="flex items-center px-4 py-3 text-slate-300 hover:text-white hover:bg-white/5 transition-colors rounded-xl group" href="#">
+<span class="material-symbols-outlined mr-3">group</span>
+                Users
+            </a>
+<a class="flex items-center px-4 py-3 text-slate-300 hover:text-white hover:bg-white/5 transition-colors rounded-xl group" href="#">
+<span class="material-symbols-outlined mr-3">local_hospital</span>
+                Hospitals
+            </a>
+<a class="flex items-center px-4 py-3 text-slate-300 hover:text-white hover:bg-white/5 transition-colors rounded-xl group" href="#">
+<span class="material-symbols-outlined mr-3">volunteer_activism</span>
+                Donation Requests
+            </a>
+<a class="flex items-center px-4 py-3 text-slate-300 hover:text-white hover:bg-white/5 transition-colors rounded-xl group" href="#">
+<span class="material-symbols-outlined mr-3">bloodtype</span>
+                Receive Requests
+            </a>
+<a class="flex items-center px-4 py-3 text-slate-300 hover:text-white hover:bg-white/5 transition-colors rounded-xl group" href="#">
+<span class="material-symbols-outlined mr-3">notifications_active</span>
+                Alerts
+            </a>
+<a class="flex items-center px-4 py-3 text-slate-300 hover:text-white hover:bg-white/5 transition-colors rounded-xl group" href="#">
+<span class="material-symbols-outlined mr-3">event_available</span>
+                Appointments
+            </a>
+<!-- Active Tab: Blockchain Explorer -->
+<a class="flex items-center px-4 py-3 bg-white/10 text-white font-semibold border-r-4 border-red-600 rounded-l-xl active:scale-95 transition-transform" href="#">
+<span class="material-symbols-outlined mr-3" style="font-variation-settings: 'FILL' 1;">account_balance_wallet</span>
+                Blockchain Explorer
+            </a>
+</nav>
+<div class="mt-auto px-6 border-t border-white/10 pt-6">
+<div class="flex items-center gap-3">
+<img class="w-10 h-10 rounded-full border-2 border-white/20" data-alt="professional portrait of a medical systems administrator in a modern office setting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBQZmJRILwswt7ExPJlz7ml-ThiYPct-CNSbiqhw2mIFW7IkYNGmFm5odsaHnS1DMt_Lr2VHE5GbNlb1wZs1yt51zNvu22VXSVSsji819hNn4HryxZNFfIYy9nO1PnOFLTMmnfYhIzTkKtGg5F4BahpRqoWVa434-R2FmJ6SBNPn2avSKeL7x9KeugoW7R2bYvh8bw8SBNEUFWsr9jYUYZ2szDDDdvppLY6lIwBLQyKdqkwxxsEERdKo55twoHogZyePLFcmKMzpg"/>
+<div class="overflow-hidden">
+<p class="text-white text-sm font-bold truncate">Admin Profile</p>
+<p class="text-slate-400 text-xs truncate">System Controller</p>
+</div>
+</div>
+</div>
+</aside>
+<!-- TopNavBar -->
+<header class="fixed top-0 right-0 left-64 h-16 z-40 bg-white/80 backdrop-blur-md shadow-sm flex items-center justify-between px-8 w-full font-['Montserrat'] font-medium">
+<div class="flex items-center bg-slate-100 px-4 py-2 rounded-xl w-96 focus-within:ring-2 focus-within:ring-red-600/20 transition-all">
+<span class="material-symbols-outlined text-slate-400 mr-2">search</span>
+<input class="bg-transparent border-none focus:ring-0 text-sm w-full outline-none" placeholder="Search hash, block or event..." type="text"/>
+</div>
+<div class="flex items-center gap-6">
+<div class="flex gap-4 text-[#1a237e]">
+<button class="material-symbols-outlined hover:text-red-600 transition-colors">settings</button>
+<button class="material-symbols-outlined hover:text-red-600 transition-colors">help_outline</button>
+</div>
+<div class="h-8 w-px bg-slate-200"></div>
+<div class="flex items-center gap-3">
+<span class="text-sm font-bold text-[#1a237e]">MedBridge Admin</span>
+</div>
+</div>
+</header>
+<!-- Main Content -->
+<main class="ml-64 pt-16 min-h-screen bg-surface">
+<div class="max-w-6xl mx-auto p-8 space-y-8">
+<!-- Chain Status Banner -->
+<div class="relative overflow-hidden bg-emerald-600/10 border-l-4 border-emerald-500 p-6 rounded-r-2xl flex items-center justify-between group">
+<div class="flex items-center gap-4">
+<div class="bg-emerald-500 p-3 rounded-full text-white shadow-lg shadow-emerald-500/20">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">verified_user</span>
+</div>
+<div>
+<h2 class="font-headline font-extrabold text-emerald-900 text-xl tracking-tight">Chain Valid</h2>
+<p class="text-emerald-700/80 font-medium">Nodes synced: 12/12. Integrity check completed 2m ago.</p>
+</div>
+</div>
+<div class="flex flex-col items-end">
+<span class="text-xs font-bold uppercase tracking-widest text-emerald-800">Current Block Height</span>
+<span class="text-2xl font-headline font-black text-emerald-900">#2,841,092</span>
+</div>
+<!-- Abstract visual deco -->
+<div class="absolute -right-10 -top-10 w-40 h-40 bg-emerald-500/5 rounded-full blur-3xl"></div>
+</div>
+<!-- Block Explorer Section -->
+<div class="space-y-6">
+<div class="flex items-end justify-between px-2">
+<div>
+<h3 class="font-headline font-bold text-2xl text-[#1a237e]">Immutable Ledger</h3>
+<p class="text-on-surface-variant font-medium">Real-time cryptographic audit trail of medical events.</p>
+</div>
+<div class="flex gap-2">
+<span class="px-4 py-1 bg-surface-container-high rounded-full text-xs font-bold text-slate-600">LATEST FIRST</span>
+<span class="px-4 py-1 bg-primary-container text-white rounded-full text-xs font-bold">LIVE FEED</span>
+</div>
+</div>
+<!-- Block Cards List -->
+<div class="space-y-4">
+<!-- Block 2,841,092 -->
+<div class="bg-surface-container-lowest rounded-2xl p-6 shadow-sm flex items-center gap-6 group hover:shadow-md transition-all duration-300 border border-transparent hover:border-red-600/10">
+<div class="flex flex-col items-center justify-center bg-[#1a237e] text-white w-20 h-20 rounded-xl font-headline font-bold">
+<span class="text-[10px] uppercase tracking-tighter opacity-70">Block</span>
+<span class="text-lg">092</span>
+</div>
+<div class="flex-1 space-y-3">
+<div class="flex items-center gap-3">
+<span class="bg-red-50 text-red-700 px-3 py-1 rounded-full text-[11px] font-extrabold tracking-wider uppercase border border-red-100">DONATION_REQUEST_CREATED</span>
+<span class="text-slate-400 text-xs font-medium font-mono">Today, 14:42:01</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-slate-400 text-sm">key</span>
+<span class="font-mono text-sm text-slate-600 truncate max-w-md">0x7f2e...9a11b05c4d667e8992110c...</span>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<div class="text-right">
+<p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Validator</p>
+<p class="text-sm font-semibold text-[#1a237e]">Cairo-Main-Hospital</p>
+</div>
+<button class="bg-surface-container-low p-2 rounded-lg text-slate-400 hover:text-red-600 hover:bg-primary-fixed-dim transition-all">
+<span class="material-symbols-outlined">chevron_right</span>
+</button>
+</div>
+</div>
+<!-- Block 2,841,091 -->
+<div class="bg-surface-container-lowest rounded-2xl p-6 shadow-sm flex items-center gap-6 group hover:shadow-md transition-all duration-300 border border-transparent hover:border-secondary/10">
+<div class="flex flex-col items-center justify-center bg-slate-100 text-slate-400 w-20 h-20 rounded-xl font-headline font-bold group-hover:bg-secondary group-hover:text-white transition-colors">
+<span class="text-[10px] uppercase tracking-tighter opacity-70">Block</span>
+<span class="text-lg">091</span>
+</div>
+<div class="flex-1 space-y-3">
+<div class="flex items-center gap-3">
+<span class="bg-blue-50 text-blue-700 px-3 py-1 rounded-full text-[11px] font-extrabold tracking-wider uppercase border border-blue-100">RECEIVE_REQUEST_CREATED</span>
+<span class="text-slate-400 text-xs font-medium font-mono">Today, 14:38:15</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-slate-400 text-sm">key</span>
+<span class="font-mono text-sm text-slate-600 truncate max-w-md">0x3b1c...aa192f5c4d612e8993041d...</span>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<div class="text-right">
+<p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Validator</p>
+<p class="text-sm font-semibold text-[#1a237e]">Alexandria-Univ-Cent</p>
+</div>
+<button class="bg-surface-container-low p-2 rounded-lg text-slate-400 hover:text-secondary hover:bg-secondary-fixed transition-all">
+<span class="material-symbols-outlined">chevron_right</span>
+</button>
+</div>
+</div>
+<!-- Block 2,841,090 -->
+<div class="bg-surface-container-lowest rounded-2xl p-6 shadow-sm flex items-center gap-6 group hover:shadow-md transition-all duration-300 border border-transparent hover:border-emerald-600/10">
+<div class="flex flex-col items-center justify-center bg-slate-100 text-slate-400 w-20 h-20 rounded-xl font-headline font-bold group-hover:bg-emerald-600 group-hover:text-white transition-colors">
+<span class="text-[10px] uppercase tracking-tighter opacity-70">Block</span>
+<span class="text-lg">090</span>
+</div>
+<div class="flex-1 space-y-3">
+<div class="flex items-center gap-3">
+<span class="bg-emerald-50 text-emerald-700 px-3 py-1 rounded-full text-[11px] font-extrabold tracking-wider uppercase border border-emerald-100">REQUEST_REVIEWED</span>
+<span class="text-slate-400 text-xs font-medium font-mono">Today, 14:12:44</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-slate-400 text-sm">key</span>
+<span class="font-mono text-sm text-slate-600 truncate max-w-md">0x9d4a...cc12b05c4d998e1192110c...</span>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<div class="text-right">
+<p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Validator</p>
+<p class="text-sm font-semibold text-[#1a237e]">System-Auth-Oracle</p>
+</div>
+<button class="bg-surface-container-low p-2 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 transition-all">
+<span class="material-symbols-outlined">chevron_right</span>
+</button>
+</div>
+</div>
+<!-- Visual separator for many blocks -->
+<div class="flex justify-center py-4">
+<div class="h-12 w-px bg-gradient-to-b from-slate-200 to-transparent"></div>
+</div>
+<!-- Genesis Block -->
+<div class="bg-[#1a237e] rounded-2xl p-6 shadow-2xl flex items-center gap-6 border-2 border-red-600/30 relative overflow-hidden">
+<div class="absolute inset-0 opacity-10 pointer-events-none" style="background-image: radial-gradient(circle at 20% 50%, white 0%, transparent 100%);"></div>
+<div class="flex flex-col items-center justify-center bg-white text-[#1a237e] w-20 h-20 rounded-xl font-headline font-bold z-10">
+<span class="text-[10px] uppercase tracking-tighter opacity-70">Block</span>
+<span class="text-lg">#0</span>
+</div>
+<div class="flex-1 space-y-3 z-10">
+<div class="flex items-center gap-3">
+<span class="bg-white/20 text-white px-3 py-1 rounded-full text-[11px] font-black tracking-[0.2em] uppercase">GENESIS BLOCK</span>
+<span class="text-white/60 text-xs font-medium font-mono">Jan 01, 2024, 00:00:00</span>
+</div>
+<div class="flex items-center gap-2 text-white/90">
+<span class="material-symbols-outlined text-red-500 text-sm" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-mono text-sm truncate max-w-md">0x0000000000000000000000000000000000000000000000000000000000000000</span>
+</div>
+</div>
+<div class="flex items-center gap-4 z-10">
+<div class="text-right">
+<p class="text-[10px] font-bold text-white/40 uppercase tracking-widest">Network Origin</p>
+<p class="text-sm font-semibold text-white">MedBridge Protocol v1.0</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Network Metrics - Bento Grid Style -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+<div class="bg-surface-container-low p-6 rounded-2xl space-y-4">
+<p class="text-xs font-bold text-slate-500 uppercase tracking-widest">Mean Block Time</p>
+<div class="flex items-end gap-2">
+<span class="text-4xl font-headline font-black text-[#1a237e]">12.4</span>
+<span class="text-lg font-bold text-slate-400 mb-1">seconds</span>
+</div>
+</div>
+<div class="bg-surface-container-low p-6 rounded-2xl space-y-4">
+<p class="text-xs font-bold text-slate-500 uppercase tracking-widest">Total Transactions</p>
+<div class="flex items-end gap-2">
+<span class="text-4xl font-headline font-black text-primary">1.2M+</span>
+<span class="material-symbols-outlined text-primary mb-1">trending_up</span>
+</div>
+</div>
+<div class="bg-surface-container-low p-6 rounded-2xl space-y-4">
+<p class="text-xs font-bold text-slate-500 uppercase tracking-widest">Gas Efficiency</p>
+<div class="flex items-end gap-2">
+<span class="text-4xl font-headline font-black text-tertiary">99.9%</span>
+<span class="text-lg font-bold text-slate-400 mb-1">uptime</span>
+</div>
+</div>
+</div>
+</div>
+</main>
+</body></html>

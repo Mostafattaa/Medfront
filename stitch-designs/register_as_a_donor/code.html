@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Register | MedBridge</title>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Google Fonts: Montserrat & Manrope -->
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&amp;family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "surface-container-high": "#e7e8e9",
+              "error-container": "#ffdad6",
+              "surface": "#f8f9fa",
+              "on-tertiary-fixed": "#320047",
+              "on-tertiary": "#ffffff",
+              "surface-container": "#edeeef",
+              "on-secondary-fixed": "#001c38",
+              "surface-container-lowest": "#ffffff",
+              "on-error-container": "#93000a",
+              "secondary-fixed": "#d3e4ff",
+              "on-secondary-container": "#003663",
+              "secondary-fixed-dim": "#a2c9ff",
+              "on-surface": "#191c1d",
+              "surface-dim": "#d9dadb",
+              "outline-variant": "#e4beb9",
+              "inverse-surface": "#2e3132",
+              "on-secondary": "#ffffff",
+              "secondary": "#0060a8",
+              "on-tertiary-container": "#fffbff",
+              "primary-container": "#db322f",
+              "surface-variant": "#e1e3e4",
+              "on-primary-fixed-variant": "#93000d",
+              "on-secondary-fixed-variant": "#004881",
+              "on-primary-container": "#fffbff",
+              "surface-tint": "#bb171c",
+              "background": "#f8f9fa",
+              "error": "#ba1a1a",
+              "on-background": "#191c1d",
+              "primary-fixed": "#ffdad6",
+              "inverse-primary": "#ffb4ac",
+              "on-primary-fixed": "#410002",
+              "tertiary": "#8a30b0",
+              "surface-container-highest": "#e1e3e4",
+              "on-tertiary-fixed-variant": "#721199",
+              "primary": "#b7131a",
+              "tertiary-container": "#a54dcc",
+              "tertiary-fixed-dim": "#ebb2ff",
+              "on-surface-variant": "#5b403d",
+              "on-error": "#ffffff",
+              "secondary-container": "#47a1ff",
+              "surface-container-low": "#f3f4f5",
+              "surface-bright": "#f8f9fa",
+              "on-primary": "#ffffff",
+              "inverse-on-surface": "#f0f1f2",
+              "primary-fixed-dim": "#ffb4ac",
+              "outline": "#906f6c",
+              "tertiary-fixed": "#f8d8ff"
+            },
+            borderRadius: {
+              "DEFAULT": "0.25rem",
+              "lg": "0.5rem",
+              "xl": "1.5rem",
+              "full": "9999px"
+            },
+            fontFamily: {
+              "headline": ["Montserrat", "sans-serif"],
+              "body": ["Manrope", "sans-serif"],
+              "label": ["Manrope", "sans-serif"],
+              "montserrat": ["Montserrat", "sans-serif"]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+      .material-symbols-outlined {
+        font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      }
+      .asymmetric-shape {
+        clip-path: polygon(0 0, 100% 0, 85% 100%, 0% 100%);
+      }
+      .glass-card {
+        background: rgba(255, 255, 255, 0.8);
+        backdrop-filter: blur(20px);
+      }
+      .life-pulse-gradient {
+        background: linear-gradient(135deg, #b7131a 0%, #db322f 100%);
+      }
+    </style>
+</head>
+<body class="bg-surface font-body text-on-surface overflow-x-hidden">
+<main class="min-h-screen flex flex-col md:flex-row">
+<!-- Left: Branding Panel -->
+<section class="hidden md:flex md:w-5/12 life-pulse-gradient relative overflow-hidden items-center justify-center p-12">
+<div class="absolute inset-0 opacity-10">
+<img class="w-full h-full object-cover grayscale mix-blend-overlay" data-alt="Abstract medical laboratory background with microscopic cell patterns and soft red lighting effects" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBBTacODNqms8MbcoIPOkrU4p-rryL5cM8eYTGPpdqZw_uaiSgcoxrx28hjRKkRyn0UlXwE8dq2DsJA89VyEtJaIkN_Jyv_XfSQSyVMXKfF2Q_LXpR6LBKoxEims5eqfwBMsftXTyUCfMdooNAOWIYxkhZMCzPAYUux69jT1ERV9dO-Bxvtr42anTVtiK8lbIRr-4ANAkq9jbZIipWPgKTBg4Q_zrKC5FdfhFX-U86PElLgYqwb3xCc2qreDEzjwpm97JNJUyhAYQ"/>
+</div>
+<div class="relative z-10 text-white max-w-md">
+<div class="mb-8">
+<span class="font-montserrat font-extrabold text-4xl tracking-tighter">MedBridge</span>
+</div>
+<h1 class="font-montserrat font-extrabold text-5xl leading-tight mb-6">Every drop tells a story of survival.</h1>
+<p class="text-white/80 text-lg font-medium leading-relaxed mb-10">
+                    Join Egypt's most advanced blood donation network. Your contribution is the pulse of the nation's health infrastructure.
+                </p>
+<div class="space-y-6">
+<div class="flex items-center gap-4 bg-white/10 p-4 rounded-xl border border-white/5 backdrop-blur-sm">
+<div class="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center">
+<span class="material-symbols-outlined text-white">bloodtype</span>
+</div>
+<div>
+<p class="font-bold">Urgent Requests</p>
+<p class="text-sm text-white/70">Real-time alerts for local hospital needs.</p>
+</div>
+</div>
+<div class="flex items-center gap-4 bg-white/10 p-4 rounded-xl border border-white/5 backdrop-blur-sm">
+<div class="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center">
+<span class="material-symbols-outlined text-white">verified</span>
+</div>
+<div>
+<p class="font-bold">Verified Hospitals</p>
+<p class="text-sm text-white/70">Partnered with top Egyptian medical centers.</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Bottom visual accent -->
+<div class="absolute bottom-[-10%] left-[-10%] w-64 h-64 bg-white/5 rounded-full blur-3xl"></div>
+</section>
+<!-- Right: Registration Form -->
+<section class="flex-1 flex items-center justify-center p-6 md:p-12 bg-surface">
+<div class="w-full max-w-xl">
+<!-- Mobile Logo -->
+<div class="md:hidden mb-8">
+<span class="font-montserrat font-extrabold text-2xl tracking-tighter text-primary">MedBridge</span>
+</div>
+<div class="mb-10">
+<h2 class="font-montserrat font-extrabold text-3xl text-on-surface mb-2">Create Account</h2>
+<p class="text-on-surface-variant font-medium">Start your journey as a life-saver today.</p>
+</div>
+<form class="space-y-6">
+<!-- First & Last Name -->
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+<div class="space-y-2">
+<label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1">First Name</label>
+<input class="w-full bg-surface-container-highest border-none rounded-xl px-4 py-3 focus:ring-2 focus:ring-primary/20 focus:bg-surface-container-lowest transition-all" placeholder="Ahmed" type="text"/>
+</div>
+<div class="space-y-2">
+<label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1">Last Name</label>
+<input class="w-full bg-surface-container-highest border-none rounded-xl px-4 py-3 focus:ring-2 focus:ring-primary/20 focus:bg-surface-container-lowest transition-all" placeholder="Hassan" type="text"/>
+</div>
+</div>
+<!-- Email -->
+<div class="space-y-2">
+<label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1">Email Address</label>
+<div class="relative group">
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant group-focus-within:text-primary transition-colors">mail</span>
+<input class="w-full bg-surface-container-highest border-none rounded-xl pl-12 pr-4 py-3 focus:ring-2 focus:ring-primary/20 focus:bg-surface-container-lowest transition-all" placeholder="ahmed.h@example.com" type="email"/>
+</div>
+</div>
+<!-- Phone -->
+<div class="space-y-2">
+<label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1">Phone Number</label>
+<div class="relative group">
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant group-focus-within:text-primary transition-colors">phone</span>
+<input class="w-full bg-surface-container-highest border-none rounded-xl pl-12 pr-4 py-3 focus:ring-2 focus:ring-primary/20 focus:bg-surface-container-lowest transition-all" placeholder="01xxxxxxxxx" type="tel"/>
+</div>
+</div>
+<!-- Password Group -->
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+<div class="space-y-2">
+<label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1">Password</label>
+<input class="w-full bg-surface-container-highest border-none rounded-xl px-4 py-3 focus:ring-2 focus:ring-primary/20 focus:bg-surface-container-lowest transition-all" placeholder="••••••••" type="password"/>
+<!-- Strength Bar -->
+<div class="flex gap-1 h-1.5 px-1 mt-2">
+<div class="flex-1 rounded-full bg-primary h-full"></div>
+<div class="flex-1 rounded-full bg-primary h-full"></div>
+<div class="flex-1 rounded-full bg-surface-container-high h-full"></div>
+</div>
+<p class="text-[10px] font-bold text-primary tracking-wide uppercase mt-1">Medium Strength</p>
+</div>
+<div class="space-y-2">
+<label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1">Confirm Password</label>
+<input class="w-full bg-surface-container-highest border-none rounded-xl px-4 py-3 focus:ring-2 focus:ring-primary/20 focus:bg-surface-container-lowest transition-all" placeholder="••••••••" type="password"/>
+</div>
+</div>
+<!-- Checklist -->
+<div class="bg-surface-container-low p-4 rounded-xl border border-outline-variant/15">
+<p class="text-[11px] font-bold uppercase tracking-widest text-on-surface-variant mb-3">Security Requirements</p>
+<div class="grid grid-cols-2 gap-y-2">
+<div class="flex items-center gap-2 text-xs font-medium text-primary">
+<span class="material-symbols-outlined text-[16px]">check_circle</span>
+                                8+ Characters
+                            </div>
+<div class="flex items-center gap-2 text-xs font-medium text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px]">circle</span>
+                                One Symbol
+                            </div>
+<div class="flex items-center gap-2 text-xs font-medium text-primary">
+<span class="material-symbols-outlined text-[16px]">check_circle</span>
+                                One Number
+                            </div>
+<div class="flex items-center gap-2 text-xs font-medium text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px]">circle</span>
+                                Upper Case
+                            </div>
+</div>
+</div>
+<!-- Register Button -->
+<button class="w-full life-pulse-gradient text-white py-4 px-6 rounded-xl font-montserrat font-extrabold text-lg shadow-lg shadow-primary/20 hover:scale-[1.01] active:scale-95 transition-all" type="submit">
+                        CREATE ACCOUNT
+                    </button>
+<!-- Login Link -->
+<div class="text-center mt-6">
+<p class="text-sm font-medium text-on-surface-variant">
+                            Already have an account? 
+                            <a class="text-primary font-bold hover:underline ml-1" href="#">Login</a>
+</p>
+</div>
+<!-- Legal -->
+<p class="text-[10px] text-center text-on-surface-variant/60 leading-relaxed px-4">
+                        By registering, you agree to our <a class="underline" href="#">Terms of Service</a> and <a class="underline" href="#">Privacy Policy</a> regarding medical data handling in accordance with Egyptian healthcare laws.
+                    </p>
+</form>
+</div>
+</section>
+</main>
+<!-- Floating Help Button (Optional, following brand style) -->
+<div class="fixed bottom-6 right-6 z-50">
+<button class="bg-white text-secondary w-14 h-14 rounded-full shadow-2xl flex items-center justify-center border border-outline-variant/20 hover:bg-secondary-fixed transition-colors group">
+<span class="material-symbols-outlined group-hover:scale-110 transition-transform">support_agent</span>
+</button>
+</div>
+</body></html>

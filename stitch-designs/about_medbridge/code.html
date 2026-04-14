@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&amp;family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-container-high": "#e7e8e9",
+                        "error-container": "#ffdad6",
+                        "surface": "#f8f9fa",
+                        "on-tertiary-fixed": "#320047",
+                        "on-tertiary": "#ffffff",
+                        "surface-container": "#edeeef",
+                        "on-secondary-fixed": "#001c38",
+                        "surface-container-lowest": "#ffffff",
+                        "on-error-container": "#93000a",
+                        "secondary-fixed": "#d3e4ff",
+                        "on-secondary-container": "#003663",
+                        "secondary-fixed-dim": "#a2c9ff",
+                        "on-surface": "#191c1d",
+                        "surface-dim": "#d9dadb",
+                        "outline-variant": "#e4beb9",
+                        "inverse-surface": "#2e3132",
+                        "on-secondary": "#ffffff",
+                        "secondary": "#0060a8",
+                        "on-tertiary-container": "#fffbff",
+                        "primary-container": "#db322f",
+                        "surface-variant": "#e1e3e4",
+                        "on-primary-fixed-variant": "#93000d",
+                        "on-secondary-fixed-variant": "#004881",
+                        "on-primary-container": "#fffbff",
+                        "surface-tint": "#bb171c",
+                        "background": "#f8f9fa",
+                        "error": "#ba1a1a",
+                        "on-background": "#191c1d",
+                        "primary-fixed": "#ffdad6",
+                        "inverse-primary": "#ffb4ac",
+                        "on-primary-fixed": "#410002",
+                        "tertiary": "#8a30b0",
+                        "surface-container-highest": "#e1e3e4",
+                        "on-tertiary-fixed-variant": "#721199",
+                        "primary": "#b7131a",
+                        "tertiary-container": "#a54dcc",
+                        "tertiary-fixed-dim": "#ebb2ff",
+                        "on-surface-variant": "#5b403d",
+                        "on-error": "#ffffff",
+                        "secondary-container": "#47a1ff",
+                        "surface-container-low": "#f3f4f5",
+                        "surface-bright": "#f8f9fa",
+                        "on-primary": "#ffffff",
+                        "inverse-on-surface": "#f0f1f2",
+                        "primary-fixed-dim": "#ffb4ac",
+                        "outline": "#906f6c",
+                        "tertiary-fixed": "#f8d8ff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "1.5rem",
+                        "full": "9999px"
+                    },
+                    "fontFamily": {
+                        "headline": ["Montserrat", "sans-serif"],
+                        "body": ["Manrope", "sans-serif"],
+                        "label": ["Montserrat", "sans-serif"]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        .font-montserrat { font-family: 'Montserrat', sans-serif; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        .glass-panel { backdrop-filter: blur(20px); background: rgba(248, 249, 250, 0.8); }
+        .blood-gradient { background: linear-gradient(135deg, #b7131a 0%, #db322f 100%); }
+        .asymmetric-headline { margin-left: 2rem; }
+        @media (min-width: 768px) { .asymmetric-headline { margin-left: 4rem; } }
+    </style>
+</head>
+<body class="bg-surface text-on-surface font-body selection:bg-primary selection:text-on-primary">
+<!-- Top Navigation Bar -->
+<header class="bg-white dark:bg-slate-950 docked full-width top-0 z-50 shadow-sm border-b border-slate-100 dark:border-slate-800 flex justify-between items-center h-16 px-6 w-full sticky">
+<div class="flex items-center gap-8">
+<span class="text-xl font-extrabold text-red-700 dark:text-red-500 font-montserrat tracking-tight">MedBridge</span>
+<nav class="hidden md:flex gap-6">
+<a class="text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-900 transition-colors font-montserrat font-medium text-sm px-3 py-2 rounded-lg" href="#">Home</a>
+<a class="text-red-700 dark:text-red-500 font-semibold font-montserrat text-sm px-3 py-2 rounded-lg bg-red-50 dark:bg-red-900/10" href="#">About Us</a>
+<a class="text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-900 transition-colors font-montserrat font-medium text-sm px-3 py-2 rounded-lg" href="#">Donate</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-slate-500 hover:bg-slate-50 p-2 rounded-full cursor-pointer transition-colors" data-icon="notifications">notifications</span>
+<span class="material-symbols-outlined text-slate-500 hover:bg-slate-50 p-2 rounded-full cursor-pointer transition-colors" data-icon="account_circle">account_circle</span>
+</div>
+</header>
+<main class="w-full">
+<!-- Section 1: Hero -->
+<section class="relative min-h-[716px] flex flex-col justify-center items-start overflow-hidden bg-white px-6 md:px-12 py-24">
+<!-- Abstract Shapes -->
+<div class="absolute -top-20 -right-20 w-96 h-96 rounded-full bg-primary/5 blur-3xl"></div>
+<div class="absolute -bottom-20 -left-20 w-80 h-80 rounded-full bg-tertiary/5 blur-3xl"></div>
+<div class="relative z-10 max-w-4xl asymmetric-headline">
+<span class="inline-flex items-center px-4 py-1.5 rounded-full bg-primary-container/10 text-primary font-montserrat font-semibold text-xs tracking-widest uppercase mb-6">
+                    Our Story
+                </span>
+<h1 class="text-5xl md:text-7xl font-montserrat font-extrabold text-on-surface leading-[1.1] tracking-tighter mb-8">
+                    Built to Save <span class="text-primary">Lives</span> in Egypt
+                </h1>
+<p class="text-lg md:text-xl text-on-surface-variant max-w-2xl leading-relaxed font-medium">
+                    MedBridge is more than a platform; it's a digital lifeline. Born from the urgent need to bridge the gap between donors and patients across the Nile, we leverage technology to ensure no request goes unanswered.
+                </p>
+<div class="mt-10 flex flex-wrap gap-4">
+<button class="blood-gradient text-on-primary font-montserrat font-extrabold px-8 py-4 rounded-xl shadow-lg shadow-primary/20 hover:scale-95 active:duration-150 transition-all">
+                        Join the Movement
+                    </button>
+</div>
+</div>
+</section>
+<!-- Section 2: Mission & Vision -->
+<section class="px-6 md:px-12 py-24 bg-surface">
+<div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-7xl mx-auto">
+<!-- Mission Card -->
+<div class="bg-surface-container-lowest p-10 rounded-xl relative overflow-hidden group">
+<div class="absolute top-0 left-0 w-1.5 h-full bg-primary"></div>
+<span class="material-symbols-outlined text-primary text-4xl mb-6 block" data-icon="rocket_launch" style="font-variation-settings: 'FILL' 1;">rocket_launch</span>
+<h3 class="text-2xl font-montserrat font-bold mb-4 tracking-tight text-on-surface">Our Mission</h3>
+<p class="text-on-surface-variant leading-relaxed font-medium">
+                        To digitize the blood donation ecosystem in Egypt, providing a seamless, real-time connection between hospitals, donors, and those in critical need, ensuring zero wastage and maximum impact.
+                    </p>
+</div>
+<!-- Vision Card -->
+<div class="bg-surface-container-lowest p-10 rounded-xl relative overflow-hidden group">
+<div class="absolute top-0 left-0 w-1.5 h-full bg-secondary"></div>
+<span class="material-symbols-outlined text-secondary text-4xl mb-6 block" data-icon="visibility" style="font-variation-settings: 'FILL' 1;">visibility</span>
+<h3 class="text-2xl font-montserrat font-bold mb-4 tracking-tight text-on-surface">Our Vision</h3>
+<p class="text-on-surface-variant leading-relaxed font-medium">
+                        To become the national gold standard for healthcare logistics in the Middle East, where every patient has immediate access to safe blood and plasma through a transparent, blockchain-verified network.
+                    </p>
+</div>
+</div>
+</section>
+<!-- Section 3: The Problem We Solve -->
+<section class="px-6 md:px-12 py-24 bg-white relative overflow-hidden">
+<div class="max-w-7xl mx-auto">
+<h2 class="text-3xl font-montserrat font-bold mb-16 tracking-tight text-center">The Challenge We Face</h2>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+<!-- Stat Card 1 -->
+<div class="bg-surface-container-low p-8 rounded-xl text-center flex flex-col items-center">
+<span class="text-5xl font-montserrat font-extrabold text-primary mb-2">1.5M+</span>
+<p class="text-sm font-montserrat font-bold text-on-surface uppercase tracking-widest mb-4">Units Needed</p>
+<p class="text-on-surface-variant text-sm font-medium">Annual blood unit requirements in Egypt continue to grow beyond current donation rates.</p>
+</div>
+<!-- Stat Card 2 -->
+<div class="bg-surface-container-low p-8 rounded-xl text-center flex flex-col items-center">
+<span class="text-5xl font-montserrat font-extrabold text-secondary mb-2">40%</span>
+<p class="text-sm font-montserrat font-bold text-on-surface uppercase tracking-widest mb-4">Unmatched</p>
+<p class="text-on-surface-variant text-sm font-medium">Of urgent requests go unmatched within the critical first 24 hours in rural provinces.</p>
+</div>
+<!-- Stat Card 3 -->
+<div class="bg-surface-container-low p-8 rounded-xl text-center flex flex-col items-center">
+<span class="text-5xl font-montserrat font-extrabold text-tertiary mb-2">56 Days</span>
+<p class="text-sm font-montserrat font-bold text-on-surface uppercase tracking-widest mb-4">Wait Time</p>
+<p class="text-on-surface-variant text-sm font-medium">The average recurring wait for rare blood types without an organized digital registry.</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Section 4: What Makes Us Different -->
+<section class="px-6 md:px-12 py-24 bg-surface">
+<div class="max-w-7xl mx-auto">
+<div class="mb-16">
+<h2 class="text-4xl font-montserrat font-extrabold tracking-tight mb-4">Redefining the standard</h2>
+<p class="text-on-surface-variant font-medium">A specialized suite of technologies built for life-critical efficiency.</p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+<!-- Feature 1 -->
+<div class="bg-surface-container-lowest p-8 rounded-xl hover:translate-y-[-4px] transition-transform duration-300">
+<div class="w-12 h-12 rounded-lg bg-primary-container/10 flex items-center justify-center mb-6">
+<span class="material-symbols-outlined text-primary" data-icon="account_tree">account_tree</span>
+</div>
+<h4 class="font-montserrat font-bold mb-3">Blockchain</h4>
+<p class="text-sm text-on-surface-variant font-medium leading-relaxed">Immutable logs for every unit of blood, ensuring total supply chain integrity.</p>
+</div>
+<!-- Feature 2 -->
+<div class="bg-surface-container-lowest p-8 rounded-xl hover:translate-y-[-4px] transition-transform duration-300">
+<div class="w-12 h-12 rounded-lg bg-secondary-container/10 flex items-center justify-center mb-6">
+<span class="material-symbols-outlined text-secondary" data-icon="compare_arrows">compare_arrows</span>
+</div>
+<h4 class="font-montserrat font-bold mb-3">Smart Matching</h4>
+<p class="text-sm text-on-surface-variant font-medium leading-relaxed">AI algorithms that calculate the fastest path between a donor and a recipient.</p>
+</div>
+<!-- Feature 3 -->
+<div class="bg-surface-container-lowest p-8 rounded-xl hover:translate-y-[-4px] transition-transform duration-300">
+<div class="w-12 h-12 rounded-lg bg-tertiary-container/10 flex items-center justify-center mb-6">
+<span class="material-symbols-outlined text-tertiary" data-icon="water_drop">water_drop</span>
+</div>
+<h4 class="font-montserrat font-bold mb-3">Dual Donation</h4>
+<p class="text-sm text-on-surface-variant font-medium leading-relaxed">Separate, optimized workflows for both whole blood and plasma specialized centers.</p>
+</div>
+<!-- Feature 4 -->
+<div class="bg-surface-container-lowest p-8 rounded-xl hover:translate-y-[-4px] transition-transform duration-300">
+<div class="w-12 h-12 rounded-lg bg-primary-container/10 flex items-center justify-center mb-6">
+<span class="material-symbols-outlined text-primary" data-icon="notifications_active">notifications_active</span>
+</div>
+<h4 class="font-montserrat font-bold mb-3">Push Alerts</h4>
+<p class="text-sm text-on-surface-variant font-medium leading-relaxed">Hyper-local notifications that reach donors within a 5km radius of an emergency.</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Section 5: Platform Values -->
+<section class="px-6 md:px-12 py-24 bg-white">
+<div class="max-w-7xl mx-auto flex flex-col items-center">
+<h2 class="text-3xl font-montserrat font-bold mb-16 tracking-tight">Our Core Values</h2>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-12 w-full">
+<!-- Value 1 -->
+<div class="flex flex-col items-center text-center">
+<div class="mb-6">
+<span class="material-symbols-outlined text-primary text-6xl" data-icon="verified_user">verified_user</span>
+</div>
+<h4 class="text-xl font-montserrat font-bold mb-3">Transparency</h4>
+<p class="text-on-surface-variant font-medium text-sm leading-relaxed">
+                            We believe in a world where the journey of a donation is visible, verifiable, and celebrated.
+                        </p>
+</div>
+<!-- Value 2 -->
+<div class="flex flex-col items-center text-center">
+<div class="mb-6">
+<span class="material-symbols-outlined text-secondary text-6xl" data-icon="health_and_safety">health_and_safety</span>
+</div>
+<h4 class="text-xl font-montserrat font-bold mb-3">Safety</h4>
+<p class="text-on-surface-variant font-medium text-sm leading-relaxed">
+                            Medical rigor is at our core. Every hospital on our grid meets stringent national safety certifications.
+                        </p>
+</div>
+<!-- Value 3 -->
+<div class="flex flex-col items-center text-center">
+<div class="mb-6">
+<span class="material-symbols-outlined text-tertiary text-6xl" data-icon="diversity_3">diversity_3</span>
+</div>
+<h4 class="text-xl font-montserrat font-bold mb-3">Community</h4>
+<p class="text-on-surface-variant font-medium text-sm leading-relaxed">
+                            Technology is our tool, but people are our pulse. We foster a culture of collective responsibility.
+                        </p>
+</div>
+</div>
+</div>
+</section>
+<!-- Section 6: CTA -->
+<section class="px-6 md:px-12 py-12">
+<div class="max-w-7xl mx-auto blood-gradient rounded-xl p-12 md:p-20 text-center relative overflow-hidden shadow-2xl shadow-primary/30">
+<div class="absolute top-0 right-0 w-96 h-96 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/2 blur-2xl"></div>
+<div class="relative z-10">
+<h2 class="text-3xl md:text-5xl font-montserrat font-extrabold text-on-primary mb-6 tracking-tighter">Ready to become a Life Saver?</h2>
+<p class="text-on-primary/80 max-w-2xl mx-auto mb-10 font-medium text-lg">
+                        Download the MedBridge app today and register as a donor. Your contribution could be the miracle someone is waiting for.
+                    </p>
+<div class="flex flex-wrap justify-center gap-4">
+<button class="bg-white text-primary font-montserrat font-extrabold px-10 py-4 rounded-xl hover:bg-surface-container-low transition-colors shadow-lg">
+                            Get the App
+                        </button>
+<button class="bg-primary-container border border-white/20 text-on-primary font-montserrat font-extrabold px-10 py-4 rounded-xl hover:bg-primary-container/80 transition-colors">
+                            Find Centers
+                        </button>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- Footer -->
+<footer class="bg-surface-container-high px-6 md:px-12 py-16 border-t border-slate-200">
+<div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-12">
+<div class="col-span-1 md:col-span-2">
+<span class="text-2xl font-extrabold text-primary font-montserrat tracking-tight mb-6 block">MedBridge</span>
+<p class="text-on-surface-variant max-w-sm font-medium leading-relaxed mb-8">
+                    Revolutionizing blood and plasma donation in Egypt through digital innovation and community empowerment.
+                </p>
+<div class="flex gap-4">
+<span class="material-symbols-outlined text-on-surface-variant cursor-pointer hover:text-primary transition-colors" data-icon="public">public</span>
+<span class="material-symbols-outlined text-on-surface-variant cursor-pointer hover:text-primary transition-colors" data-icon="mail">mail</span>
+</div>
+</div>
+<div>
+<h5 class="font-montserrat font-bold mb-6 uppercase text-xs tracking-widest">Platform</h5>
+<ul class="space-y-4 text-on-surface-variant font-medium text-sm">
+<li><a class="hover:text-primary transition-colors" href="#">How it Works</a></li>
+<li><a class="hover:text-primary transition-colors" href="#">Safety Standards</a></li>
+<li><a class="hover:text-primary transition-colors" href="#">Medical Partners</a></li>
+<li><a class="hover:text-primary transition-colors" href="#">Success Stories</a></li>
+</ul>
+</div>
+<div>
+<h5 class="font-montserrat font-bold mb-6 uppercase text-xs tracking-widest">Support</h5>
+<ul class="space-y-4 text-on-surface-variant font-medium text-sm">
+<li><a class="hover:text-primary transition-colors" href="#">Help Center</a></li>
+<li><a class="hover:text-primary transition-colors" href="#">Contact Us</a></li>
+<li><a class="hover:text-primary transition-colors" href="#">Privacy Policy</a></li>
+<li><a class="hover:text-primary transition-colors" href="#">Terms of Service</a></li>
+</ul>
+</div>
+</div>
+<div class="max-w-7xl mx-auto mt-16 pt-8 border-t border-slate-300 flex flex-col md:flex-row justify-between items-center gap-4">
+<p class="text-xs font-montserrat font-bold text-on-surface-variant uppercase tracking-widest">© 2024 MedBridge Egypt. All Rights Reserved.</p>
+<div class="flex gap-6">
+<img alt="Ministry of Health Logo" class="h-8 opacity-60 hover:opacity-100 transition-opacity" data-alt="Official logo of Egyptian Ministry of Health in grayscale" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC7zz1POKzumQwv4jk7pFtckqhkKM6nRQF6OofFZfADw4X6arVU-F2NkTZTU-gLHO2-bo6rGBYKN9oJ6fzG6lUHl_v1ogSn4Ii8yWrwVdGOLcjihyN3NBMmNt0fDkbRo10EDzb1mt0BRAoD0WFfL5kw4ngbhG7wQ9m3DlmPTwz_kYlORA8WONj-rTxhd80E8hqNFuEFO0g5t26Kn7PDTodN8P4saTrO9jNwCNgqrWC6ICpMmZkklA91L4BS6KRzXhepX6O0a-t1kQ"/>
+</div>
+</div>
+</footer>
+</body></html>

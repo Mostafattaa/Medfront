@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MedBridge | Login</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&amp;family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-container-high": "#e7e8e9",
+                        "error-container": "#ffdad6",
+                        "surface": "#f8f9fa",
+                        "on-tertiary-fixed": "#320047",
+                        "on-tertiary": "#ffffff",
+                        "surface-container": "#edeeef",
+                        "on-secondary-fixed": "#001c38",
+                        "surface-container-lowest": "#ffffff",
+                        "on-error-container": "#93000a",
+                        "secondary-fixed": "#d3e4ff",
+                        "on-secondary-container": "#003663",
+                        "secondary-fixed-dim": "#a2c9ff",
+                        "on-surface": "#191c1d",
+                        "surface-dim": "#d9dadb",
+                        "outline-variant": "#e4beb9",
+                        "inverse-surface": "#2e3132",
+                        "on-secondary": "#ffffff",
+                        "secondary": "#0060a8",
+                        "on-tertiary-container": "#fffbff",
+                        "primary-container": "#db322f",
+                        "surface-variant": "#e1e3e4",
+                        "on-primary-fixed-variant": "#93000d",
+                        "on-secondary-fixed-variant": "#004881",
+                        "on-primary-container": "#fffbff",
+                        "surface-tint": "#bb171c",
+                        "background": "#f8f9fa",
+                        "error": "#ba1a1a",
+                        "on-background": "#191c1d",
+                        "primary-fixed": "#ffdad6",
+                        "inverse-primary": "#ffb4ac",
+                        "on-primary-fixed": "#410002",
+                        "tertiary": "#8a30b0",
+                        "surface-container-highest": "#e1e3e4",
+                        "on-tertiary-fixed-variant": "#721199",
+                        "primary": "#b7131a",
+                        "tertiary-container": "#a54dcc",
+                        "tertiary-fixed-dim": "#ebb2ff",
+                        "on-surface-variant": "#5b403d",
+                        "on-error": "#ffffff",
+                        "secondary-container": "#47a1ff",
+                        "surface-container-low": "#f3f4f5",
+                        "surface-bright": "#f8f9fa",
+                        "on-primary": "#ffffff",
+                        "inverse-on-surface": "#f0f1f2",
+                        "primary-fixed-dim": "#ffb4ac",
+                        "outline": "#906f6c",
+                        "tertiary-fixed": "#f8d8ff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "1.5rem",
+                        "full": "9999px"
+                    },
+                    "fontFamily": {
+                        "headline": ["Montserrat"],
+                        "body": ["Manrope"],
+                        "label": ["Montserrat"]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            display: inline-block;
+            line-height: 1;
+            text-transform: none;
+            letter-spacing: normal;
+            word-wrap: normal;
+            white-space: nowrap;
+            direction: ltr;
+        }
+        .editorial-shadow {
+            box-shadow: 0 12px 32px rgba(25, 28, 29, 0.04);
+        }
+        .liquid-gradient {
+            background: linear-gradient(135deg, #b7131a 0%, #db322f 100%);
+        }
+    </style>
+</head>
+<body class="bg-surface font-body text-on-surface antialiased">
+<main class="min-h-screen flex flex-col md:flex-row overflow-hidden">
+<!-- Left Branding Panel -->
+<section class="hidden md:flex md:w-[45%] lg:w-[40%] bg-[#1a1a2e] relative overflow-hidden items-center justify-center p-12 lg:p-24">
+<div class="relative z-10 w-full max-w-md">
+<!-- Branding -->
+<div class="flex items-center gap-3 mb-12">
+<span class="material-symbols-outlined text-primary text-5xl" data-icon="water_drop" style="font-variation-settings: 'FILL' 1;">water_drop</span>
+<h1 class="font-headline font-extrabold text-4xl tracking-tighter text-white">MedBridge</h1>
+</div>
+<h2 class="font-headline font-bold text-5xl text-white mb-6 leading-tight">Every drop tells a story of survival.</h2>
+<p class="text-white/70 text-lg mb-12 font-medium">Join Egypt's most reliable blood donation network. Connecting life-savers with hospitals in real-time precision.</p>
+<!-- Illustration Placeholder Card -->
+<div class="relative rounded-xl overflow-hidden aspect-square w-full editorial-shadow">
+<img alt="Abstract medical illustration" class="object-cover w-full h-full opacity-80 mix-blend-screen" data-alt="Modern high-tech medical laboratory scene with glowing red blood cell visualizations and clean futuristic interface elements" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC7uvC-NDz4lQcuZ5Ztv-Y6oJLqBWqFt1kREg_ApVv3m3jqX6pXvxor94XEN53aTA103T0DcHTIXEw8XWQcnNLWzD7z9mGpG3hN4K7Quivu6E1WckkY2FjYyIBynrXmiACmQvLN9VEnxg09g95rmXqkDcOFgwBxnS0pecpx1GUEMRXPYP1P0vSGFKfVI8ZnDa5wJuwcMBQQAF76PzGF65lWTGm10WPvaXKTRhclBLa3TeJfZsWaz0PzLeNaOOz-bp90jvuY8yuBhA"/>
+<div class="absolute inset-0 bg-gradient-to-t from-[#1a1a2e] via-transparent to-transparent"></div>
+</div>
+</div>
+<!-- Abstract background elements -->
+<div class="absolute -bottom-20 -left-20 w-96 h-96 bg-primary/10 rounded-full blur-[120px]"></div>
+<div class="absolute -top-20 -right-20 w-80 h-80 bg-secondary/10 rounded-full blur-[100px]"></div>
+</section>
+<!-- Right Login Form Panel -->
+<section class="flex-1 bg-surface-container-lowest flex items-center justify-center p-6 md:p-12 lg:p-24 relative">
+<div class="w-full max-w-md">
+<!-- Mobile Logo -->
+<div class="md:hidden flex items-center gap-2 mb-12 justify-center">
+<span class="material-symbols-outlined text-primary text-3xl" data-icon="water_drop" style="font-variation-settings: 'FILL' 1;">water_drop</span>
+<span class="font-headline font-extrabold text-2xl tracking-tighter text-on-surface">MedBridge</span>
+</div>
+<div class="mb-10">
+<h3 class="font-headline font-bold text-3xl text-on-surface mb-2">Welcome Back</h3>
+<p class="text-on-surface-variant font-medium">Access your portal to continue saving lives.</p>
+</div>
+<!-- Tab Switcher -->
+<div class="flex border-b border-surface-container-high mb-8">
+<button class="flex-1 py-4 text-sm font-headline font-bold tracking-wider text-primary border-b-2 border-primary transition-all">
+                        DONOR LOGIN
+                    </button>
+<button class="flex-1 py-4 text-sm font-headline font-bold tracking-wider text-on-surface-variant hover:text-on-surface transition-all">
+                        HOSPITAL LOGIN
+                    </button>
+</div>
+<!-- Login Form -->
+<form class="space-y-6">
+<!-- Error State Placeholder (Hidden by default) -->
+<div class="hidden bg-error-container text-on-error-container p-4 rounded-lg flex items-start gap-3">
+<span class="material-symbols-outlined text-xl" data-icon="error">error</span>
+<p class="text-sm font-medium leading-relaxed">Invalid credentials. Please check your email and password and try again.</p>
+</div>
+<!-- Email Input -->
+<div class="space-y-2">
+<label class="block text-xs font-headline font-bold text-on-surface-variant tracking-widest uppercase" for="email">EMAIL ADDRESS</label>
+<div class="relative group">
+<div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+<span class="material-symbols-outlined text-on-surface-variant group-focus-within:text-primary transition-colors" data-icon="mail">mail</span>
+</div>
+<input class="block w-full pl-12 pr-4 py-4 bg-surface-container-highest border-none rounded-xl focus:ring-0 focus:ring-offset-0 placeholder:text-on-surface-variant/50 transition-all font-medium" id="email" name="email" placeholder="name@example.com" type="email"/>
+<div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-0 h-0.5 bg-primary transition-all group-focus-within:w-full"></div>
+</div>
+</div>
+<!-- Password Input -->
+<div class="space-y-2">
+<div class="flex justify-between items-center">
+<label class="block text-xs font-headline font-bold text-on-surface-variant tracking-widest uppercase" for="password">PASSWORD</label>
+<a class="text-xs font-headline font-bold text-primary hover:underline transition-all" href="#">FORGOT PASSWORD?</a>
+</div>
+<div class="relative group">
+<div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+<span class="material-symbols-outlined text-on-surface-variant group-focus-within:text-primary transition-colors" data-icon="lock">lock</span>
+</div>
+<input class="block w-full pl-12 pr-12 py-4 bg-surface-container-highest border-none rounded-xl focus:ring-0 focus:ring-offset-0 placeholder:text-on-surface-variant/50 transition-all font-medium" id="password" name="password" placeholder="••••••••" type="password"/>
+<button class="absolute inset-y-0 right-0 pr-4 flex items-center text-on-surface-variant hover:text-on-surface transition-colors" type="button">
+<span class="material-symbols-outlined" data-icon="visibility">visibility</span>
+</button>
+<div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-0 h-0.5 bg-primary transition-all group-focus-within:w-full"></div>
+</div>
+</div>
+<!-- CTA Button -->
+<button class="w-full liquid-gradient text-white py-5 px-6 rounded-xl font-headline font-extrabold text-lg tracking-wide hover:opacity-90 active:scale-[0.98] transition-all shadow-lg shadow-primary/20" type="submit">
+                        Login to Portal
+                    </button>
+</form>
+<!-- Registration Link -->
+<div class="mt-10 text-center">
+<p class="text-on-surface-variant font-medium">
+                        Don't have an account yet? 
+                        <a class="text-primary font-bold hover:underline transition-all" href="#">Register here</a>
+</p>
+</div>
+<!-- Tonal Separation Graphic Element -->
+<div class="mt-16 flex items-center justify-center gap-4 opacity-10 select-none">
+<div class="h-px w-full bg-on-surface-variant"></div>
+<span class="material-symbols-outlined" data-icon="monitor_heart">monitor_heart</span>
+<div class="h-px w-full bg-on-surface-variant"></div>
+</div>
+</div>
+<!-- Decorative corner accent -->
+<div class="absolute top-0 right-0 w-32 h-32 opacity-5 pointer-events-none">
+<div class="absolute top-0 right-0 w-24 h-24 border-t-4 border-r-4 border-primary rounded-tr-3xl"></div>
+</div>
+</section>
+</main>
+<!-- Head Script for Material Icons alignment -->
+<style>
+        /* Custom UI Enhancements for Montserrat Editorial Feel */
+        h1, h2, h3, button {
+            letter-spacing: -0.015em;
+        }
+        
+        input::placeholder {
+            font-size: 0.9rem;
+            letter-spacing: 0.02em;
+        }
+
+        .group:focus-within .absolute.bottom-0 {
+            box-shadow: 0 0 10px rgba(183, 19, 26, 0.2);
+        }
+    </style>
+</body></html>

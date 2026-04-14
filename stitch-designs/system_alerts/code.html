@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MedBridge Admin - Alerts</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&amp;family=Manrope:wght@400;500;600;700;800&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-surface-variant": "#5b403d",
+                    "tertiary-container": "#a54dcc",
+                    "surface-variant": "#e1e3e4",
+                    "on-secondary-fixed": "#001c38",
+                    "surface": "#f8f9fa",
+                    "secondary-container": "#47a1ff",
+                    "on-tertiary-container": "#fffbff",
+                    "surface-dim": "#d9dadb",
+                    "on-background": "#191c1d",
+                    "background": "#f8f9fa",
+                    "inverse-primary": "#ffb4ac",
+                    "on-primary-fixed-variant": "#93000d",
+                    "on-error-container": "#93000a",
+                    "secondary": "#0060a8",
+                    "on-secondary-container": "#003663",
+                    "outline": "#906f6c",
+                    "surface-container-low": "#f3f4f5",
+                    "tertiary-fixed-dim": "#ebb2ff",
+                    "primary": "#b7131a",
+                    "tertiary": "#8a30b0",
+                    "primary-fixed": "#ffdad6",
+                    "on-tertiary-fixed": "#320047",
+                    "on-tertiary-fixed-variant": "#721199",
+                    "surface-container-high": "#e7e8e9",
+                    "surface-tint": "#bb171c",
+                    "on-primary": "#ffffff",
+                    "on-error": "#ffffff",
+                    "secondary-fixed": "#d3e4ff",
+                    "primary-fixed-dim": "#ffb4ac",
+                    "error-container": "#ffdad6",
+                    "on-primary-container": "#fffbff",
+                    "secondary-fixed-dim": "#a2c9ff",
+                    "on-surface": "#191c1d",
+                    "primary-container": "#db322f",
+                    "error": "#ba1a1a",
+                    "surface-bright": "#f8f9fa",
+                    "on-tertiary": "#ffffff",
+                    "inverse-on-surface": "#f0f1f2",
+                    "on-primary-fixed": "#410002",
+                    "surface-container": "#edeeef",
+                    "tertiary-fixed": "#f8d8ff",
+                    "surface-container-highest": "#e1e3e4",
+                    "on-secondary-fixed-variant": "#004881",
+                    "on-secondary": "#ffffff",
+                    "inverse-surface": "#2e3132",
+                    "surface-container-lowest": "#ffffff",
+                    "outline-variant": "#e4beb9"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "fontFamily": {
+                    "headline": ["Montserrat", "Manrope", "sans-serif"],
+                    "body": ["Manrope", "sans-serif"],
+                    "label": ["Manrope", "sans-serif"]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .pulse-red {
+            box-shadow: 0 0 0 0 rgba(183, 19, 26, 0.4);
+            animation: pulse-red 2s infinite;
+        }
+        @keyframes pulse-red {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(183, 19, 26, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(183, 19, 26, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(183, 19, 26, 0); }
+        }
+    </style>
+</head>
+<body class="bg-surface text-on-surface font-body selection:bg-primary-fixed selection:text-on-primary-fixed">
+<!-- SideNavBar -->
+<aside class="bg-[#1a237e] h-screen w-64 fixed left-0 top-0 overflow-y-auto shadow-xl z-50 flex flex-col py-6 font-['Montserrat'] tracking-tight">
+<div class="px-6 mb-10">
+<h1 class="text-2xl font-extrabold tracking-tighter text-white">MedBridge</h1>
+<p class="text-[10px] uppercase tracking-widest text-slate-400 font-bold mt-1">Admin Console</p>
+</div>
+<nav class="flex-1 space-y-1 px-3">
+<a class="flex items-center gap-3 px-4 py-3 text-slate-300 hover:text-white hover:bg-white/5 transition-all duration-200 rounded-lg" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="font-medium text-sm">Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-slate-300 hover:text-white hover:bg-white/5 transition-all duration-200 rounded-lg" href="#">
+<span class="material-symbols-outlined">group</span>
+<span class="font-medium text-sm">Users</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-slate-300 hover:text-white hover:bg-white/5 transition-all duration-200 rounded-lg" href="#">
+<span class="material-symbols-outlined">local_hospital</span>
+<span class="font-medium text-sm">Hospitals</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-slate-300 hover:text-white hover:bg-white/5 transition-all duration-200 rounded-lg" href="#">
+<span class="material-symbols-outlined">volunteer_activism</span>
+<span class="font-medium text-sm">Donation Requests</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-slate-300 hover:text-white hover:bg-white/5 transition-all duration-200 rounded-lg" href="#">
+<span class="material-symbols-outlined">bloodtype</span>
+<span class="font-medium text-sm">Receive Requests</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 bg-white/10 text-white font-semibold border-r-4 border-primary transition-all duration-200 rounded-l-lg scale-95" href="#">
+<span class="material-symbols-outlined">notifications_active</span>
+<span class="font-medium text-sm">Alerts</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-slate-300 hover:text-white hover:bg-white/5 transition-all duration-200 rounded-lg" href="#">
+<span class="material-symbols-outlined">event_available</span>
+<span class="font-medium text-sm">Appointments</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-slate-300 hover:text-white hover:bg-white/5 transition-all duration-200 rounded-lg" href="#">
+<span class="material-symbols-outlined">account_balance_wallet</span>
+<span class="font-medium text-sm">Blockchain Explorer</span>
+</a>
+</nav>
+<div class="px-6 mt-auto pt-6 border-t border-white/10">
+<div class="flex items-center gap-3">
+<img alt="Administrator Avatar" class="w-10 h-10 rounded-full border-2 border-primary/30" data-alt="professional portrait of a hospital administrator in clinic attire with clean corporate background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDq1O_KP_1cRuh3rbcluT0sUNEf5j01Dz2tSwU4w9E8EX_-a0BjkxJf12NdJrnsWqrQWgSknwz9-VgYRU1DjwzDRAjlfJ9JEyjhijJrswl8XDlYWUfqCX_EJ9AUhTiDJW_pa93rzwPP2Ir0zno7iXjBINupDe9QV73Zrr2YuBYuzUiwF46Ih2laqCSHId-zieW3M8l-Nt00It1YjuX3CHX3ZimbsejWZN03vK42yfyhOCfQsYWyPcfPeg0djqsFUOJI5x1YDvZLMw"/>
+<div>
+<p class="text-white text-xs font-bold">Admin Profile</p>
+<p class="text-slate-400 text-[10px]">Super Admin</p>
+</div>
+</div>
+</div>
+</aside>
+<!-- TopNavBar -->
+<header class="fixed top-0 right-0 left-64 h-16 z-40 bg-white/80 backdrop-blur-md shadow-sm flex items-center justify-between px-8 font-['Montserrat'] font-medium">
+<div class="flex items-center gap-6 w-full max-w-xl">
+<div class="relative w-full group">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary transition-colors">search</span>
+<input class="w-full pl-10 pr-4 py-2 bg-surface-container border-none rounded-xl focus:ring-2 focus:ring-primary/20 text-sm placeholder:text-slate-500" placeholder="Search alerts, hospitals, or blood types..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<button class="w-10 h-10 flex items-center justify-center text-slate-500 hover:text-primary transition-colors">
+<span class="material-symbols-outlined">help_outline</span>
+</button>
+<button class="w-10 h-10 flex items-center justify-center text-slate-500 hover:text-primary transition-colors">
+<span class="material-symbols-outlined">settings</span>
+</button>
+<div class="h-6 w-[1px] bg-slate-200 mx-2"></div>
+<div class="flex items-center gap-3 pl-2">
+<span class="text-xs font-bold text-secondary uppercase tracking-tight">MedBridge Admin</span>
+</div>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="ml-64 pt-24 pb-12 px-8 min-h-screen">
+<!-- Header Section -->
+<section class="mb-10 flex items-end justify-between">
+<div>
+<h2 class="text-4xl font-extrabold tracking-tighter text-on-surface mb-2 font-headline">Emergency Alerts</h2>
+<p class="text-on-surface-variant font-medium">Real-time blood and plasma demand management across the network.</p>
+</div>
+<!-- Filters & Actions -->
+<div class="flex items-center gap-3">
+<div class="bg-surface-container-high p-1 rounded-xl flex">
+<button class="px-6 py-2 bg-white shadow-sm rounded-lg text-sm font-bold text-primary transition-all">Active</button>
+<button class="px-6 py-2 text-on-surface-variant hover:text-on-surface text-sm font-bold transition-all">Resolved</button>
+</div>
+<button class="bg-gradient-to-br from-primary to-primary-container text-white px-6 py-2.5 rounded-xl text-sm font-extrabold shadow-lg shadow-primary/20 flex items-center gap-2">
+<span class="material-symbols-outlined text-sm">add</span>
+                    CREATE ALERT
+                </button>
+</div>
+</section>
+<!-- Stats Overview (Asymmetric Layout) -->
+<div class="grid grid-cols-12 gap-6 mb-12">
+<div class="col-span-8 bg-surface-container-lowest p-8 rounded-2xl shadow-sm border border-outline-variant/10 flex items-center justify-between overflow-hidden relative">
+<div class="relative z-10">
+<span class="text-[10px] font-extrabold uppercase tracking-[0.2em] text-primary mb-4 block">Current Network Load</span>
+<h3 class="text-5xl font-extrabold text-on-surface font-headline mb-2">24 <span class="text-xl font-medium text-on-surface-variant tracking-normal">Active Alerts</span></h3>
+<p class="text-sm text-on-surface-variant max-w-xs">8 Critical shortages identified in Cairo-Giza sector.</p>
+</div>
+<div class="relative z-10 flex gap-4">
+<div class="text-center bg-surface-container px-6 py-4 rounded-xl">
+<p class="text-xs font-bold text-on-surface-variant uppercase mb-1">Response</p>
+<p class="text-2xl font-black text-secondary tracking-tighter">84%</p>
+</div>
+<div class="text-center bg-surface-container px-6 py-4 rounded-xl">
+<p class="text-xs font-bold text-on-surface-variant uppercase mb-1">Fulfillment</p>
+<p class="text-2xl font-black text-tertiary tracking-tighter">12m</p>
+</div>
+</div>
+<!-- Subtle texture -->
+<div class="absolute top-0 right-0 w-1/2 h-full opacity-5 pointer-events-none">
+<svg class="h-full w-full" preserveaspectratio="none" viewbox="0 0 100 100">
+<path class="text-primary" d="M0,100 C20,80 50,110 70,80 C90,50 100,20 100,0 L100,100 Z" fill="currentColor"></path>
+</svg>
+</div>
+</div>
+<div class="col-span-4 bg-secondary p-8 rounded-2xl shadow-lg relative overflow-hidden flex flex-col justify-between">
+<span class="material-symbols-outlined text-white/20 text-7xl absolute -right-4 -top-4">speed</span>
+<p class="text-white/80 font-bold uppercase text-[10px] tracking-widest relative">System Integrity</p>
+<div class="relative">
+<p class="text-4xl font-black text-white tracking-tighter">Stable</p>
+<p class="text-xs text-white/70 mt-1">Nodes operating on Ethereum L2</p>
+</div>
+<div class="h-1 bg-white/20 rounded-full mt-4 overflow-hidden relative">
+<div class="h-full bg-white w-full opacity-80"></div>
+</div>
+</div>
+</div>
+<!-- Alert Table / Bento Style Cards -->
+<div class="space-y-4">
+<!-- Table Header -->
+<div class="grid grid-cols-12 px-8 py-4 text-[10px] font-black uppercase tracking-[0.15em] text-on-surface-variant">
+<div class="col-span-1">Alert ID</div>
+<div class="col-span-3">Hospital &amp; Origin</div>
+<div class="col-span-2 text-center">Type</div>
+<div class="col-span-1 text-center">Bags</div>
+<div class="col-span-1 text-center">Radius</div>
+<div class="col-span-2 text-center">Status</div>
+<div class="col-span-2 text-right">Timestamp</div>
+</div>
+<!-- Row 1: Active Alert -->
+<div class="group">
+<div class="grid grid-cols-12 items-center bg-surface-container-lowest p-6 rounded-2xl border-l-4 border-primary shadow-sm hover:shadow-md transition-all cursor-pointer">
+<div class="col-span-1">
+<span class="text-sm font-black text-on-surface-variant font-headline">#AL-9241</span>
+</div>
+<div class="col-span-3 flex items-center gap-4">
+<div class="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center">
+<span class="material-symbols-outlined text-secondary">local_hospital</span>
+</div>
+<div>
+<p class="text-sm font-bold text-on-surface">Al Shifa General</p>
+<p class="text-xs text-on-surface-variant">Maadi, Cairo</p>
+</div>
+</div>
+<div class="col-span-2 flex justify-center">
+<div class="w-12 h-12 rounded-full bg-primary flex items-center justify-center text-white text-lg font-extrabold shadow-lg shadow-primary/30">
+                            A+
+                        </div>
+</div>
+<div class="col-span-1 text-center">
+<span class="text-lg font-black text-primary">12</span>
+</div>
+<div class="col-span-1 text-center">
+<span class="text-xs font-bold text-on-surface-variant bg-surface-container px-2 py-1 rounded">15 KM</span>
+</div>
+<div class="col-span-2 flex justify-center">
+<div class="flex items-center gap-2 px-4 py-1.5 rounded-full bg-red-50 text-primary text-[10px] font-black uppercase tracking-wider">
+<div class="w-2 h-2 rounded-full bg-primary pulse-red"></div>
+                            ACTIVE PULSE
+                        </div>
+</div>
+<div class="col-span-2 text-right">
+<p class="text-sm font-bold text-on-surface">Today, 09:42</p>
+<p class="text-[10px] text-on-surface-variant font-medium">23 mins ago</p>
+</div>
+</div>
+<!-- Expansion Panel (Simulated Expanded State) -->
+<div class="mt-2 mx-4 bg-surface-container rounded-xl overflow-hidden grid grid-cols-2 h-0 group-hover:h-48 transition-all duration-500 opacity-0 group-hover:opacity-100 border border-outline-variant/10 shadow-inner">
+<div class="p-6">
+<h4 class="text-xs font-black uppercase text-secondary mb-3">Live Dispatch Details</h4>
+<div class="space-y-3">
+<div class="flex justify-between text-xs">
+<span class="text-on-surface-variant font-medium">Potential Donors Notified:</span>
+<span class="text-on-surface font-bold">142</span>
+</div>
+<div class="flex justify-between text-xs">
+<span class="text-on-surface-variant font-medium">En Route Couriers:</span>
+<span class="text-on-surface font-bold">3</span>
+</div>
+<div class="flex justify-between text-xs">
+<span class="text-on-surface-variant font-medium">Emergency Protocol:</span>
+<span class="text-primary font-bold">Tier 1 Critical</span>
+</div>
+</div>
+</div>
+<div class="relative bg-slate-200">
+<div class="absolute inset-0 grayscale contrast-125 opacity-50 bg-[url('https://images.unsplash.com/photo-1526778548025-fa2f459cd5c1?auto=format&amp;fit=crop&amp;w=500&amp;q=80')]" data-alt="minimalist overhead grayscale street map of an urban city center with glowing red points indicating emergency locations" data-location="Cairo" style=""></div>
+<div class="absolute inset-0 flex items-center justify-center">
+<div class="w-12 h-12 rounded-full border-4 border-primary/50 flex items-center justify-center">
+<div class="w-4 h-4 bg-primary rounded-full pulse-red"></div>
+</div>
+</div>
+<div class="absolute bottom-2 right-2 bg-white/90 px-2 py-1 rounded text-[10px] font-bold text-secondary">
+                            MAP PREVIEW: MAADI SECTOR
+                        </div>
+</div>
+</div>
+</div>
+<!-- Row 2: Resolved Alert -->
+<div class="group">
+<div class="grid grid-cols-12 items-center bg-surface-container-low p-6 rounded-2xl shadow-sm hover:shadow-md transition-all cursor-pointer opacity-70">
+<div class="col-span-1">
+<span class="text-sm font-black text-on-surface-variant font-headline">#AL-9238</span>
+</div>
+<div class="col-span-3 flex items-center gap-4">
+<div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center">
+<span class="material-symbols-outlined text-slate-400">local_hospital</span>
+</div>
+<div>
+<p class="text-sm font-bold text-on-surface">Cleopatra Hospital</p>
+<p class="text-xs text-on-surface-variant">Heliopolis</p>
+</div>
+</div>
+<div class="col-span-2 flex justify-center">
+<div class="w-12 h-12 rounded-full bg-tertiary flex items-center justify-center text-white text-lg font-extrabold shadow-lg shadow-tertiary/20">
+                            AB-
+                        </div>
+</div>
+<div class="col-span-1 text-center">
+<span class="text-lg font-black text-on-surface-variant">4</span>
+</div>
+<div class="col-span-1 text-center">
+<span class="text-xs font-bold text-on-surface-variant bg-surface-container px-2 py-1 rounded">5 KM</span>
+</div>
+<div class="col-span-2 flex justify-center">
+<div class="flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-50 text-emerald-600 text-[10px] font-black uppercase tracking-wider">
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+                            RESOLVED
+                        </div>
+</div>
+<div class="col-span-2 text-right">
+<p class="text-sm font-bold text-on-surface">Yesterday, 18:20</p>
+<p class="text-[10px] text-on-surface-variant font-medium">Completed in 45m</p>
+</div>
+</div>
+</div>
+<!-- Row 3: Active Alert -->
+<div class="group">
+<div class="grid grid-cols-12 items-center bg-surface-container-lowest p-6 rounded-2xl border-l-4 border-primary shadow-sm hover:shadow-md transition-all cursor-pointer">
+<div class="col-span-1">
+<span class="text-sm font-black text-on-surface-variant font-headline">#AL-9240</span>
+</div>
+<div class="col-span-3 flex items-center gap-4">
+<div class="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center">
+<span class="material-symbols-outlined text-secondary">local_hospital</span>
+</div>
+<div>
+<p class="text-sm font-bold text-on-surface">Nile Badrawi</p>
+<p class="text-xs text-on-surface-variant">Corniche El Nil</p>
+</div>
+</div>
+<div class="col-span-2 flex justify-center">
+<div class="w-12 h-12 rounded-full bg-primary flex items-center justify-center text-white text-lg font-extrabold shadow-lg shadow-primary/30">
+                            O-
+                        </div>
+</div>
+<div class="col-span-1 text-center">
+<span class="text-lg font-black text-primary">8</span>
+</div>
+<div class="col-span-1 text-center">
+<span class="text-xs font-bold text-on-surface-variant bg-surface-container px-2 py-1 rounded">25 KM</span>
+</div>
+<div class="col-span-2 flex justify-center">
+<div class="flex items-center gap-2 px-4 py-1.5 rounded-full bg-red-50 text-primary text-[10px] font-black uppercase tracking-wider">
+<div class="w-2 h-2 rounded-full bg-primary pulse-red"></div>
+                            ACTIVE PULSE
+                        </div>
+</div>
+<div class="col-span-2 text-right">
+<p class="text-sm font-bold text-on-surface">Today, 07:15</p>
+<p class="text-[10px] text-on-surface-variant font-medium">2.5 hours ago</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Footer Pagination / Editorial Accent -->
+<footer class="mt-12 flex items-center justify-between">
+<p class="text-xs font-bold text-on-surface-variant uppercase tracking-widest">Showing 1-10 of 244 Incidents</p>
+<div class="flex gap-2">
+<button class="w-10 h-10 rounded-xl bg-surface-container-highest flex items-center justify-center hover:bg-secondary transition-colors group">
+<span class="material-symbols-outlined text-on-surface group-hover:text-white">chevron_left</span>
+</button>
+<div class="flex gap-1">
+<button class="w-10 h-10 rounded-xl bg-primary text-white font-black text-sm">1</button>
+<button class="w-10 h-10 rounded-xl bg-surface-container-high text-on-surface font-black text-sm">2</button>
+<button class="w-10 h-10 rounded-xl bg-surface-container-high text-on-surface font-black text-sm">3</button>
+</div>
+<button class="w-10 h-10 rounded-xl bg-surface-container-highest flex items-center justify-center hover:bg-secondary transition-colors group">
+<span class="material-symbols-outlined text-on-surface group-hover:text-white">chevron_right</span>
+</button>
+</div>
+</footer>
+</main>
+</body></html>

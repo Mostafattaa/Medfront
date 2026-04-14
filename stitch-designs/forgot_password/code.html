@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&amp;family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "inverse-on-surface": "#f0f1f2",
+                    "on-primary": "#ffffff",
+                    "surface-container-low": "#f3f4f5",
+                    "surface-bright": "#f8f9fa",
+                    "tertiary-fixed": "#f8d8ff",
+                    "outline": "#906f6c",
+                    "primary-fixed-dim": "#ffb4ac",
+                    "tertiary-fixed-dim": "#ebb2ff",
+                    "tertiary-container": "#a54dcc",
+                    "primary": "#b7131a",
+                    "secondary-container": "#47a1ff",
+                    "on-surface-variant": "#5b403d",
+                    "on-error": "#ffffff",
+                    "on-primary-fixed": "#410002",
+                    "inverse-primary": "#ffb4ac",
+                    "primary-fixed": "#ffdad6",
+                    "on-tertiary-fixed-variant": "#721199",
+                    "surface-container-highest": "#e1e3e4",
+                    "tertiary": "#8a30b0",
+                    "surface-variant": "#e1e3e4",
+                    "on-primary-fixed-variant": "#93000d",
+                    "primary-container": "#db322f",
+                    "on-tertiary-container": "#fffbff",
+                    "on-background": "#191c1d",
+                    "error": "#ba1a1a",
+                    "surface-tint": "#bb171c",
+                    "background": "#f8f9fa",
+                    "on-secondary-fixed-variant": "#004881",
+                    "on-primary-container": "#fffbff",
+                    "inverse-surface": "#2e3132",
+                    "outline-variant": "#e4beb9",
+                    "secondary": "#0060a8",
+                    "on-secondary": "#ffffff",
+                    "secondary-fixed": "#d3e4ff",
+                    "on-error-container": "#93000a",
+                    "surface-dim": "#d9dadb",
+                    "on-surface": "#191c1d",
+                    "secondary-fixed-dim": "#a2c9ff",
+                    "on-secondary-container": "#003663",
+                    "on-secondary-fixed": "#001c38",
+                    "surface-container": "#edeeef",
+                    "on-tertiary": "#ffffff",
+                    "surface": "#f8f9fa",
+                    "on-tertiary-fixed": "#320047",
+                    "surface-container-lowest": "#ffffff",
+                    "surface-container-high": "#e7e8e9",
+                    "error-container": "#ffdad6"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "fontFamily": {
+                    "headline": ["Montserrat", "sans-serif"],
+                    "body": ["Montserrat", "sans-serif"],
+                    "label": ["Montserrat", "sans-serif"]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body { font-family: 'Montserrat', sans-serif; }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .liquid-gradient {
+            background: linear-gradient(135deg, #b7131a 0%, #db322f 100%);
+        }
+        .ghost-border {
+            box-shadow: inset 0 0 0 1px rgba(228, 190, 185, 0.15);
+        }
+    </style>
+</head>
+<body class="bg-surface text-on-surface min-h-screen flex flex-col">
+<main class="flex-grow flex items-center justify-center px-6 py-12">
+<div class="w-full max-w-md">
+<div class="mb-12 text-center">
+<h1 class="text-3xl font-extrabold tracking-tight text-secondary">
+                    MedBridge
+                </h1>
+</div>
+<div class="bg-surface-container-lowest rounded-xl p-8 md:p-10 shadow-[0_12px_32px_rgba(25,28,29,0.04)] ghost-border relative overflow-hidden">
+<div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary to-primary-container"></div>
+<div class="flex flex-col items-center text-center">
+<div class="w-16 h-16 bg-surface-container-low rounded-full flex items-center justify-center mb-6">
+<span class="material-symbols-outlined text-primary text-3xl" data-icon="lock_reset">lock_reset</span>
+</div>
+<h2 class="text-2xl font-bold text-on-surface mb-2 tracking-tight">Forgot Password?</h2>
+<p class="text-on-surface-variant body-lg mb-10 leading-relaxed">
+                        No worries. Enter your registered email and we'll send you a secure link to reset your password.
+                    </p>
+</div>
+<form class="space-y-6">
+<div>
+<label class="block text-xs font-semibold uppercase tracking-widest text-on-surface-variant mb-2 ml-1" for="email">
+                            Email Address
+                        </label>
+<div class="relative">
+<div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+<span class="material-symbols-outlined text-on-surface-variant text-xl" data-icon="mail">mail</span>
+</div>
+<input class="block w-full pl-11 pr-4 py-4 bg-surface-container-highest border-0 rounded-xl focus:ring-0 focus:border-primary transition-all duration-200 placeholder:text-on-surface-variant/50" id="email" name="email" placeholder="name@hospital.com" required="" type="email"/>
+<div class="absolute bottom-0 left-0 w-0 h-0.5 bg-primary transition-all duration-300 peer-focus:w-full"></div>
+</div>
+</div>
+<button class="liquid-gradient w-full py-4 rounded-xl text-on-primary font-extrabold text-lg flex items-center justify-center gap-2 hover:opacity-90 active:scale-[0.98] transition-all duration-200 shadow-lg shadow-primary/20" type="submit">
+                        Send Reset Link
+                        <span class="material-symbols-outlined text-xl" data-icon="arrow_forward">arrow_forward</span>
+</button>
+</form>
+<div class="mt-10 pt-8 border-t border-surface-container-high flex flex-col items-center gap-4">
+<a class="flex items-center gap-2 text-secondary font-semibold hover:text-primary transition-colors duration-200 group" href="/login">
+<span class="material-symbols-outlined text-xl group-hover:-translate-x-1 transition-transform" data-icon="keyboard_backspace">keyboard_backspace</span>
+                        Back to Login
+                    </a>
+<p class="text-sm text-on-surface-variant">
+                        Still having trouble? <a class="text-primary font-medium hover:underline" href="#">Contact Support</a>
+</p>
+</div>
+</div>
+<div class="mt-12 flex justify-center gap-8 opacity-40 grayscale hover:grayscale-0 transition-all duration-500">
+<div class="h-8">
+<img alt="" class="h-full" data-alt="minimalist icon of a clinical hospital building with clean architectural lines" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAHOkAMkE__sDceJElNjuxaGre78jDy5ssuTmnGVf8y46dBcReIJnqClsN-sarIsD_QckudjXsSSmGQ2SuxsaJiZoR8ZUal7R4x4fTLGsXD_uS-uGHOmcOLMOjaHCFF-NholTOk3NkH2aNndXnh9xqYBfvkMdbPtkspyHbmQexSdRZJcbro4octdEfY0jPBlarCbTFmaEkYEJfuKeseEiKRoRSbI1LlyI93kOiRw-fT7UuhbP8gBAhJxqmXisPkCUq08UBOdtO6MQ"/>
+</div>
+<div class="h-8">
+<img alt="" class="h-full" data-alt="minimalist shield security icon representing medical data protection and trust" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAG32W3FeWWoABoNhMF4VOhUeJqRaKJcFCVM1v_uc1Kj_N56wcaivR2aiEdYZj7NKxTuyJIOI15RVEJcs6T6jVkVYZJJSiSj9kVkZ9oNouhRnAldlC1Hew9ukE5sAhaTt8HT-LrqY_mFBMbkENTjBFW5FVcCZj57ZhOAXd2luyUl7Qe1qUfRmbbl_02qZdIpRS_isQ4ut5iNVqQabG6Z_oO-13Opw9_h_kBlWiHRQvKG9l-17fCvSfJiHTiTq3Gxe7hft-uwG-B1g"/>
+</div>
+<div class="h-8">
+<img alt="" class="h-full" data-alt="minimalist DNA double helix icon representing clinical precision and medical science" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCRywhSHQrWezzsdy2MlfwbU-BseXrrYPH6Zg15C3u3FSu0VvV1vjt4BLI-X93HK5mCINxQZCxtw0Krgou191cYuEXh_OZ87bwDDYzGdQ-t9MVBCY28O4363kvRYpGaZwd2fWSWKP3PMzS8kbTfS-_QSscZ_MkrxjynI9CrTRgyugF55GvOFsB_EVOheQQAFUgdYs5FkN3XW9wIIN94AJq7jka2IjEVPlBH13A2kMK-eN4y_VPcCK-MlH8UWulJ_S_m-w6wPct6ew"/>
+</div>
+</div>
+</div>
+</main>
+<footer class="py-8 px-6">
+<div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4 text-xs font-semibold uppercase tracking-widest text-on-surface-variant">
+<div class="flex gap-6">
+<a class="hover:text-primary transition-colors" href="#">Privacy Policy</a>
+<a class="hover:text-primary transition-colors" href="#">Security Standards</a>
+</div>
+<p>© 2024 MedBridge Systems. All rights reserved.</p>
+</div>
+</footer>
+<div class="fixed top-0 left-0 w-full h-full -z-10 opacity-[0.03] pointer-events-none" data-alt="subtle geometric cube pattern on a light gray background creating a technical and medical texture" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDUQpSf-0U8QbhAgRqdsSvJJl8qe4SROgS-c9EnCwDCd0hgYFGGzLSEi3yocbiDB5XRX0DiUjwTAXYVlfAubRnU5OKBeEoWo1g3OUv8aBz7ckJ8wcAHTWc6MuPb-6fteoNfiSOTnT_stSoxAWYyFLsMnkCQj-pafrgwTgUvASC4pZCQ6Hg20RtgKXnTOIn4WUbzQeLeC1oSnTIiiISlnrtkhs3Qvum0IA3T1WMV36RryAU0jyolkp7226E8wsuyTGjeXvzNA6yXfQ');">
+</div>
+</body></html>
