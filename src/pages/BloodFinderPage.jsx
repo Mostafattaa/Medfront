@@ -140,6 +140,90 @@ export default function BloodFinderPage() {
         </div>
       </section>
 
+      {/* Global Eligibility Status Banner */}
+      <div className="max-w-3xl mx-auto px-6 -mt-8 relative z-10">
+        {!user?.hasMedicalRecord ? (
+          <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-center justify-between shadow-lg">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 bg-amber-100 rounded-full flex items-center justify-center">
+                <RiTestTubeLine size={20} className="text-amber-600" />
+              </div>
+              <div>
+                <p className="text-sm font-black text-amber-900">
+                  Medical Record Incomplete
+                </p>
+                <p className="text-xs text-amber-700">
+                  Please complete your record to see your eligibility status.
+                </p>
+              </div>
+            </div>
+            <Link
+              to="/medical-record"
+              className="bg-amber-600 text-white text-xs font-bold px-4 py-2 rounded-xl hover:bg-amber-700 transition"
+            >
+              Complete Now
+            </Link>
+          </div>
+        ) : (
+          <div
+            className={`rounded-2xl p-4 flex items-center justify-between shadow-lg border ${
+              user.bloodEligible
+                ? "bg-green-600 border-green-500 text-white"
+                : "bg-white border-red-100 text-slate-800"
+            }`}
+          >
+            <div className="flex items-center gap-4">
+              <div
+                className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${
+                  user.bloodEligible ? "bg-white/20" : "bg-red-50"
+                }`}
+              >
+                <RiDropLine
+                  size={24}
+                  className={user.bloodEligible ? "text-white" : "text-red-600"}
+                />
+              </div>
+              <div>
+                <p
+                  className={`text-base font-black ${
+                    user.bloodEligible ? "text-white" : "text-slate-900"
+                  }`}
+                >
+                  {user.bloodEligible
+                    ? "You are Eligible to Donate!"
+                    : "Eligibility: Rest Period Active"}
+                </p>
+                <p
+                  className={`text-xs ${
+                    user.bloodEligible ? "text-white/80" : "text-slate-500"
+                  }`}
+                >
+                  {user.bloodEligible
+                    ? `Matching with requests for ${user.bloodType} donors.`
+                    : user.bloodEligibilityReason}
+                </p>
+              </div>
+            </div>
+            {!user.bloodEligible && user.nextBloodEligibleDate && (
+              <div className="text-right hidden sm:block">
+                <span className="text-[10px] font-bold uppercase text-slate-400 block">
+                  Next Available
+                </span>
+                <span className="text-sm font-black text-red-600">
+                  {new Date(user.nextBloodEligibleDate).toLocaleDateString(
+                    "en-EG",
+                    {
+                      day: "numeric",
+                      month: "short",
+                    },
+                  )}
+                </span>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
       {/* Blood type selector */}
       <section className="py-12 px-6">
         <div className="max-w-3xl mx-auto">
