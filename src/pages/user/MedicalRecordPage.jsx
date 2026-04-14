@@ -5,6 +5,7 @@ import {
   saveMedicalRecord,
   updateMedicalRecord,
 } from "../../api/user.api";
+import useAuthStore from "../../store/authStore";
 import LoadingSpinner from "../../components/shared/LoadingSpinner.jsx";
 import { RiSaveLine, RiCheckLine } from "react-icons/ri";
 import toast from "react-hot-toast";
@@ -55,6 +56,14 @@ const MedicalRecordPage = () => {
     onSuccess: () => {
       qc.invalidateQueries(["medical-record"]);
       qc.invalidateQueries(["eligibility"]);
+      qc.invalidateQueries(["user-dashboard"]);
+
+      // Update store so redirection doesn't happen again
+      useAuthStore.getState().setAuth({
+        ...useAuthStore.getState(),
+        hasMedicalRecord: true,
+      });
+
       toast.success("Medical record saved");
     },
     onError: (e) => toast.error(e.response?.data?.message || "Save failed"),

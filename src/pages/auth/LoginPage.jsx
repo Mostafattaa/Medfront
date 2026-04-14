@@ -49,7 +49,11 @@ const LoginPage = () => {
         Admin: "/admin/dashboard",
         Hospital: "/hospital/dashboard",
       };
-      navigate(redirectMap[role] || "/dashboard");
+      if (role === "User" && !rest.hasMedicalRecord) {
+        navigate("/medical-record");
+      } else {
+        navigate(redirectMap[role] || "/dashboard");
+      }
       toast.success(`Welcome back, ${entity?.firstName || entity?.name}!`);
     } catch (err) {
       console.error("[Login] error:", err.response?.data);

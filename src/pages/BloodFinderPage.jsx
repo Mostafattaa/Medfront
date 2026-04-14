@@ -4,10 +4,8 @@ import {
   RiArrowRightLine,
   RiDropLine,
   RiTestTubeLine,
-  RiInformationLine,
   RiMapPinLine,
   RiTimeLine,
-  RiAlertLine,
 } from "react-icons/ri";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {

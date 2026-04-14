@@ -19,14 +19,19 @@ import {
 import toast from "react-hot-toast";
 
 const ALL_BLOOD_TYPES = ["O-", "O+", "A-", "A+", "B-", "B+", "AB-", "AB+"];
+const ALL_PLASMA_TYPES = ["O", "A", "B", "AB"];
 
 // Merge fetched inventory with zero-defaults for all blood types
-const mergeInventory = (fetched) => {
-  return ALL_BLOOD_TYPES.map((type) => {
-    const existing = fetched.find((i) => i.bloodType === type);
+const mergeInventory = (fetched, types, donationType = "blood") => {
+  return types.map((type) => {
+    const existing = fetched.find(
+      (i) =>
+        i.bloodType === type && (i.donationType || "blood") === donationType,
+    );
     return (
       existing || {
         bloodType: type,
+        donationType,
         availableBags: 0,
         requiredBags: 0,
         _id: null,
@@ -109,6 +114,7 @@ const InventoryCard = ({ item, onEdit }) => {
 };
 
 const InventoryPage = () => {
+  const [tab, setTab] = useState("blood"); // 'blood' | 'plasma'
   const [showForm, setShowForm] = useState(false);
   const [editItem, setEditItem] = useState(null);
   const [report, setReport] = useState(null);
@@ -121,7 +127,15 @@ const InventoryPage = () => {
     refetchInterval: 30000,
   });
   const rawInventory = Array.isArray(data?.data) ? data.data : [];
-  const inventory = mergeInventory(rawInventory);
+
+  const bloodInventory = mergeInventory(rawInventory, ALL_BLOOD_TYPES, "blood");
+  const plasmaInventory = mergeInventory(
+    rawInventory,
+    ALL_PLASMA_TYPES,
+    "plasma",
+  );
+
+  const inventory = tab === "blood" ? bloodInventory : plasmaInventory;
 
   const addMut = useMutation({
     mutationFn: addInventory,
@@ -215,6 +229,27 @@ const InventoryPage = () => {
         </div>
       </div>
 
+      {/* Resource Tabs */}
+      <div className="flex border-b border-slate-100 mb-6">
+        {[
+          ["blood", "Whole Blood"],
+          ["plasma", "Plasma"],
+        ].map(([val, label]) => (
+          <button
+            key={val}
+            onClick={() => {
+              setTab(val);
+              setShowForm(false);
+              setEditItem(null);
+              reset();
+            }}
+            className={`px-5 py-3 text-sm font-bold border-b-2 transition ${tab === val ? "border-primary text-primary" : "border-transparent text-slate-400 hover:text-slate-600"}`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
       {showForm && (
         <div className="bg-white rounded-xl p-6 shadow-sm border border-slate-100">
           <h3 className="font-bold text-slate-700 mb-4">
@@ -236,13 +271,16 @@ const InventoryPage = () => {
                 className="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:border-primary outline-none text-sm bg-white disabled:bg-slate-50"
               >
                 <option value="">Select</option>
-                {ALL_BLOOD_TYPES.map((t) => (
-                  <option key={t} value={t}>
-                    {t}
-                  </option>
-                ))}
+                {(tab === "blood" ? ALL_BLOOD_TYPES : ALL_PLASMA_TYPES).map(
+                  (t) => (
+                    <option key={t} value={t}>
+                      {t}
+                    </option>
+                  ),
+                )}
               </select>
             </div>
+            <input type="hidden" {...register("donationType")} value={tab} />
             <div>
               <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">
                 Available Bags

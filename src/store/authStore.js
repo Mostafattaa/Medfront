@@ -15,13 +15,15 @@ const useAuthStore = create(
           refreshToken: data.refreshToken,
           user: data.user,
           role: data.role,
+          hasMedicalRecord:
+            data.hasMedicalRecord ?? data.user?.hasMedicalRecord ?? false,
         }),
 
       clearAuth: () =>
         set({ accessToken: null, refreshToken: null, user: null, role: null }),
     }),
-    { name: "medbridge-auth" }
-  )
+    { name: "medbridge-auth" },
+  ),
 );
 
 export default useAuthStore;

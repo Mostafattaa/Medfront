@@ -1,13 +1,19 @@
 ﻿import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { getProfile, updateProfile, uploadAvatar } from "../../api/user.api";
 import useAuthStore from "../../store/authStore";
 import LoadingSpinner from "../../components/shared/LoadingSpinner.jsx";
-import { RiUserLine, RiCameraLine, RiSaveLine } from "react-icons/ri";
+import {
+  RiUserLine,
+  RiCameraLine,
+  RiSaveLine,
+  RiMapPinLine,
+} from "react-icons/ri";
 import { MdBloodtype } from "react-icons/md";
 import toast from "react-hot-toast";
 import { useDropzone } from "react-dropzone";
+import MapPicker from "../../components/shared/MapPicker";
 
 const ProfilePage = () => {
   const {
@@ -28,14 +34,24 @@ const ProfilePage = () => {
   });
   const user = data?.data || storeUser;
 
-  const { register, handleSubmit } = useForm({
+  const { register, handleSubmit, setValue, control } = useForm({
     values: {
       firstName: user?.firstName,
       lastName: user?.lastName,
       phone: user?.phone,
       age: user?.age,
       gender: user?.gender,
+      location: user?.location || {
+        type: "Point",
+        coordinates: [31.2357, 30.0444],
+        address: "",
+      },
     },
+  });
+
+  const locationValue = useWatch({
+    control,
+    name: "location",
   });
 
   const updateMut = useMutation({
@@ -201,6 +217,24 @@ const ProfilePage = () => {
                 </select>
               </div>
             </div>
+
+            <div className="space-y-4 pt-4 border-t border-slate-100">
+              <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                <RiMapPinLine size={16} className="text-primary" />
+                Your Location
+              </h3>
+              <p className="text-xs text-slate-500">
+                Set your location to find nearby donation requests. You can
+                search or use your current location.
+              </p>
+              <MapPicker
+                value={locationValue}
+                onChange={(val) =>
+                  setValue("location", val, { shouldDirty: true })
+                }
+              />
+            </div>
+
             <button
               type="submit"
               disabled={updateMut.isPending}
