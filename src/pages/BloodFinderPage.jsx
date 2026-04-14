@@ -6,6 +6,8 @@ import {
   RiTestTubeLine,
   RiMapPinLine,
   RiTimeLine,
+  RiPhoneLine,
+  RiMailLine,
 } from "react-icons/ri";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -313,6 +315,17 @@ export default function BloodFinderPage() {
                           <div className="flex items-center gap-1">
                             <RiTimeLine size={14} />
                             {new Date(req.createdAt).toLocaleDateString()}
+                          </div>
+                        </div>
+
+                        <div className="flex flex-wrap gap-x-3 gap-y-1 mt-2 text-[10px] items-center">
+                          <div className="flex items-center gap-1 bg-slate-50 px-2 py-1 rounded-lg text-slate-600 border border-slate-100">
+                            <RiMailLine size={12} className="text-primary" />
+                            {req.userId?.email || "No Email"}
+                          </div>
+                          <div className="flex items-center gap-1 bg-slate-50 px-2 py-1 rounded-lg text-slate-600 border border-slate-100">
+                            <RiPhoneLine size={12} className="text-primary" />
+                            {req.userId?.phone || "No Phone"}
                           </div>
                         </div>
                       </div>
