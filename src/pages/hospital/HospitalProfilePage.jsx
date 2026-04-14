@@ -37,7 +37,7 @@ const HospitalProfilePage = () => {
   if (isLoading) return <LoadingSpinner fullPage />;
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
+    <div className="max-w-4xl mx-auto space-y-6 px-4 pb-12">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-black text-slate-800">Hospital Profile</h1>
         <button
@@ -131,7 +131,7 @@ const HospitalProfilePage = () => {
                 <button
                   type="submit"
                   disabled={mut.isPending}
-                  className="flex items-center gap-2 bg-primary text-white font-bold px-6 py-2.5 rounded-xl hover:opacity-90 transition disabled:opacity-60 text-sm"
+                  className="w-full sm:w-auto flex items-center justify-center gap-2 bg-primary text-white font-bold px-8 py-3 rounded-xl hover:opacity-90 transition disabled:opacity-60 text-sm"
                 >
                   <RiSaveLine size={16} />{" "}
                   {mut.isPending ? "Saving..." : "Save Changes"}

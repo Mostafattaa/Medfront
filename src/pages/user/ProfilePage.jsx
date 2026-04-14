@@ -105,7 +105,7 @@ const ProfilePage = () => {
   if (isLoading) return <LoadingSpinner fullPage />;
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
+    <div className="max-w-4xl mx-auto space-y-6 px-4 pb-12">
       <h1 className="text-2xl font-black text-slate-800">My Profile</h1>
 
       <div className="grid md:grid-cols-3 gap-6">
@@ -167,7 +167,7 @@ const ProfilePage = () => {
         <div className="md:col-span-2 bg-white rounded-xl p-6 shadow-sm border border-slate-100">
           <h3 className="font-bold text-slate-700 mb-5">Edit Information</h3>
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">
                   First Name
@@ -197,7 +197,7 @@ const ProfilePage = () => {
                 className="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:border-primary outline-none text-sm transition"
               />
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">
                   Age
@@ -243,7 +243,7 @@ const ProfilePage = () => {
             <button
               type="submit"
               disabled={updateMut.isPending}
-              className="flex items-center gap-2 bg-primary text-white font-bold px-6 py-2.5 rounded-xl hover:opacity-90 transition disabled:opacity-60"
+              className="w-full sm:w-auto flex items-center justify-center gap-2 bg-primary text-white font-bold px-8 py-3 rounded-xl hover:opacity-90 transition disabled:opacity-60"
             >
               <RiSaveLine size={16} />{" "}
               {updateMut.isPending ? "Saving..." : "Save Changes"}

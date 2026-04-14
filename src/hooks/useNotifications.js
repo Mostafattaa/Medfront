@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getNotifications } from "../api/user.api";
+import { getHospitalNotifications } from "../api/hospital.api";
 import useNotificationStore from "../store/notificationStore";
 import useAuthStore from "../store/authStore";
 
@@ -9,10 +10,10 @@ const useNotifications = () => {
   const { setNotifications, unreadCount } = useNotificationStore();
 
   const { data } = useQuery({
-    queryKey: ["notifications-poll"],
-    queryFn: getNotifications,
-    enabled: !!accessToken && role === "User",
-    refetchInterval: 30000, // poll every 30s
+    queryKey: ["notifications-poll", role],
+    queryFn: role === "Hospital" ? getHospitalNotifications : getNotifications,
+    enabled: !!accessToken && (role === "User" || role === "Hospital"),
+    refetchInterval: 30000,
   });
 
   useEffect(() => {
