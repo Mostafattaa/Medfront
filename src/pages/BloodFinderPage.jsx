@@ -16,6 +16,7 @@ import {
   acceptBloodBoardRequest,
   getProfile,
 } from "../api/user.api";
+import { getHospitalProfile } from "../api/hospital.api";
 import useAuthStore from "../store/authStore";
 import toast from "react-hot-toast";
 import LoadingSpinner from "../components/shared/LoadingSpinner";
@@ -76,7 +77,7 @@ const ELIGIBILITY_RULES = [
 
 export default function BloodFinderPage() {
   const [selected, setSelected] = useState(null);
-  const { accessToken, user: storeUser } = useAuthStore();
+  const { accessToken, user: storeUser, role } = useAuthStore();
   const isLoggedIn = !!accessToken;
   const navigate = useNavigate();
   const qc = useQueryClient();
@@ -88,10 +89,10 @@ export default function BloodFinderPage() {
     refetchInterval: 30000,
   });
 
-  // Only fetch profile if logged in
+  // Only fetch profile if logged in - use appropriate endpoint based on role
   const { data: profileData } = useQuery({
     queryKey: ["profile"],
-    queryFn: getProfile,
+    queryFn: role === "Hospital" ? getHospitalProfile : getProfile,
     enabled: isLoggedIn,
   });
   const user = profileData?.data || storeUser;

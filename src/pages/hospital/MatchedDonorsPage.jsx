@@ -1,10 +1,11 @@
 ﻿import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { getMatchedDonors, setUserAvailability } from '../../api/hospital.api'
+import { getMatchedDonors, setUserAvailability, getEligibleRequestsForDonor, assignDonorToRequest } from '../../api/hospital.api'
 import BloodTypeBadge from '../../components/shared/BloodTypeBadge.jsx'
 import LoadingSpinner from '../../components/shared/LoadingSpinner.jsx'
 import EmptyState from '../../components/shared/EmptyState.jsx'
-import { RiUserSearchLine, RiMapPinLine, RiMailLine, RiPhoneLine } from 'react-icons/ri'
+import StatusBadge from '../../components/shared/StatusBadge.jsx'
+import { RiUserSearchLine, RiMapPinLine, RiMailLine, RiPhoneLine, RiCloseLine, RiCalendarLine, RiCheckLine, RiAlertLine } from 'react-icons/ri'
 import toast from 'react-hot-toast'
 
 const BLOOD_TYPES = ['O-','O+','A-','A+','B-','B+','AB-','AB+']
@@ -12,6 +13,9 @@ const BLOOD_TYPES = ['O-','O+','A-','A+','B-','B+','AB-','AB+']
 const MatchedDonorsPage = () => {
   const [filters, setFilters] = useState({ bloodType: '', maxDistanceKm: 30 })
   const [searched, setSearched] = useState(false)
+  const [selectedDonor, setSelectedDonor] = useState(null)
+  const [assignModal, setAssignModal] = useState({ open: false, donor: null, request: null })
+  const [appointmentDate, setAppointmentDate] = useState('')
   const qc = useQueryClient()
 
   const { data, isLoading, refetch } = useQuery({
@@ -21,11 +25,46 @@ const MatchedDonorsPage = () => {
   })
   const donors = data?.data?.donors || []
 
+  // Fetch eligible requests for selected donor
+  const { data: requestsData, isLoading: requestsLoading } = useQuery({
+    queryKey: ['eligible-requests', selectedDonor],
+    queryFn: () => getEligibleRequestsForDonor(selectedDonor),
+    enabled: !!selectedDonor,
+  })
+  const eligibleRequests = requestsData?.data?.requests || []
+
   const availMut = useMutation({
     mutationFn: ({ userId, isAvailable }) => setUserAvailability(userId, { isAvailable }),
     onSuccess: () => { qc.invalidateQueries(['matched-donors']); toast.success('Availability updated') },
     onError: () => toast.error('Update failed'),
   })
+
+  const assignMut = useMutation({
+    mutationFn: assignDonorToRequest,
+    onSuccess: () => {
+      qc.invalidateQueries(['matched-donors'])
+      qc.invalidateQueries(['eligible-requests'])
+      qc.invalidateQueries(['hospital-requests'])
+      qc.invalidateQueries(['hospital-appointments'])
+      toast.success('Donor assigned and appointment scheduled!')
+      setAssignModal({ open: false, donor: null, request: null })
+      setSelectedDonor(null)
+      setAppointmentDate('')
+    },
+    onError: (e) => toast.error(e.response?.data?.message || 'Assignment failed'),
+  })
+
+  const handleAssign = () => {
+    if (!appointmentDate) {
+      toast.error('Please select an appointment date')
+      return
+    }
+    assignMut.mutate({
+      donorId: assignModal.donor._id,
+      requestId: assignModal.request._id,
+      appointmentDate,
+    })
+  }
 
   return (
     <div className="space-y-6">
@@ -38,7 +77,7 @@ const MatchedDonorsPage = () => {
             <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">Blood Type</label>
             <select value={filters.bloodType} onChange={e => setFilters(f => ({ ...f, bloodType: e.target.value }))}
               className="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:border-primary outline-none text-sm bg-white">
-              <option value="">Any blood type</option>
+              <option value="">All blood types</option>
               {BLOOD_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
             </select>
           </div>
@@ -51,7 +90,6 @@ const MatchedDonorsPage = () => {
           <div className="flex items-end">
             <button
               onClick={() => {
-                if (!filters.bloodType) return toast.error('Please select a blood type')
                 setSearched(true)
                 refetch()
               }}
@@ -63,7 +101,12 @@ const MatchedDonorsPage = () => {
       </div>
 
       {isLoading ? <LoadingSpinner /> : (
-        !searched ? null :
+        !searched ? (
+          <div className="bg-slate-50 border border-slate-200 rounded-xl p-8 text-center">
+            <RiUserSearchLine size={48} className="mx-auto text-slate-300 mb-3" />
+            <p className="text-slate-500 font-semibold">Select filters and click &quot;Find Donors&quot; to search</p>
+          </div>
+        ) :
         donors.length === 0
           ? <EmptyState icon={RiUserSearchLine} title="No donors found" message="Try adjusting the blood type or distance filter." />
           : (
@@ -76,8 +119,9 @@ const MatchedDonorsPage = () => {
                     <th className="px-4 py-3 text-left text-xs font-black text-slate-400 uppercase">Email</th>
                     <th className="px-4 py-3 text-left text-xs font-black text-slate-400 uppercase">Phone</th>
                     <th className="px-4 py-3 text-left text-xs font-black text-slate-400 uppercase">Distance</th>
-                    <th className="px-4 py-3 text-left text-xs font-black text-slate-400 uppercase">Blood Eligible</th>
+                    <th className="px-4 py-3 text-left text-xs font-black text-slate-400 uppercase">Eligible</th>
                     <th className="px-4 py-3 text-left text-xs font-black text-slate-400 uppercase">Availability</th>
+                    <th className="px-4 py-3 text-left text-xs font-black text-slate-400 uppercase">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-50">
@@ -86,14 +130,18 @@ const MatchedDonorsPage = () => {
                       <td className="px-4 py-3 font-semibold text-slate-800">{d.firstName} {d.lastName}</td>
                       <td className="px-4 py-3"><BloodTypeBadge type={d.bloodType} /></td>
                       <td className="px-4 py-3 text-slate-500 text-xs">
-                        <span className="flex items-center gap-1">
-                          <RiMailLine size={13} className="flex-shrink-0" /> {d.email || '—'}
-                        </span>
+                        {d.email ? (
+                          <a href={`mailto:${d.email}`} className="flex items-center gap-1 hover:text-primary">
+                            <RiMailLine size={13} className="flex-shrink-0" /> {d.email}
+                          </a>
+                        ) : '—'}
                       </td>
                       <td className="px-4 py-3 text-slate-500 text-xs">
-                        <span className="flex items-center gap-1">
-                          <RiPhoneLine size={13} className="flex-shrink-0" /> {d.phone || '—'}
-                        </span>
+                        {d.phone ? (
+                          <a href={`tel:${d.phone}`} className="flex items-center gap-1 hover:text-primary">
+                            <RiPhoneLine size={13} className="flex-shrink-0" /> {d.phone}
+                          </a>
+                        ) : '—'}
                       </td>
                       <td className="px-4 py-3 text-slate-500 flex items-center gap-1">
                         <RiMapPinLine size={13} /> {d.distance ? `${(d.distance / 1000).toFixed(1)} km` : '—'}
@@ -109,12 +157,164 @@ const MatchedDonorsPage = () => {
                           {d.isAvailable ? 'Available' : 'Unavailable'}
                         </button>
                       </td>
+                      <td className="px-4 py-3">
+                        <button
+                          onClick={() => setSelectedDonor(d._id)}
+                          className="flex items-center gap-1 bg-primary text-white text-xs font-bold px-3 py-1.5 rounded-lg hover:opacity-90 transition">
+                          <RiUserSearchLine size={14} /> Assign
+                        </button>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
           )
+      )}
+
+      {/* Eligible Requests Modal */}
+      {selectedDonor && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-xl shadow-xl max-w-3xl w-full max-h-[90vh] overflow-hidden flex flex-col">
+            <div className="p-5 border-b border-slate-100 flex items-center justify-between">
+              <h2 className="text-lg font-black text-slate-800">Eligible Receive Requests</h2>
+              <button onClick={() => setSelectedDonor(null)} className="text-slate-400 hover:text-slate-600">
+                <RiCloseLine size={24} />
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto p-5">
+              {requestsLoading ? (
+                <LoadingSpinner />
+              ) : eligibleRequests.length === 0 ? (
+                <EmptyState 
+                  icon={RiUserSearchLine} 
+                  title="No eligible requests" 
+                  message="No pending receive requests match this donor's blood type." 
+                />
+              ) : (
+                <div className="space-y-3">
+                  {eligibleRequests.map(req => (
+                    <div key={req._id} className="bg-slate-50 rounded-lg p-4 border border-slate-200 hover:border-primary transition">
+                      <div className="flex items-start justify-between mb-3">
+                        <div className="flex items-center gap-3">
+                          <BloodTypeBadge type={req.bloodType} />
+                          <StatusBadge status={req.status} />
+                          {req.isUrgent && (
+                            <span className="flex items-center gap-1 text-xs font-bold text-red-600">
+                              <RiAlertLine size={13} /> Urgent
+                            </span>
+                          )}
+                        </div>
+                        <button
+                          onClick={() => {
+                            const donor = donors.find(d => d._id === selectedDonor)
+                            setAssignModal({ open: true, donor, request: req })
+                          }}
+                          className="flex items-center gap-1 bg-primary text-white text-xs font-bold px-3 py-1.5 rounded-lg hover:opacity-90 transition">
+                          <RiCheckLine size={14} /> Select
+                        </button>
+                      </div>
+                      
+                      <div className="grid grid-cols-2 gap-3 text-sm">
+                        <div>
+                          <span className="text-xs text-slate-400 font-semibold uppercase block mb-0.5">Requester</span>
+                          <span className="font-semibold text-slate-700">
+                            {req.userId?.firstName} {req.userId?.lastName}
+                          </span>
+                        </div>
+                        <div>
+                          <span className="text-xs text-slate-400 font-semibold uppercase block mb-0.5">Date</span>
+                          <span className="text-slate-600">
+                            {new Date(req.createdAt).toLocaleDateString()}
+                          </span>
+                        </div>
+                        {req.userId?.email && (
+                          <div>
+                            <span className="text-xs text-slate-400 font-semibold uppercase block mb-0.5">Email</span>
+                            <a href={`mailto:${req.userId.email}`} className="text-primary hover:underline text-xs">
+                              {req.userId.email}
+                            </a>
+                          </div>
+                        )}
+                        {req.userId?.phone && (
+                          <div>
+                            <span className="text-xs text-slate-400 font-semibold uppercase block mb-0.5">Phone</span>
+                            <a href={`tel:${req.userId.phone}`} className="text-primary hover:underline text-xs">
+                              {req.userId.phone}
+                            </a>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Assign Confirmation Modal */}
+      {assignModal.open && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-xl shadow-xl max-w-md w-full p-6">
+            <h2 className="text-lg font-black text-slate-800 mb-4">Schedule Appointment</h2>
+            
+            <div className="space-y-4 mb-6">
+              <div className="bg-slate-50 rounded-lg p-3">
+                <span className="text-xs text-slate-400 font-semibold uppercase block mb-1">Donor</span>
+                <span className="font-bold text-slate-700">
+                  {assignModal.donor?.firstName} {assignModal.donor?.lastName}
+                </span>
+                <span className="ml-2">
+                  <BloodTypeBadge type={assignModal.donor?.bloodType} />
+                </span>
+              </div>
+
+              <div className="bg-slate-50 rounded-lg p-3">
+                <span className="text-xs text-slate-400 font-semibold uppercase block mb-1">Patient</span>
+                <span className="font-bold text-slate-700">
+                  {assignModal.request?.userId?.firstName} {assignModal.request?.userId?.lastName}
+                </span>
+                <span className="ml-2">
+                  <BloodTypeBadge type={assignModal.request?.bloodType} />
+                </span>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">
+                  <RiCalendarLine size={14} className="inline mr-1" />
+                  Appointment Date & Time
+                </label>
+                <input
+                  type="datetime-local"
+                  value={appointmentDate}
+                  onChange={e => setAppointmentDate(e.target.value)}
+                  min={new Date().toISOString().slice(0, 16)}
+                  className="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:border-primary outline-none text-sm"
+                />
+              </div>
+            </div>
+
+            <div className="flex gap-3">
+              <button
+                onClick={() => {
+                  setAssignModal({ open: false, donor: null, request: null })
+                  setAppointmentDate('')
+                }}
+                className="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-bold hover:bg-slate-50 transition text-sm">
+                Cancel
+              </button>
+              <button
+                onClick={handleAssign}
+                disabled={assignMut.isPending || !appointmentDate}
+                className="flex-1 px-4 py-2.5 rounded-xl bg-primary text-white font-bold hover:opacity-90 transition text-sm disabled:opacity-50 disabled:cursor-not-allowed">
+                {assignMut.isPending ? 'Assigning...' : 'Confirm & Schedule'}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   )

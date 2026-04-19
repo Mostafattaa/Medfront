@@ -12,6 +12,8 @@ export const getRequestById = (type, id) => client.get(`/api/hospital/requests/$
 export const reviewRequest = (type, id, data) => client.patch(`/api/hospital/review-request/${type}/${id}`, data).then(r => log('reviewRequest', r)).catch(e => logErr('reviewRequest', e));
 
 export const getMatchedDonors = (params) => client.get("/api/hospital/matched-donors", { params }).then(r => log('getMatchedDonors', r)).catch(e => logErr('getMatchedDonors', e));
+export const getEligibleRequestsForDonor = (donorId) => client.get(`/api/hospital/donor/${donorId}/eligible-requests`).then(r => log('getEligibleRequestsForDonor', r)).catch(e => logErr('getEligibleRequestsForDonor', e));
+export const assignDonorToRequest = (data) => client.post("/api/hospital/assign-donor-to-request", data).then(r => log('assignDonorToRequest', r)).catch(e => logErr('assignDonorToRequest', e));
 export const assignDonor = (type, id, data) => client.patch(`/api/hospital/requests/${type}/${id}/assign-donor`, data).then(r => log('assignDonor', r)).catch(e => logErr('assignDonor', e));
 export const setUserAvailability = (userId, data) => client.patch(`/api/hospital/users/${userId}/availability`, data).then(r => log('setUserAvailability', r)).catch(e => logErr('setUserAvailability', e));
 
