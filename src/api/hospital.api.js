@@ -9,6 +9,7 @@ export const getHospitalDashboard = () => client.get("/api/hospital/dashboard-st
 
 export const getRequests = (type) => client.get(`/api/hospital/requests${type ? `?type=${type}` : ""}`).then(r => log('getRequests', r)).catch(e => logErr('getRequests', e));
 export const getRequestById = (type, id) => client.get(`/api/hospital/requests/${type}/${id}`).then(r => log('getRequestById', r)).catch(e => logErr('getRequestById', e));
+export const getFulfillmentOptions = (id) => client.get(`/api/hospital/requests/receive/${id}/fulfillment-options`).then(r => log('getFulfillmentOptions', r)).catch(e => logErr('getFulfillmentOptions', e));
 export const reviewRequest = (type, id, data) => client.patch(`/api/hospital/review-request/${type}/${id}`, data).then(r => log('reviewRequest', r)).catch(e => logErr('reviewRequest', e));
 
 export const getMatchedDonors = (params) => client.get("/api/hospital/matched-donors", { params }).then(r => log('getMatchedDonors', r)).catch(e => logErr('getMatchedDonors', e));
