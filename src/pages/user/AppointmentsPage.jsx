@@ -1,4 +1,4 @@
-﻿import { useState } from 'react'
+﻿import { useState, useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { getAppointments, bookAppointment, cancelAppointment } from '../../api/user.api'
@@ -6,17 +6,44 @@ import LoadingSpinner from '../../components/shared/LoadingSpinner.jsx'
 import StatusBadge from '../../components/shared/StatusBadge.jsx'
 import ConfirmDialog from '../../components/shared/ConfirmDialog.jsx'
 import EmptyState from '../../components/shared/EmptyState.jsx'
-import { RiCalendarLine, RiAddLine, RiTimeLine } from 'react-icons/ri'
+import { RiCalendarLine, RiAddLine, RiTimeLine, RiAlarmLine } from 'react-icons/ri'
 import toast from 'react-hot-toast'
+
+// Helper function to calculate time remaining
+const getTimeRemaining = (appointmentDate) => {
+  const now = new Date()
+  const appt = new Date(appointmentDate)
+  const diff = appt - now
+
+  if (diff <= 0) return null // Appointment has passed
+
+  const days = Math.floor(diff / (1000 * 60 * 60 * 24))
+  const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))
+  const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60))
+
+  if (days > 0) return `${days}d ${hours}h`
+  if (hours > 0) return `${hours}h ${minutes}m`
+  return `${minutes}m`
+}
 
 const AppointmentsPage = () => {
   const [showForm, setShowForm] = useState(false)
   const [cancelId, setCancelId] = useState(null)
+  const [currentTime, setCurrentTime] = useState(new Date())
   const qc = useQueryClient()
   const { register, handleSubmit, reset } = useForm()
 
   const { data, isLoading } = useQuery({ queryKey: ['appointments'], queryFn: getAppointments })
   const appointments = data?.data || []
+
+  // Update countdown every minute
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentTime(new Date())
+    }, 60000) // Update every minute
+
+    return () => clearInterval(interval)
+  }, [])
 
   const bookMut = useMutation({
     mutationFn: bookAppointment,
@@ -31,6 +58,11 @@ const AppointmentsPage = () => {
   })
 
   if (isLoading) return <LoadingSpinner fullPage />
+
+  // Separate upcoming and past appointments
+  const now = new Date()
+  const upcomingAppointments = appointments.filter(apt => new Date(apt.date) > now && apt.status === 'Scheduled')
+  const pastAppointments = appointments.filter(apt => new Date(apt.date) <= now || apt.status !== 'Scheduled')
 
   return (
     <div className="space-y-6">
@@ -71,39 +103,102 @@ const AppointmentsPage = () => {
         </div>
       )}
 
-      {appointments.length === 0
-        ? <EmptyState icon={RiCalendarLine} title="No appointments" message="Book your first appointment above." />
-        : (
-          <div className="space-y-3">
-            {appointments.map(apt => (
-              <div key={apt._id} className="bg-white rounded-xl p-5 shadow-sm border border-slate-100 flex items-center justify-between gap-4">
+      {/* Upcoming Appointments */}
+      {upcomingAppointments.length > 0 && (
+        <div className="space-y-3">
+          <h2 className="text-lg font-black text-slate-800 flex items-center gap-2">
+            <RiAlarmLine size={20} className="text-primary" />
+            Upcoming Appointments
+          </h2>
+          {upcomingAppointments.map(apt => {
+            const timeRemaining = getTimeRemaining(apt.date)
+            return (
+              <div key={apt._id} className="bg-white rounded-xl p-5 shadow-sm border border-slate-100">
+                <div className="flex items-start justify-between gap-4">
+                  <div className="flex items-start gap-4 flex-1">
+                    <div className="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center flex-shrink-0">
+                      <RiCalendarLine size={20} className="text-[#0060a8]" />
+                    </div>
+                    <div className="flex-1">
+                      <div className="flex items-center gap-3 mb-2">
+                        <p className="font-bold text-slate-800">
+                          {new Date(apt.date).toLocaleDateString('en-EG', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}
+                        </p>
+                        <StatusBadge status={apt.status} />
+                      </div>
+                      <div className="flex items-center gap-2 mb-1">
+                        <RiTimeLine size={14} className="text-slate-400" />
+                        <span className="text-sm text-slate-600 font-semibold">
+                          {new Date(apt.date).toLocaleTimeString('en-EG', { hour: '2-digit', minute: '2-digit' })}
+                        </span>
+                      </div>
+                      {timeRemaining && (
+                        <div className="flex items-center gap-2 mt-2">
+                          <RiAlarmLine size={14} className="text-primary" />
+                          <span className="text-sm font-bold text-primary">
+                            {timeRemaining} remaining
+                          </span>
+                        </div>
+                      )}
+                      {apt.notes && (
+                        <p className="text-sm text-slate-500 mt-2 bg-slate-50 rounded-lg p-2">
+                          {apt.notes}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    {apt.status === 'Scheduled' && (
+                      <button onClick={() => setCancelId(apt._id)}
+                        className="text-xs text-red-500 font-bold hover:underline">
+                        Cancel
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      )}
+
+      {/* Past/Completed Appointments */}
+      {pastAppointments.length > 0 && (
+        <div className="space-y-3">
+          <h2 className="text-lg font-black text-slate-800 flex items-center gap-2">
+            <RiCalendarLine size={20} className="text-slate-400" />
+            Past Appointments
+          </h2>
+          {pastAppointments.map(apt => (
+            <div key={apt._id} className="bg-slate-50 rounded-xl p-5 border border-slate-200">
+              <div className="flex items-center justify-between gap-4">
                 <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center flex-shrink-0">
-                    <RiCalendarLine size={20} className="text-[#0060a8]" />
+                  <div className="w-12 h-12 bg-slate-100 rounded-xl flex items-center justify-center flex-shrink-0">
+                    <RiCalendarLine size={20} className="text-slate-400" />
                   </div>
                   <div>
-                    <p className="font-bold text-slate-800 text-sm">
+                    <p className="font-bold text-slate-600 text-sm">
                       {new Date(apt.date).toLocaleDateString('en-EG', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}
                     </p>
                     <div className="flex items-center gap-2 mt-1">
                       <RiTimeLine size={12} className="text-slate-400" />
-                      <span className="text-xs text-slate-400">{new Date(apt.date).toLocaleTimeString('en-EG', { hour: '2-digit', minute: '2-digit' })}</span>
+                      <span className="text-xs text-slate-400">
+                        {new Date(apt.date).toLocaleTimeString('en-EG', { hour: '2-digit', minute: '2-digit' })}
+                      </span>
                     </div>
                     {apt.notes && <p className="text-xs text-slate-400 mt-1">{apt.notes}</p>}
                   </div>
                 </div>
-                <div className="flex items-center gap-3">
-                  <StatusBadge status={apt.status} />
-                  {apt.status === 'Scheduled' && (
-                    <button onClick={() => setCancelId(apt._id)}
-                      className="text-xs text-red-500 font-bold hover:underline">Cancel</button>
-                  )}
-                </div>
+                <StatusBadge status={apt.status} />
               </div>
-            ))}
-          </div>
-        )
-      }
+            </div>
+          ))}
+        </div>
+      )}
+
+      {appointments.length === 0 && (
+        <EmptyState icon={RiCalendarLine} title="No appointments" message="Book your first appointment above." />
+      )}
 
       <ConfirmDialog
         open={!!cancelId}
