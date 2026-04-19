@@ -1,21 +1,31 @@
 ﻿import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { makeRequest, getEligibility } from '../../api/user.api'
 import MapPicker from '../../components/shared/MapPicker.jsx'
 import { RiAlertLine, RiArrowRightLine } from 'react-icons/ri'
 import toast from 'react-hot-toast'
 
-const BLOOD_TYPES = ['O-','O+','A-','A+','B-','B+','AB-','AB+']
+const BLOOD_TYPES = ['O-', 'O+', 'A-', 'A+', 'B-', 'B+', 'AB-', 'AB+']
+const PLASMA_TYPES = ['O', 'A', 'B', 'AB']
 
 const DonateRequestPage = () => {
   const navigate = useNavigate()
   const [location, setLocation] = useState(null)
-  const { register, handleSubmit, formState: { errors } } = useForm()
+  const { register, handleSubmit, control, formState: { errors } } = useForm({
+    defaultValues: { donationType: 'blood' },
+  })
+
+  const donationType = useWatch({ control, name: 'donationType' })
+  const bloodTypeOptions = donationType === 'plasma' ? PLASMA_TYPES : BLOOD_TYPES
 
   const { data: eligData } = useQuery({ queryKey: ['eligibility'], queryFn: getEligibility })
-  const notEligible = eligData?.data?.blood?.eligible === false
+
+  const isPlasma = donationType === 'plasma'
+  const notEligible = isPlasma
+    ? eligData?.data?.plasma?.eligible === false
+    : eligData?.data?.blood?.eligible === false
 
   const mut = useMutation({
     mutationFn: makeRequest,
@@ -36,19 +46,41 @@ const DonateRequestPage = () => {
         <div className="bg-red-50 border border-red-200 rounded-xl p-4 flex items-start gap-3">
           <RiAlertLine size={18} className="text-red-500 flex-shrink-0 mt-0.5" />
           <p className="text-sm text-red-600 font-medium">
-            Your medical record indicates you are currently not eligible for blood donation. You can still submit a request, but it may be rejected by the hospital.
+            Your medical record indicates you are currently not eligible for {donationType} donation. You can still submit a request, but it may be rejected by the hospital.
           </p>
         </div>
       )}
 
       <div className="bg-white rounded-xl shadow-sm border border-slate-100 p-6 space-y-5">
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+
+          {/* Donation Type */}
           <div>
-            <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">Blood Type</label>
+            <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Donation Type</label>
+            <div className="flex gap-3">
+              {['blood', 'plasma'].map((type) => (
+                <label key={type} className="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="radio"
+                    value={type}
+                    {...register('donationType')}
+                    className="accent-primary"
+                  />
+                  <span className="text-sm font-semibold text-slate-700 capitalize">{type}</span>
+                </label>
+              ))}
+            </div>
+          </div>
+
+          {/* Blood Type */}
+          <div>
+            <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">
+              {isPlasma ? 'Plasma Type' : 'Blood Type'}
+            </label>
             <select {...register('bloodType', { required: true })}
               className="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:border-primary outline-none text-sm bg-white">
-              <option value="">Select blood type</option>
-              {BLOOD_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
+              <option value="">Select {isPlasma ? 'plasma' : 'blood'} type</option>
+              {bloodTypeOptions.map(t => <option key={t} value={t}>{t}</option>)}
             </select>
             {errors.bloodType && <p className="text-red-500 text-xs mt-1">Required</p>}
           </div>

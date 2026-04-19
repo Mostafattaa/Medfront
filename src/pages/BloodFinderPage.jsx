@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   RiArrowRightLine,
   RiDropLine,
@@ -8,6 +8,7 @@ import {
   RiTimeLine,
   RiPhoneLine,
   RiMailLine,
+  RiLoginBoxLine,
 } from "react-icons/ri";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -75,25 +76,23 @@ const ELIGIBILITY_RULES = [
 
 export default function BloodFinderPage() {
   const [selected, setSelected] = useState(null);
-  const { user: storeUser } = useAuthStore();
+  const { accessToken, user: storeUser } = useAuthStore();
+  const isLoggedIn = !!accessToken;
+  const navigate = useNavigate();
   const qc = useQueryClient();
 
-  // Fetch live board data
+  // Fetch live board — public, no auth needed
   const { data: boardData, isLoading: boardLoading } = useQuery({
     queryKey: ["blood-board"],
-    queryFn: () =>
-      getBloodBoard({
-        lat: storeUser?.location?.coordinates?.[1],
-        lng: storeUser?.location?.coordinates?.[0],
-        radius: 30, // 30km radius
-      }),
+    queryFn: () => getBloodBoard(),
     refetchInterval: 30000,
   });
 
-  // Fetch user profile for eligibility/compatibility checks
+  // Only fetch profile if logged in
   const { data: profileData } = useQuery({
     queryKey: ["profile"],
     queryFn: getProfile,
+    enabled: isLoggedIn,
   });
   const user = profileData?.data || storeUser;
 
@@ -102,13 +101,20 @@ export default function BloodFinderPage() {
     onSuccess: () => {
       qc.invalidateQueries(["blood-board"]);
       qc.invalidateQueries(["my-requests"]);
-      toast.success(
-        "Request accepted! Check your notifications for next steps.",
-      );
+      toast.success("Request accepted! Check your notifications for next steps.");
     },
-    error: (e) =>
+    onError: (e) =>
       toast.error(e.response?.data?.message || "Failed to accept request"),
   });
+
+  const handleDonate = (reqId) => {
+    if (!isLoggedIn) {
+      toast("Please log in to donate blood.", { icon: "🔐" });
+      navigate("/login");
+      return;
+    }
+    acceptMut.mutate(reqId);
+  };
 
   const abo = selected ? toABO(selected) : null;
   const donateTo = selected ? BLOOD_DONATE_TO[selected] : [];
@@ -140,89 +146,88 @@ export default function BloodFinderPage() {
         </div>
       </section>
 
-      {/* Global Eligibility Status Banner */}
-      <div className="max-w-3xl mx-auto px-6 -mt-8 relative z-10">
-        {!user?.hasMedicalRecord ? (
-          <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-center justify-between shadow-lg">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-amber-100 rounded-full flex items-center justify-center">
-                <RiTestTubeLine size={20} className="text-amber-600" />
+      {/* Eligibility Status Banner — logged-in users only */}
+      {isLoggedIn && (
+        <div className="max-w-3xl mx-auto px-6 -mt-8 relative z-10">
+          {!user?.hasMedicalRecord ? (
+            <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-center justify-between shadow-lg">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 bg-amber-100 rounded-full flex items-center justify-center">
+                  <RiTestTubeLine size={20} className="text-amber-600" />
+                </div>
+                <div>
+                  <p className="text-sm font-black text-amber-900">
+                    Medical Record Incomplete
+                  </p>
+                  <p className="text-xs text-amber-700">
+                    Please complete your record to see your eligibility status.
+                  </p>
+                </div>
               </div>
-              <div>
-                <p className="text-sm font-black text-amber-900">
-                  Medical Record Incomplete
-                </p>
-                <p className="text-xs text-amber-700">
-                  Please complete your record to see your eligibility status.
-                </p>
-              </div>
-            </div>
-            <Link
-              to="/medical-record"
-              className="bg-amber-600 text-white text-xs font-bold px-4 py-2 rounded-xl hover:bg-amber-700 transition"
-            >
-              Complete Now
-            </Link>
-          </div>
-        ) : (
-          <div
-            className={`rounded-2xl p-4 flex items-center justify-between shadow-lg border ${
-              user.bloodEligible
-                ? "bg-green-600 border-green-500 text-white"
-                : "bg-white border-red-100 text-slate-800"
-            }`}
-          >
-            <div className="flex items-center gap-4">
-              <div
-                className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${
-                  user.bloodEligible ? "bg-white/20" : "bg-red-50"
-                }`}
+              <Link
+                to="/medical-record"
+                className="bg-amber-600 text-white text-xs font-bold px-4 py-2 rounded-xl hover:bg-amber-700 transition"
               >
-                <RiDropLine
-                  size={24}
-                  className={user.bloodEligible ? "text-white" : "text-red-600"}
-                />
-              </div>
-              <div>
-                <p
-                  className={`text-base font-black ${
-                    user.bloodEligible ? "text-white" : "text-slate-900"
-                  }`}
-                >
-                  {user.bloodEligible
-                    ? "You are Eligible to Donate!"
-                    : "Eligibility: Rest Period Active"}
-                </p>
-                <p
-                  className={`text-xs ${
-                    user.bloodEligible ? "text-white/80" : "text-slate-500"
-                  }`}
-                >
-                  {user.bloodEligible
-                    ? `Matching with requests for ${user.bloodType} donors.`
-                    : user.bloodEligibilityReason}
-                </p>
-              </div>
+                Complete Now
+              </Link>
             </div>
-            {!user.bloodEligible && user.nextBloodEligibleDate && (
-              <div className="text-right hidden sm:block">
-                <span className="text-[10px] font-bold uppercase text-slate-400 block">
-                  Next Available
-                </span>
-                <span className="text-sm font-black text-red-600">
-                  {new Date(user.nextBloodEligibleDate).toLocaleDateString(
-                    "en-EG",
-                    {
-                      day: "numeric",
-                      month: "short",
-                    },
-                  )}
-                </span>
+          ) : (
+            <div
+              className={`rounded-2xl p-4 flex items-center justify-between shadow-lg border ${
+                user.bloodEligible
+                  ? "bg-green-600 border-green-500 text-white"
+                  : "bg-white border-red-100 text-slate-800"
+              }`}
+            >
+              <div className="flex items-center gap-4">
+                <div
+                  className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${
+                    user.bloodEligible ? "bg-white/20" : "bg-red-50"
+                  }`}
+                >
+                  <RiDropLine
+                    size={24}
+                    className={user.bloodEligible ? "text-white" : "text-red-600"}
+                  />
+                </div>
+                <div>
+                  <p
+                    className={`text-base font-black ${
+                      user.bloodEligible ? "text-white" : "text-slate-900"
+                    }`}
+                  >
+                    {user.bloodEligible
+                      ? "You are Eligible to Donate!"
+                      : "Eligibility: Rest Period Active"}
+                  </p>
+                  <p
+                    className={`text-xs ${
+                      user.bloodEligible ? "text-white/80" : "text-slate-500"
+                    }`}
+                  >
+                    {user.bloodEligible
+                      ? `Matching with requests for ${user.bloodType} donors.`
+                      : user.bloodEligibilityReason}
+                  </p>
+                </div>
               </div>
-            )}
-          </div>
-        )}
-      </div>
+              {!user.bloodEligible && user.nextBloodEligibleDate && (
+                <div className="text-right hidden sm:block">
+                  <span className="text-[10px] font-bold uppercase text-slate-400 block">
+                    Next Available
+                  </span>
+                  <span className="text-sm font-black text-red-600">
+                    {new Date(user.nextBloodEligibleDate).toLocaleDateString(
+                      "en-EG",
+                      { day: "numeric", month: "short" },
+                    )}
+                  </span>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Blood type selector */}
       <section className="py-12 px-6">
@@ -330,7 +335,7 @@ export default function BloodFinderPage() {
                 Live Blood Board
               </h2>
               <p className="text-gray-500 text-sm">
-                Urgent requests from donors near you
+                Urgent requests from patients and hospitals near you
               </p>
             </div>
             <div className="text-right">
@@ -344,24 +349,47 @@ export default function BloodFinderPage() {
             </div>
           </div>
 
+          {/* Guest call-to-action banner */}
+          {!isLoggedIn && (
+            <div className="mb-6 bg-blue-50 border border-blue-100 rounded-2xl p-4 flex items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center shrink-0">
+                  <RiLoginBoxLine size={20} className="text-blue-600" />
+                </div>
+                <p className="text-sm text-blue-800">
+                  <span className="font-black">Want to donate?</span> Log in to
+                  respond to requests and save lives.
+                </p>
+              </div>
+              <Link
+                to="/login"
+                className="shrink-0 bg-blue-600 text-white text-xs font-bold px-4 py-2 rounded-xl hover:bg-blue-700 transition"
+              >
+                Log In
+              </Link>
+            </div>
+          )}
+
           {boardLoading ? (
             <LoadingSpinner />
           ) : requests.length === 0 ? (
             <EmptyState
               icon={RiDropLine}
               title="Board is Clear"
-              message="No pending blood requests in your area right now."
+              message="No pending blood requests right now. Check back soon."
             />
           ) : (
             <div className="grid gap-4">
               {requests.map((req) => {
-                const isCompatible = checkCompatibility(
-                  user?.bloodType,
-                  req.bloodType,
-                );
-                const isEligible = user?.bloodEligible;
+                const isCompatible = isLoggedIn
+                  ? checkCompatibility(user?.bloodType, req.bloodType)
+                  : null;
+                const isEligible = isLoggedIn ? user?.bloodEligible : null;
                 const canAccept =
-                  isCompatible && isEligible && req.status === "Pending";
+                  isLoggedIn &&
+                  isCompatible &&
+                  isEligible &&
+                  req.status === "Pending";
 
                 return (
                   <div
@@ -372,7 +400,7 @@ export default function BloodFinderPage() {
                       <div
                         className={`w-14 h-14 rounded-2xl flex flex-col items-center justify-center shrink-0 ${req.isUrgent ? "bg-red-600 text-white" : "bg-slate-100 text-slate-700"}`}
                       >
-                        <span className="text-xs font-black uppercase leading-none opacity-80 decoration-slate-900 underline-offset-1">
+                        <span className="text-xs font-black uppercase leading-none opacity-80">
                           Type
                         </span>
                         <span className="text-xl font-black">
@@ -402,49 +430,57 @@ export default function BloodFinderPage() {
                           </div>
                         </div>
 
-                        <div className="flex flex-wrap gap-x-3 gap-y-1 mt-2 text-[10px] items-center">
-                          <div className="flex items-center gap-1 bg-slate-50 px-2 py-1 rounded-lg text-slate-600 border border-slate-100">
-                            <RiMailLine size={12} className="text-primary" />
-                            {req.userId?.email || "No Email"}
+                        {/* Contact info — only shown to logged-in users */}
+                        {isLoggedIn && (
+                          <div className="flex flex-wrap gap-x-3 gap-y-1 mt-2 text-[10px] items-center">
+                            <div className="flex items-center gap-1 bg-slate-50 px-2 py-1 rounded-lg text-slate-600 border border-slate-100">
+                              <RiMailLine size={12} className="text-primary" />
+                              {req.userId?.email || "No Email"}
+                            </div>
+                            <div className="flex items-center gap-1 bg-slate-50 px-2 py-1 rounded-lg text-slate-600 border border-slate-100">
+                              <RiPhoneLine size={12} className="text-primary" />
+                              {req.userId?.phone || "No Phone"}
+                            </div>
                           </div>
-                          <div className="flex items-center gap-1 bg-slate-50 px-2 py-1 rounded-lg text-slate-600 border border-slate-100">
-                            <RiPhoneLine size={12} className="text-primary" />
-                            {req.userId?.phone || "No Phone"}
-                          </div>
-                        </div>
+                        )}
                       </div>
                     </div>
 
                     <div className="w-full md:w-auto flex flex-col items-end gap-2">
-                      {!isCompatible && user?.bloodType && (
+                      {isLoggedIn && !isCompatible && user?.bloodType && (
                         <p className="text-[10px] text-orange-600 font-bold bg-orange-50 px-2 py-0.5 rounded italic">
                           Incompatible with your {user.bloodType}
                         </p>
                       )}
-
-                      {!isEligible && user?.bloodEligible === false && (
+                      {isLoggedIn && !isEligible && user?.bloodEligible === false && (
                         <p className="text-[10px] text-red-600 font-black bg-red-50 px-2 py-0.5 rounded">
                           Rest Period Active
                         </p>
                       )}
 
                       <button
-                        onClick={() => acceptMut.mutate(req._id)}
-                        disabled={!canAccept || acceptMut.isPending}
+                        onClick={() => handleDonate(req._id)}
+                        disabled={isLoggedIn && (!canAccept || acceptMut.isPending)}
                         className={`w-full md:w-auto px-6 py-2.5 rounded-xl font-black text-sm transition-all shadow-sm flex items-center justify-center gap-2
                           ${
-                            canAccept
+                            !isLoggedIn
                               ? "bg-primary text-white hover:bg-red-700 hover:scale-105 active:scale-95"
-                              : "bg-slate-100 text-slate-400 cursor-not-allowed opacity-60"
+                              : canAccept
+                                ? "bg-primary text-white hover:bg-red-700 hover:scale-105 active:scale-95"
+                                : "bg-slate-100 text-slate-400 cursor-not-allowed opacity-60"
                           }
                         `}
                       >
                         {acceptMut.isPending
                           ? "Processing..."
-                          : canAccept
-                            ? "Accept Request"
-                            : "Cannot Accept"}
-                        {canAccept && <RiArrowRightLine size={16} />}
+                          : !isLoggedIn
+                            ? "Donate"
+                            : canAccept
+                              ? "Accept Request"
+                              : "Cannot Accept"}
+                        {(!isLoggedIn || canAccept) && !acceptMut.isPending && (
+                          <RiArrowRightLine size={16} />
+                        )}
                       </button>
                     </div>
                   </div>

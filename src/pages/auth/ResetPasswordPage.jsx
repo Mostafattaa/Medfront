@@ -1,7 +1,7 @@
-import { useState } from "react";
-import { useNavigate, useSearchParams, Link } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { useNavigate, useLocation, Link } from "react-router-dom";
 import { useForm } from "react-hook-form";
-import { RiLockLine, RiEyeLine, RiEyeOffLine } from "react-icons/ri";
+import { RiLockLine, RiEyeLine, RiEyeOffLine, RiShieldKeyholeLine } from "react-icons/ri";
 import { resetPassword } from "../../api/auth.api";
 import Navbar from "../../components/layout/Navbar.jsx";
 import toast from "react-hot-toast";
@@ -9,7 +9,8 @@ import toast from "react-hot-toast";
 const ResetPasswordPage = () => {
   const [showPass, setShowPass] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [params] = useSearchParams();
+  const { state } = useLocation();
+  const email = state?.email;
   const navigate = useNavigate();
   const {
     register,
@@ -17,14 +18,19 @@ const ResetPasswordPage = () => {
     formState: { errors },
   } = useForm();
 
+  useEffect(() => {
+    if (!email) {
+      toast.error("Session expired. Please try again.");
+      navigate("/forgot-password", { replace: true });
+    }
+  }, [email, navigate]);
+
   const onSubmit = async (data) => {
     if (data.password !== data.confirmPassword)
       return toast.error("Passwords do not match");
-    const token = params.get("token");
-    if (!token) return toast.error("Invalid reset link");
     setLoading(true);
     try {
-      await resetPassword({ token, password: data.password });
+      await resetPassword({ email, otp: data.otp, newPassword: data.password });
       toast.success("Password reset successfully!");
       navigate("/login");
     } catch (err) {
@@ -33,6 +39,8 @@ const ResetPasswordPage = () => {
       setLoading(false);
     }
   };
+
+  if (!email) return null;
 
   return (
     <div className="min-h-screen bg-gray-50 font-sans">
@@ -46,10 +54,33 @@ const ResetPasswordPage = () => {
             Reset Password
           </h2>
           <p className="text-gray-500 text-sm mb-8 text-center">
-            Enter your new password below.
+            Enter the OTP sent to <span className="font-semibold text-gray-700">{email}</span>, then set your new password.
           </p>
 
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+            {/* OTP Field */}
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+                OTP Code
+              </label>
+              <div className="relative">
+                <RiShieldKeyholeLine
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+                  size={16}
+                />
+                <input
+                  {...register("otp", { required: "OTP is required" })}
+                  type="text"
+                  placeholder="Enter OTP from email"
+                  className={`w-full pl-9 pr-3 py-3 rounded-xl border text-sm outline-none transition ${errors.otp ? "border-red-400" : "border-gray-200 focus:border-primary"}`}
+                />
+              </div>
+              {errors.otp && (
+                <p className="text-red-500 text-xs mt-1">{errors.otp.message}</p>
+              )}
+            </div>
+
+            {/* New Password Field */}
             <div>
               <label className="block text-sm font-semibold text-gray-700 mb-1.5">
                 New Password
@@ -73,20 +104,15 @@ const ResetPasswordPage = () => {
                   onClick={() => setShowPass(!showPass)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400"
                 >
-                  {showPass ? (
-                    <RiEyeOffLine size={16} />
-                  ) : (
-                    <RiEyeLine size={16} />
-                  )}
+                  {showPass ? <RiEyeOffLine size={16} /> : <RiEyeLine size={16} />}
                 </button>
               </div>
               {errors.password && (
-                <p className="text-red-500 text-xs mt-1">
-                  {errors.password.message}
-                </p>
+                <p className="text-red-500 text-xs mt-1">{errors.password.message}</p>
               )}
             </div>
 
+            {/* Confirm Password Field */}
             <div>
               <label className="block text-sm font-semibold text-gray-700 mb-1.5">
                 Confirm Password

@@ -4,7 +4,7 @@ import { getMatchedDonors, setUserAvailability } from '../../api/hospital.api'
 import BloodTypeBadge from '../../components/shared/BloodTypeBadge.jsx'
 import LoadingSpinner from '../../components/shared/LoadingSpinner.jsx'
 import EmptyState from '../../components/shared/EmptyState.jsx'
-import { RiUserSearchLine, RiMapPinLine } from 'react-icons/ri'
+import { RiUserSearchLine, RiMapPinLine, RiMailLine, RiPhoneLine } from 'react-icons/ri'
 import toast from 'react-hot-toast'
 
 const BLOOD_TYPES = ['O-','O+','A-','A+','B-','B+','AB-','AB+']
@@ -73,6 +73,8 @@ const MatchedDonorsPage = () => {
                   <tr className="bg-slate-50 border-b border-slate-100">
                     <th className="px-4 py-3 text-left text-xs font-black text-slate-400 uppercase">Donor</th>
                     <th className="px-4 py-3 text-left text-xs font-black text-slate-400 uppercase">Blood Type</th>
+                    <th className="px-4 py-3 text-left text-xs font-black text-slate-400 uppercase">Email</th>
+                    <th className="px-4 py-3 text-left text-xs font-black text-slate-400 uppercase">Phone</th>
                     <th className="px-4 py-3 text-left text-xs font-black text-slate-400 uppercase">Distance</th>
                     <th className="px-4 py-3 text-left text-xs font-black text-slate-400 uppercase">Blood Eligible</th>
                     <th className="px-4 py-3 text-left text-xs font-black text-slate-400 uppercase">Availability</th>
@@ -83,6 +85,16 @@ const MatchedDonorsPage = () => {
                     <tr key={d._id} className="hover:bg-slate-50 transition">
                       <td className="px-4 py-3 font-semibold text-slate-800">{d.firstName} {d.lastName}</td>
                       <td className="px-4 py-3"><BloodTypeBadge type={d.bloodType} /></td>
+                      <td className="px-4 py-3 text-slate-500 text-xs">
+                        <span className="flex items-center gap-1">
+                          <RiMailLine size={13} className="flex-shrink-0" /> {d.email || '—'}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 text-slate-500 text-xs">
+                        <span className="flex items-center gap-1">
+                          <RiPhoneLine size={13} className="flex-shrink-0" /> {d.phone || '—'}
+                        </span>
+                      </td>
                       <td className="px-4 py-3 text-slate-500 flex items-center gap-1">
                         <RiMapPinLine size={13} /> {d.distance ? `${(d.distance / 1000).toFixed(1)} km` : '—'}
                       </td>

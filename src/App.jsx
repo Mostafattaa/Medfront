@@ -29,6 +29,7 @@ import MedicalReportsPage from "./pages/user/MedicalReportsPage.jsx";
 import NotificationsPage from "./pages/user/NotificationsPage.jsx";
 import ChatbotPage from "./pages/user/ChatbotPage.jsx";
 import BloodBoardPage from "./pages/user/BloodBoardPage.jsx";
+import DonationHistoryPage from "./pages/user/DonationHistoryPage.jsx";
 
 // Hospital
 import HospitalDashboard from "./pages/hospital/HospitalDashboard.jsx";
@@ -40,6 +41,7 @@ import HospitalAppointmentsPage from "./pages/hospital/HospitalAppointmentsPage.
 import InventoryPage from "./pages/hospital/InventoryPage.jsx";
 import SendAlertPage from "./pages/hospital/SendAlertPage.jsx";
 import HospitalNotificationsPage from "./pages/hospital/HospitalNotificationsPage.jsx";
+import HospitalReceiveRequestPage from "./pages/hospital/HospitalReceiveRequestPage.jsx";
 
 // Admin
 import AdminDashboard from "./pages/admin/AdminDashboard.jsx";
@@ -318,6 +320,16 @@ export default function App() {
               </PrivateRoute>
             }
           />
+          <Route
+            path="/donation-history"
+            element={
+              <PrivateRoute allowedRoles={["User"]}>
+                <DashboardLayout>
+                  <DonationHistoryPage />
+                </DashboardLayout>
+              </PrivateRoute>
+            }
+          />
 
           {/* Hospital routes */}
           <Route
@@ -406,6 +418,16 @@ export default function App() {
               <PrivateRoute allowedRoles={["Hospital"]}>
                 <DashboardLayout>
                   <HospitalNotificationsPage />
+                </DashboardLayout>
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/hospital/receive-request"
+            element={
+              <PrivateRoute allowedRoles={["Hospital"]}>
+                <DashboardLayout>
+                  <HospitalReceiveRequestPage />
                 </DashboardLayout>
               </PrivateRoute>
             }

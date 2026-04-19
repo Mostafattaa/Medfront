@@ -17,6 +17,8 @@ import {
   RiDropLine,
   RiLinksLine,
   RiUserLine,
+  RiHistoryLine,
+  RiAddCircleLine,
 } from "react-icons/ri";
 import { useQuery } from "@tanstack/react-query";
 import { getNotifications } from "../../api/user.api";
@@ -87,6 +89,13 @@ const USER_LINKS = [
     bg: "bg-yellow-50",
   },
   {
+    to: "/donation-history",
+    icon: RiHistoryLine,
+    label: "Donation History",
+    color: "text-teal-600",
+    bg: "bg-teal-50",
+  },
+  {
     to: "/chatbot",
     icon: RiRobot2Line,
     label: "AI Assistant",
@@ -144,6 +153,13 @@ const HOSPITAL_LINKS = [
     label: "Notifications",
     color: "text-yellow-600",
     bg: "bg-yellow-50",
+  },
+  {
+    to: "/hospital/receive-request",
+    icon: RiAddCircleLine,
+    label: "Submit Blood Request",
+    color: "text-red-600",
+    bg: "bg-red-50",
   },
 ];
 
