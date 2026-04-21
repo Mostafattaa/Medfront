@@ -1,6 +1,7 @@
-﻿import { useQuery } from "@tanstack/react-query";
+﻿import { useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
-import { getHospitalDashboard } from "../../api/hospital.api";
+import { getHospitalDashboard, triggerLowStockAlert } from "../../api/hospital.api";
 import LoadingSpinner from "../../components/shared/LoadingSpinner.jsx";
 import {
   BarChart,
@@ -11,7 +12,13 @@ import {
   ResponsiveContainer,
   Legend,
 } from "recharts";
-import { RiFileList3Line, RiAlertLine, RiArrowRightLine } from "react-icons/ri";
+import {
+  RiFileList3Line,
+  RiAlertLine,
+  RiArrowRightLine,
+  RiNotificationLine,
+  RiCheckLine,
+} from "react-icons/ri";
 import { MdBloodtype } from "react-icons/md";
 
 const StatCard = ({ label, value, color, border }) => (
@@ -24,11 +31,22 @@ const StatCard = ({ label, value, color, border }) => (
 );
 
 const HospitalDashboard = () => {
+  const [alertedItems, setAlertedItems] = useState({});
+  const queryClient = useQueryClient();
+
   const { data, isLoading } = useQuery({
     queryKey: ["hospital-dashboard"],
     queryFn: getHospitalDashboard,
     refetchInterval: 30000,
     refetchIntervalInBackground: false,
+  });
+
+  const alertMutation = useMutation({
+    mutationFn: triggerLowStockAlert,
+    onSuccess: (_, inventoryId) => {
+      setAlertedItems((prev) => ({ ...prev, [inventoryId]: true }));
+      queryClient.invalidateQueries({ queryKey: ["hospital-dashboard"] });
+    },
   });
 
   const stats = data?.data;
@@ -128,7 +146,14 @@ const HospitalDashboard = () => {
         {/* Low inventory */}
         <div className="bg-white rounded-xl p-6 shadow-sm border border-slate-100">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="font-black text-slate-700">Critical Inventory</h3>
+            <div>
+              <h3 className="font-black text-slate-700">Critical Inventory</h3>
+              {stats?.inventory?.lowStockCount > 0 && (
+                <p className="text-xs text-red-500 font-semibold mt-0.5">
+                  {stats.inventory.lowStockCount} blood type{stats.inventory.lowStockCount !== 1 ? "s" : ""} below threshold
+                </p>
+              )}
+            </div>
             <Link
               to="/hospital/inventory"
               className="text-xs text-primary font-bold hover:underline flex items-center gap-1"
@@ -136,42 +161,59 @@ const HospitalDashboard = () => {
               Manage <RiArrowRightLine size={12} />
             </Link>
           </div>
-          {stats?.inventory?.lowStockItems?.length === 0 ||
-          !stats?.inventory?.lowStockItems ? (
+          {!stats?.inventory?.lowStockItems?.length ? (
             <p className="text-slate-400 text-sm text-center py-6">
               All blood types at adequate levels
             </p>
           ) : (
             <div className="space-y-3">
-              {(stats?.inventory?.lowStockItems || [])
+              {[...(stats.inventory.lowStockItems || [])]
+                .sort((a, b) => a.availableBags - b.availableBags)
                 .slice(0, 5)
-                .map((item) => (
-                  <div
-                    key={item._id}
-                    className="flex items-center justify-between"
-                  >
-                    <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
+                .map((item) => {
+                  const isCritical = item.availableBags === 0;
+                  const threshold = item.lowStockThreshold ?? item.requiredBags ?? 5;
+                  const alerted = alertedItems[item._id];
+                  return (
+                    <div
+                      key={item._id}
+                      className={`flex items-center gap-3 p-2 rounded-lg ${isCritical ? "bg-red-50" : "bg-amber-50"}`}
+                    >
+                      <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${isCritical ? "bg-red-500" : "bg-amber-500"}`}>
                         <MdBloodtype size={16} className="text-white" />
                       </div>
-                      <span className="font-bold text-sm">
-                        {item.bloodType}
-                      </span>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span className="font-bold text-sm">{item.bloodType}</span>
+                          <RiAlertLine size={13} className={isCritical ? "text-red-500" : "text-amber-500"} />
+                        </div>
+                        <p className="text-xs text-slate-500">
+                          <span className={`font-black ${isCritical ? "text-red-600" : "text-amber-600"}`}>
+                            {item.availableBags}
+                          </span>
+                          {" / "}
+                          <span className="text-slate-400">{threshold} threshold</span>
+                        </p>
+                      </div>
+                      <button
+                        onClick={() => alertMutation.mutate(item._id)}
+                        disabled={alerted || alertMutation.isPending}
+                        className={`flex items-center gap-1 text-xs font-bold px-2 py-1 rounded-lg transition flex-shrink-0 ${
+                          alerted
+                            ? "bg-green-100 text-green-600"
+                            : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50"
+                        }`}
+                        title="Send donor alert"
+                      >
+                        {alerted ? (
+                          <><RiCheckLine size={12} /> Sent</>
+                        ) : (
+                          <><RiNotificationLine size={12} /> Alert</>
+                        )}
+                      </button>
                     </div>
-                    <div className="text-right">
-                      <span className="text-red-600 font-black text-sm">
-                        {item.availableBags}
-                      </span>
-                      <span className="text-slate-400 text-xs">
-                        {" "}
-                        / {item.requiredBags} units
-                      </span>
-                    </div>
-                    <span className="text-xs font-bold text-red-500 bg-red-50 px-2 py-0.5 rounded-full">
-                      Critical
-                    </span>
-                  </div>
-                ))}
+                  );
+                })}
             </div>
           )}
         </div>

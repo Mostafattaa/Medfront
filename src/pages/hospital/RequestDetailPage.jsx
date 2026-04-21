@@ -4,7 +4,6 @@ import {
   getRequestById, 
   reviewRequest, 
   getFulfillmentOptions,
-  getEligibleRequestsForDonor,
   assignDonorToRequest,
   getMatchedDonors,
 } from "../../api/hospital.api";
@@ -27,7 +26,6 @@ import {
   RiAlarmWarningLine,
   RiMapPinLine,
   RiTimeLine,
-  RiCalendarLine,
   RiCloseLine as RiCloseIcon,
 } from "react-icons/ri";
 import { useState } from "react";

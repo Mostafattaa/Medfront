@@ -34,3 +34,5 @@ export const getHospitalNotifications = () => client.get("/api/hospital/notifica
 export const markHospitalNotifRead = (id) => client.patch(`/api/hospital/notifications/${id}/read`).then(r => log('markHospitalNotifRead', r)).catch(e => logErr('markHospitalNotifRead', e));
 
 export const submitReceiveRequest = (data) => client.post("/api/hospital/receive-request", data).then(r => log('submitReceiveRequest', r)).catch(e => logErr('submitReceiveRequest', e));
+
+export const triggerLowStockAlert = (inventoryId) => client.post(`/api/hospital/inventory/${inventoryId}/alert`).then(r => log('triggerLowStockAlert', r)).catch(e => logErr('triggerLowStockAlert', e));

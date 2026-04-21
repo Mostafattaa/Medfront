@@ -18,6 +18,7 @@ import {
   RiRobot2Line,
 } from "react-icons/ri";
 import { MdBloodtype } from "react-icons/md";
+import UrgentBanner from "../../components/shared/UrgentBanner.jsx";
 const BLOOD_COMPAT = {
   "O-": ["O-", "O+", "A-", "A+", "B-", "B+", "AB-", "AB+"],
   "O+": ["O+", "A+", "B+", "AB+"],
@@ -367,7 +368,12 @@ const LandingPage = () => {
 
         {/* Stats */}
         <section className="bg-white py-10 shadow-sm border-b border-slate-100">
-          <div className="max-w-7xl mx-auto px-6 grid grid-cols-2 md:grid-cols-4 gap-8">
+          <div className="max-w-7xl mx-auto px-6">
+            {/* Urgent requests banner */}
+            <div className="mb-8">
+              <UrgentBanner />
+            </div>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
             {[
               {
                 value: "12.5k+",
@@ -402,6 +408,7 @@ const LandingPage = () => {
                 </div>
               </div>
             ))}
+          </div>
           </div>
         </section>
 

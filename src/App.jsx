@@ -14,6 +14,7 @@ import HospitalRegisterPage from "./pages/auth/HospitalRegisterPage.jsx";
 import VerifyEmailPage from "./pages/auth/VerifyEmailPage.jsx";
 import ForgotPasswordPage from "./pages/auth/ForgotPasswordPage.jsx";
 import ResetPasswordPage from "./pages/auth/ResetPasswordPage.jsx";
+import ReschedulePage from "./pages/public/ReschedulePage.jsx";
 
 // User
 import UserDashboard from "./pages/user/UserDashboard.jsx";
@@ -170,6 +171,7 @@ export default function App() {
             }
           />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
+          <Route path="/reschedule/:token" element={<ReschedulePage />} />
           <Route
             path="/blockchain"
             element={

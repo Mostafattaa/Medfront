@@ -1,4 +1,4 @@
-﻿import { useState, useEffect } from 'react'
+﻿import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { getAppointments, bookAppointment, cancelAppointment } from '../../api/user.api'
@@ -29,21 +29,11 @@ const getTimeRemaining = (appointmentDate) => {
 const AppointmentsPage = () => {
   const [showForm, setShowForm] = useState(false)
   const [cancelId, setCancelId] = useState(null)
-  const [currentTime, setCurrentTime] = useState(new Date())
   const qc = useQueryClient()
   const { register, handleSubmit, reset } = useForm()
 
   const { data, isLoading } = useQuery({ queryKey: ['appointments'], queryFn: getAppointments })
   const appointments = data?.data || []
-
-  // Update countdown every minute
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setCurrentTime(new Date())
-    }, 60000) // Update every minute
-
-    return () => clearInterval(interval)
-  }, [])
 
   const bookMut = useMutation({
     mutationFn: bookAppointment,
