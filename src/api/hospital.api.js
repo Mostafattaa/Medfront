@@ -20,7 +20,7 @@ export const setUserAvailability = (userId, data) => client.patch(`/api/hospital
 
 export const scheduleAppointment = (data) => client.post("/api/hospital/schedule", data).then(r => log('scheduleAppointment', r)).catch(e => logErr('scheduleAppointment', e));
 export const getHospitalAppointments = () => client.get("/api/hospital/appointments").then(r => log('getHospitalAppointments', r)).catch(e => logErr('getHospitalAppointments', e));
-export const completeAppointment = (id) => client.patch(`/api/hospital/appointments/${id}/complete`).then(r => log('completeAppointment', r)).catch(e => logErr('completeAppointment', e));
+export const completeAppointment = (id, data) => client.patch(`/api/hospital/appointments/${id}/complete`, data).then(r => log('completeAppointment', r)).catch(e => logErr('completeAppointment', e));
 export const rescheduleAppointment = (id, data) => client.patch(`/api/hospital/appointments/${id}/reschedule`, data).then(r => log('rescheduleAppointment', r)).catch(e => logErr('rescheduleAppointment', e));
 export const getDonationHistory = () => client.get("/api/hospital/donations/history").then(r => log('getDonationHistory', r)).catch(e => logErr('getDonationHistory', e));
 

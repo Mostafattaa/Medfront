@@ -75,6 +75,14 @@ const AppointmentsPage = () => {
                 className="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:border-primary outline-none text-sm" />
             </div>
             <div>
+              <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">Donation Type</label>
+              <select {...register('donationType', { required: true })}
+                className="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:border-primary outline-none text-sm bg-white">
+                <option value="blood">Blood (450ml)</option>
+                <option value="plasma">Plasma (600ml)</option>
+              </select>
+            </div>
+            <div>
               <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">Notes (optional)</label>
               <textarea {...register('notes')} rows={2} placeholder="Any special notes..."
                 className="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:border-primary outline-none text-sm resize-none" />
