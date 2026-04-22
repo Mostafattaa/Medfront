@@ -302,7 +302,7 @@ export default function Sidebar({ onNavigate }) {
       >
         <span className={`w-2 h-2 rounded-full flex-shrink-0 ${accent.dot}`} />
         <span
-          className={`text-[10px] font-black uppercase tracking-widest ${accent.label}`}
+          className={`text-[10px] font-bold uppercase tracking-widest ${accent.label}`}
         >
           {role} Portal
         </span>
@@ -360,7 +360,7 @@ export default function Sidebar({ onNavigate }) {
 
                   {badge && (
                     <span
-                      className={`flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full text-[9px] font-black ${
+                      className={`flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full text-[9px] font-bold ${
                         badge === "!"
                           ? "bg-amber-400 text-white"
                           : "bg-red-400 text-white shadow-sm"
@@ -394,7 +394,7 @@ export default function Sidebar({ onNavigate }) {
             <p className="text-xs font-bold text-slate-700 truncate tracking-tight">
               {user.firstName ? `${user.firstName} ${user.lastName}` : user.name}
             </p>
-            <p className="text-[10px] text-slate-400 truncate font-medium uppercase tracking-tight">{role}</p>
+            <p className="text-[10px] text-slate-400 truncate font-semibold uppercase tracking-tight">{role}</p>
           </div>
         </div>
       )}
