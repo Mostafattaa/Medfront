@@ -4,6 +4,7 @@ import useUIStore from "./store/uiStore.js";
 import Navbar from "./components/layout/Navbar.jsx";
 import Sidebar from "./components/layout/Sidebar.jsx";
 import ChatbotFAB from "./components/shared/ChatbotFAB.jsx";
+import { Toaster } from "react-hot-toast";
 
 // Auth / Public
 import LandingPage from "./pages/auth/LandingPage.jsx";
@@ -128,6 +129,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <div className="flex flex-col min-h-screen bg-gray-50">
+        <Toaster position="top-center" reverseOrder={false} />
         {/* Global Navbar — always visible */}
         <Navbar />
 
