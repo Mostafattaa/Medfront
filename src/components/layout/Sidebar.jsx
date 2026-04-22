@@ -236,16 +236,23 @@ const LINKS_MAP = {
 };
 
 const ROLE_ACCENT = {
-  User: { border: "border-red-200", dot: "bg-red-500", label: "text-red-600" },
+  User: { 
+    border: "border-red-100", 
+    dot: "bg-red-500", 
+    label: "text-red-600",
+    sidebarBg: "bg-red-50/30"
+  },
   Hospital: {
-    border: "border-blue-200",
+    border: "border-blue-100",
     dot: "bg-blue-500",
     label: "text-blue-600",
+    sidebarBg: "bg-blue-50/30"
   },
   Admin: {
-    border: "border-violet-200",
+    border: "border-violet-100",
     dot: "bg-violet-500",
     label: "text-violet-600",
+    sidebarBg: "bg-violet-50/30"
   },
 };
 
@@ -276,10 +283,10 @@ export default function Sidebar({ onNavigate }) {
     });
 
   return (
-    <aside className="w-60 h-full flex flex-col bg-white border-r border-gray-100 py-4 px-3 overflow-y-auto">
+    <aside className={`w-60 h-full flex flex-col ${accent.sidebarBg} border-r border-gray-100 py-4 px-3 overflow-y-auto transition-colors duration-500`}>
       {/* Role badge */}
       <div
-        className={`flex items-center gap-2 px-3 py-2 mb-4 rounded-xl border ${accent.border} bg-gray-50`}
+        className={`flex items-center gap-2 px-3 py-2 mb-4 rounded-xl border ${accent.border} bg-white shadow-sm`}
       >
         <span className={`w-2 h-2 rounded-full flex-shrink-0 ${accent.dot}`} />
         <span
