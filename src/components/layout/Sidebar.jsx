@@ -237,22 +237,28 @@ const LINKS_MAP = {
 
 const ROLE_ACCENT = {
   User: { 
-    border: "border-red-100", 
+    border: "border-red-500/20", 
     dot: "bg-red-500", 
-    label: "text-red-600",
-    sidebarBg: "bg-red-50/30"
+    label: "text-red-400",
+    sidebarBg: "bg-[#0f172a]",
+    activeBg: "bg-red-500/10",
+    activeText: "text-red-500"
   },
   Hospital: {
-    border: "border-blue-100",
+    border: "border-blue-500/20",
     dot: "bg-blue-500",
-    label: "text-blue-600",
-    sidebarBg: "bg-blue-50/30"
+    label: "text-blue-400",
+    sidebarBg: "bg-[#0f172a]",
+    activeBg: "bg-blue-500/10",
+    activeText: "text-blue-500"
   },
   Admin: {
-    border: "border-violet-100",
-    dot: "bg-violet-500",
-    label: "text-violet-600",
-    sidebarBg: "bg-violet-50/30"
+    border: "border-purple-500/20",
+    dot: "bg-purple-500",
+    label: "text-purple-400",
+    sidebarBg: "bg-[#0f172a]",
+    activeBg: "bg-purple-500/10",
+    activeText: "text-purple-500"
   },
 };
 
@@ -283,20 +289,20 @@ export default function Sidebar({ onNavigate }) {
     });
 
   return (
-    <aside className={`w-60 h-full flex flex-col ${accent.sidebarBg} border-r border-gray-100 py-4 px-3 overflow-y-auto transition-colors duration-500`}>
+    <aside className={`w-64 h-full flex flex-col ${accent.sidebarBg} border-r border-slate-800 py-6 px-4 overflow-y-auto transition-all duration-500`}>
       {/* Role badge */}
       <div
-        className={`flex items-center gap-2 px-3 py-2 mb-4 rounded-xl border ${accent.border} bg-white shadow-sm`}
+        className={`flex items-center gap-2 px-3 py-2.5 mb-8 rounded-2xl border ${accent.border} bg-slate-900/50 backdrop-blur-sm shadow-xl`}
       >
-        <span className={`w-2 h-2 rounded-full flex-shrink-0 ${accent.dot}`} />
+        <span className={`w-2 h-2 rounded-full flex-shrink-0 animate-pulse ${accent.dot}`} />
         <span
-          className={`text-xs font-bold uppercase tracking-wide ${accent.label}`}
+          className={`text-[10px] font-black uppercase tracking-widest ${accent.label}`}
         >
-          {role} Portal
+          {role} Environment
         </span>
       </div>
 
-      <nav className="flex flex-col gap-0.5 flex-1">
+      <nav className="flex flex-col gap-1.5 flex-1">
         {links.map(({ to, icon: Icon, label, color, bg }) => {
           // Badge Logic
           let badge = null;
@@ -327,41 +333,39 @@ export default function Sidebar({ onNavigate }) {
               to={to}
               onClick={onNavigate}
               className={({ isActive }) =>
-                `flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all group relative ${
+                `flex items-center gap-3 px-4 py-3 rounded-2xl text-xs font-bold transition-all group relative ${
                   isActive
-                    ? `${bg} ${color} font-semibold`
-                    : "text-gray-500 hover:bg-gray-50 hover:text-gray-800"
+                    ? `${accent.activeBg} ${accent.activeText}`
+                    : "text-slate-400 hover:bg-slate-800/50 hover:text-slate-200"
                 }`
               }
             >
               {({ isActive }) => (
                 <>
-                  <span
-                    className={`w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 transition-all ${
-                      isActive ? `${bg}` : "bg-gray-100 group-hover:bg-gray-200"
-                    }`}
-                  >
-                    <Icon
-                      size={15}
-                      className={
-                        isActive
-                          ? color
-                          : "text-gray-400 group-hover:text-gray-600"
-                      }
-                    />
-                  </span>
-                  <span className="flex-1">{label}</span>
+                  <Icon
+                    size={18}
+                    className={
+                      isActive
+                        ? accent.activeText
+                        : "text-slate-500 group-hover:text-slate-300 transition-colors"
+                    }
+                  />
+                  <span className="flex-1 tracking-tight">{label}</span>
 
                   {badge && (
                     <span
-                      className={`flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-bold ${
+                      className={`flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full text-[9px] font-black shadow-lg ${
                         badge === "!"
-                          ? "bg-amber-400 text-white"
+                          ? "bg-amber-500 text-white"
                           : "bg-red-500 text-white"
                       }`}
                     >
                       {badge}
                     </span>
+                  )}
+                  
+                  {isActive && (
+                    <div className={`absolute right-2 w-1.5 h-1.5 rounded-full ${accent.dot} shadow-[0_0_8px_rgba(0,0,0,0.5)]`} />
                   )}
                 </>
               )}
@@ -372,11 +376,20 @@ export default function Sidebar({ onNavigate }) {
 
       {/* User info at bottom */}
       {user && (
-        <div className="mt-4 pt-4 border-t border-gray-100 px-2">
-          <p className="text-xs font-semibold text-gray-700 truncate">
-            {user.firstName ? `${user.firstName} ${user.lastName}` : user.name}
-          </p>
-          <p className="text-xs text-gray-400 truncate">{user.email}</p>
+        <div className="mt-8 pt-6 border-t border-slate-800 px-2 flex items-center gap-3">
+          <div className="w-10 h-10 rounded-2xl bg-slate-800 flex items-center justify-center border border-slate-700 overflow-hidden">
+             {user.profilePicture ? (
+               <img src={user.profilePicture} className="w-full h-full object-cover" alt="" />
+             ) : (
+               <RiUserLine size={18} className="text-slate-500" />
+             )}
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="text-xs font-black text-slate-200 truncate tracking-tight">
+              {user.firstName ? `${user.firstName} ${user.lastName}` : user.name}
+            </p>
+            <p className="text-[10px] text-slate-500 truncate font-medium">{user.email}</p>
+          </div>
         </div>
       )}
     </aside>
