@@ -1,56 +1,120 @@
-﻿import { useState } from 'react'
+import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { getAllReceiveRequests } from '../../api/admin.api'
 import LoadingSpinner from '../../components/shared/LoadingSpinner.jsx'
 import BloodTypeBadge from '../../components/shared/BloodTypeBadge.jsx'
 import StatusBadge from '../../components/shared/StatusBadge.jsx'
-import { RiAlertLine } from 'react-icons/ri'
+import { RiAlertLine, RiUserLine, RiGlobalLine, RiSearchLine } from 'react-icons/ri'
+import useAuthStore from '../../store/authStore'
+import { formatDate } from '../../utils/dateUtils'
 
 const AdminReceiveRequestsPage = () => {
   const [statusFilter, setStatusFilter] = useState('')
-  const { data, isLoading } = useQuery({ queryKey: ['admin-receive-requests'], queryFn: getAllReceiveRequests })
-  const all = Array.isArray(data?.data) ? data.data : []
-  const requests = statusFilter ? all.filter(r => r.status === statusFilter) : all
+  const [viewMode, setViewMode] = useState('all') // 'all' or 'personal'
+  const { user } = useAuthStore()
+
+  const { data, isLoading } = useQuery({ 
+    queryKey: ['admin-receive-requests'], 
+    queryFn: getAllReceiveRequests 
+  })
+
+  // FIX: Accessing the correct nested path from the backend response
+  const all = data?.data?.data?.requests || []
+  
+  let filtered = statusFilter ? all.filter(r => r.status === statusFilter) : all
+  
+  // Apply personal filter if enabled
+  if (viewMode === 'personal') {
+    filtered = filtered.filter(r => r.userId?._id === user?._id || r.userId === user?._id)
+  }
 
   if (isLoading) return <LoadingSpinner fullPage />
 
   return (
-    <div className="space-y-5">
-      <h1 className="text-2xl font-black text-gray-900">Receive Requests</h1>
+    <div className="space-y-8 pb-20 max-w-[1400px] mx-auto animate-fadeIn">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div>
+          <h1 className="text-3xl font-black text-slate-900 tracking-tighter">Recipient Queue</h1>
+          <p className="text-slate-500 font-medium mt-1">Platform-wide tracking of blood and plasma needs.</p>
+        </div>
 
-      <div className="flex flex-wrap gap-2">
+        {/* View Toggle */}
+        <div className="flex bg-slate-100 p-1 rounded-2xl border border-slate-200 shadow-inner">
+            <button 
+                onClick={() => setViewMode('all')}
+                className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-black transition-all ${viewMode === 'all' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-400 hover:text-slate-600'}`}
+            >
+                <RiGlobalLine size={16} /> Global View
+            </button>
+            <button 
+                onClick={() => setViewMode('personal')}
+                className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-black transition-all ${viewMode === 'personal' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-400 hover:text-slate-600'}`}
+            >
+                <RiUserLine size={16} /> My Requests
+            </button>
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-3 bg-white p-4 rounded-3xl border border-slate-100 shadow-sm">
+        <div className="flex items-center gap-2 px-3 text-slate-400 border-r border-slate-100 mr-2">
+            <RiSearchLine size={18} />
+            <span className="text-[10px] font-black uppercase tracking-widest">Filters</span>
+        </div>
         {['','Pending','Matched','Approved','Completed','Cancelled'].map(s => (
           <button key={s} onClick={() => setStatusFilter(s)}
-            className={`px-3 py-1.5 rounded-full text-xs font-bold transition ${statusFilter === s ? 'bg-violet-700 text-white' : 'bg-gray-100 text-gray-500 hover:bg-gray-200'}`}>
-            {s || 'All'}
+            className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${statusFilter === s ? 'bg-slate-900 text-white shadow-lg' : 'bg-slate-50 text-slate-400 hover:bg-slate-100'}`}>
+            {s || 'Show All'}
           </button>
         ))}
       </div>
 
-      <div className="bg-gray-100 rounded-xl overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="border-b border-gray-200">
-              {['ID','Blood Type','Date Needed','Urgent','Status'].map(h => (
-                <th key={h} className="px-4 py-3 text-left text-xs font-black text-gray-400 uppercase">{h}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-gray-100">
-            {requests.map(r => (
-              <tr key={r._id} className="hover:bg-gray-50 transition">
-                <td className="px-4 py-3 text-xs text-gray-400 font-mono">#{r.receiveId}</td>
-                <td className="px-4 py-3"><BloodTypeBadge type={r.bloodType} /></td>
-                <td className="px-4 py-3 text-gray-500 text-xs">{new Date(r.receivedDate).toLocaleDateString()}</td>
-                <td className="px-4 py-3">
-                  {r.isUrgent && <span className="flex items-center gap-1 text-xs font-bold text-red-300"><RiAlertLine size={12} /> Urgent</span>}
-                </td>
-                <td className="px-4 py-3"><StatusBadge status={r.status} /></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        {requests.length === 0 && <p className="text-center text-gray-300 text-sm py-8">No requests found</p>}
+      <div className="bg-white rounded-[2rem] border border-slate-100 shadow-[0_8px_30px_rgb(0,0,0,0.02)] overflow-hidden">
+        <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+            <thead>
+                <tr className="bg-slate-50/50 border-b border-slate-50">
+                {['Queue ID','Recipient','Blood Type','Date Needed','Urgency','Current Status'].map(h => (
+                    <th key={h} className="px-6 py-5 text-left text-[10px] font-black text-slate-400 uppercase tracking-widest">{h}</th>
+                ))}
+                </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-50">
+                {filtered.map(r => (
+                <tr key={r._id} className="hover:bg-slate-50/50 transition">
+                    <td className="px-6 py-5 text-xs text-slate-400 font-mono font-bold tracking-tighter">#{r.receiveId}</td>
+                    <td className="px-6 py-5">
+                        <div className="flex flex-col">
+                            <span className="font-bold text-slate-800">{r.userId?.firstName} {r.userId?.lastName}</span>
+                            <span className="text-[10px] text-slate-400 font-medium">{r.userId?.email}</span>
+                        </div>
+                    </td>
+                    <td className="px-6 py-5"><BloodTypeBadge type={r.bloodType} /></td>
+                    <td className="px-6 py-5 text-slate-600 font-medium text-xs">{formatDate(r.receivedDate || r.createdAt)}</td>
+                    <td className="px-6 py-5">
+                    {r.isUrgent ? (
+                        <span className="inline-flex items-center gap-1.5 text-[10px] font-black text-red-600 bg-red-50 px-3 py-1.5 rounded-full uppercase tracking-widest shadow-sm">
+                            <RiAlertLine size={14} /> Urgent
+                        </span>
+                    ) : (
+                        <span className="text-[10px] text-slate-300 font-bold uppercase tracking-widest">Standard</span>
+                    )}
+                    </td>
+                    <td className="px-6 py-5"><StatusBadge status={r.status} /></td>
+                </tr>
+                ))}
+            </tbody>
+            </table>
+        </div>
+
+        {filtered.length === 0 && (
+            <div className="py-20 text-center flex flex-col items-center justify-center">
+                <div className="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mb-4">
+                    <RiSearchLine size={32} className="text-slate-300" />
+                </div>
+                <p className="text-slate-400 font-bold text-lg tracking-tight">No requests matches your filter</p>
+                <p className="text-slate-300 text-sm mt-1">Try adjusted your search or visibility settings.</p>
+            </div>
+        )}
       </div>
     </div>
   )
