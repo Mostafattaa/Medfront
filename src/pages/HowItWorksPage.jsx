@@ -18,7 +18,7 @@ const STEPS = [
     details: ['Blood & plasma eligibility auto-calculated', 'Tracks last donation dates', 'Updates eligibility on every save'],
   },
   {
-    step: '03', icon: RiDropLine, color: 'bg-violet-600', title: 'Donate or Request Blood',
+    step: '03', icon: RiDropLine, color: 'bg-purple-600', title: 'Donate or Request Blood',
     desc: 'Submit a donation offer or request blood for yourself or a patient. Mark urgent requests for instant nearby alerts.',
     details: ['Blood & plasma donation supported', 'Urgent requests notify nearby donors', 'Location-based matching within 15km'],
   },

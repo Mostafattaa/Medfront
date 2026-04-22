@@ -527,7 +527,7 @@ const LandingPage = () => {
                   <div className="w-24 h-24 bg-white rounded-full flex items-center justify-center mx-auto mb-6 shadow-md border-4 border-[#f3f4f5] hover:border-[#b7131a] transition-colors">
                     <Icon size={32} className="text-[#b7131a]" />
                   </div>
-                  <div className="absolute top-0 right-4 w-6 h-6 bg-slate-200 rounded-full flex items-center justify-center text-xs font-black text-slate-400">
+                  <div className="absolute top-0 left-4 w-6 h-6 bg-slate-200 rounded-full flex items-center justify-center text-xs font-black text-slate-400">
                     {i + 1}
                   </div>
                   <h4 className="font-bold mb-2">{title}</h4>
