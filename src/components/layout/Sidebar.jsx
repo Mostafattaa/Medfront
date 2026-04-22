@@ -309,7 +309,7 @@ export default function Sidebar({ onNavigate }) {
       </div>
 
       <nav className="flex flex-col gap-1 flex-1">
-        {links.map(({ to, icon: Icon, label, color, bg }) => {
+        {links.map(({ to, icon: Icon, label }) => {
           // Badge Logic
           let badge = null;
 
