@@ -46,10 +46,12 @@ const MedicalRecordPage = () => {
   const { data, isLoading } = useQuery({
     queryKey: ["medical-record"],
     queryFn: getMedicalRecord,
+    retry: false, // Don't retry 404s
   });
-  const record = data?.data;
+  // 404 means no record yet — that's normal for new users
+  const record = data?.data || null;
 
-  const { register, handleSubmit } = useForm({ values: record || {} });
+  const { register, handleSubmit } = useForm({ values: record || {}, defaultValues: { donationType: 'blood' } });
 
   const saveMut = useMutation({
     mutationFn: (d) => (record ? updateMedicalRecord(d) : saveMedicalRecord(d)),

@@ -1,18 +1,34 @@
 import { useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
-import { getBloodBoard } from '../../api/user.api'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { getBloodBoard, acceptBloodBoardRequest, getEligibility } from '../../api/user.api'
 import LoadingSpinner from '../../components/shared/LoadingSpinner.jsx'
 import BloodTypeBadge from '../../components/shared/BloodTypeBadge.jsx'
 import EmptyState from '../../components/shared/EmptyState.jsx'
-import { RiAlertLine, RiMapPinLine, RiPhoneLine, RiMailLine, RiCalendarLine, RiDropLine } from 'react-icons/ri'
+import { RiAlertLine, RiMapPinLine, RiPhoneLine, RiMailLine, RiCalendarLine, RiDropLine, RiHeartLine } from 'react-icons/ri'
+import { Link } from 'react-router-dom'
+import toast from 'react-hot-toast'
 
 const BLOOD_TYPES = ['All', 'O-', 'O+', 'A-', 'A+', 'B-', 'B+', 'AB-', 'AB+']
 
 const BloodBoardPage = () => {
   const [filter, setFilter] = useState('All')
   const [urgentOnly, setUrgentOnly] = useState(false)
+  const qc = useQueryClient()
 
   const { data, isLoading } = useQuery({ queryKey: ['blood-board'], queryFn: getBloodBoard })
+  const { data: eligData } = useQuery({ queryKey: ['eligibility'], queryFn: getEligibility, retry: false })
+  const elig = eligData?.data
+  const isEligible = elig?.blood?.eligible || elig?.plasma?.eligible
+
+  const acceptMut = useMutation({
+    mutationFn: acceptBloodBoardRequest,
+    onSuccess: () => {
+      qc.invalidateQueries(['blood-board'])
+      toast.success('You have accepted this request. The requester will be notified.')
+    },
+    onError: (e) => toast.error(e.response?.data?.message || 'Failed to accept request'),
+  })
+
   const all = Array.isArray(data?.data) ? data.data : []
 
   const requests = all.filter(r => {
@@ -31,6 +47,27 @@ const BloodBoardPage = () => {
           Active blood requests from patients in need. If you can help, contact them directly.
         </p>
       </div>
+
+      {/* Eligibility status banner */}
+      {elig && (
+        <div className={`rounded-xl p-4 flex items-center justify-between gap-3 ${isEligible ? 'bg-green-50 border border-green-200' : 'bg-amber-50 border border-amber-200'}`}>
+          <div className="flex items-center gap-2">
+            <RiHeartLine size={18} className={isEligible ? 'text-green-600' : 'text-amber-500'} />
+            <span className={`text-sm font-bold ${isEligible ? 'text-green-700' : 'text-amber-700'}`}>
+              {isEligible ? 'You are eligible to donate — you can respond to requests below.' : 'You are not currently eligible to donate.'}
+            </span>
+          </div>
+          <Link to="/eligibility" className="text-xs font-bold text-slate-500 hover:underline flex-shrink-0">
+            View eligibility
+          </Link>
+        </div>
+      )}
+      {!elig && (
+        <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 flex items-center justify-between gap-3">
+          <span className="text-sm font-bold text-blue-700">Complete your medical record to see if you can donate.</span>
+          <Link to="/medical-record" className="text-xs font-bold text-blue-600 hover:underline flex-shrink-0">Set up record</Link>
+        </div>
+      )}
 
       {/* Filters */}
       <div className="flex flex-wrap items-center gap-3">
@@ -114,6 +151,24 @@ const BloodBoardPage = () => {
                     </a>
                   )}
                 </div>
+              )}
+
+              {/* Donate action */}
+              {isEligible && r.status === 'Pending' && (
+                <button
+                  onClick={() => acceptMut.mutate(r._id)}
+                  disabled={acceptMut.isPending}
+                  className="mt-3 w-full flex items-center justify-center gap-2 bg-red-600 text-white text-sm font-bold py-2.5 rounded-xl hover:bg-red-700 transition disabled:opacity-60"
+                >
+                  <RiHeartLine size={15} />
+                  {acceptMut.isPending ? 'Sending...' : 'I Can Donate'}
+                </button>
+              )}
+              {!isEligible && r.status === 'Pending' && (
+                <Link to="/eligibility"
+                  className="mt-3 w-full flex items-center justify-center gap-2 bg-slate-100 text-slate-500 text-xs font-bold py-2 rounded-xl hover:bg-slate-200 transition">
+                  Check your eligibility
+                </Link>
               )}
             </div>
           ))}

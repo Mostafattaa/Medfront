@@ -88,7 +88,11 @@ export const getMedicalRecord = () =>
   client
     .get("/api/user/medical-record")
     .then((r) => log("getMedicalRecord", r))
-    .catch((e) => logErr("getMedicalRecord", e));
+    .catch((e) => {
+      // 404 means no record yet — return null instead of throwing
+      if (e.response?.status === 404) return { data: null };
+      logErr("getMedicalRecord", e);
+    });
 export const saveMedicalRecord = (data) =>
   client
     .post("/api/user/medical-record", data)
