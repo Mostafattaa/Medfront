@@ -1,4 +1,4 @@
-﻿import { useState } from "react";
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { getRequests } from "../../api/hospital.api";
@@ -12,6 +12,7 @@ import {
   RiArrowRightLine,
   RiRefreshLine,
 } from "react-icons/ri";
+import { formatDate } from "../../utils/dateUtils";
 
 const STATUSES = [
   "All",
@@ -153,8 +154,8 @@ const HospitalRequestsPage = () => {
                   <td className="px-4 py-3">
                     <BloodTypeBadge type={r.bloodType} />
                   </td>
-                  <td className="px-4 py-3 text-slate-600">
-                    {new Date(r.date || r.receivedDate).toLocaleDateString()}
+                  <td className="px-4 py-3 text-slate-600 font-medium">
+                    {formatDate(r.date || r.receivedDate)}
                   </td>
                   <td className="px-4 py-3">
                     {r.isUrgent ? (

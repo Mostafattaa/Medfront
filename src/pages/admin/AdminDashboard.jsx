@@ -4,6 +4,7 @@ import LoadingSpinner from '../../components/shared/LoadingSpinner.jsx'
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } from 'recharts'
 import { RiGroupLine, RiHospitalLine, RiDropLine, RiAlertLine, RiCheckLine } from 'react-icons/ri'
 import toast from 'react-hot-toast'
+import { formatTime } from '../../utils/dateUtils'
 
 const COLORS = ['#f59e0b', '#0060a8', '#43a047', '#b7131a', '#6b7280']
 
@@ -228,7 +229,7 @@ const AdminDashboard = () => {
                                     New <span className="text-red-600">{r.bloodType}</span> donation request initiated
                                 </p>
                                 <div className="flex items-center gap-3 mt-1.5">
-                                    <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{new Date(r.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                                    <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{formatTime(r.createdAt)}</span>
                                     <span className="w-1 h-1 bg-slate-200 rounded-full" />
                                     <span className={`text-[9px] font-black px-2 py-0.5 rounded-md uppercase tracking-wider ${
                                         r.status === 'Pending' ? 'bg-amber-100 text-amber-700' : 'bg-blue-100 text-blue-700'

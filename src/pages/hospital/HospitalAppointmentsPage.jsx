@@ -20,6 +20,7 @@ import {
   RiAlarmLine,
 } from "react-icons/ri";
 import toast from "react-hot-toast";
+import { formatDate, formatTime } from "../../utils/dateUtils";
 
 const HospitalAppointmentsPage = () => {
   const [showForm, setShowForm] = useState(false);
@@ -226,17 +227,9 @@ const HospitalAppointmentsPage = () => {
                         <div className="flex-1">
                           <div className="flex items-center gap-2 mb-1.5 flex-wrap">
                             <p className="font-bold text-slate-800 text-sm">
-                              {new Date(apt.date).toLocaleDateString("en-EG", {
-                                weekday: "short",
-                                day: "numeric",
-                                month: "short",
-                                year: "numeric",
-                              })}
+                              {formatDate(apt.date)}
                               <span className="text-slate-400 font-normal ml-2">
-                                {new Date(apt.date).toLocaleTimeString([], {
-                                  hour: "2-digit",
-                                  minute: "2-digit",
-                                })}
+                                {formatTime(apt.date)}
                               </span>
                             </p>
                             {apt.donationType && <DonationTypeBadge type={apt.donationType} />}
@@ -300,16 +293,9 @@ const HospitalAppointmentsPage = () => {
                         <div>
                           <div className="flex items-center gap-2 mb-1 flex-wrap">
                             <p className="font-bold text-slate-600 text-sm">
-                              {new Date(apt.date).toLocaleDateString("en-EG", {
-                                weekday: "short",
-                                day: "numeric",
-                                month: "short",
-                              })}
+                              {formatDate(apt.date, { year: undefined })}
                               <span className="text-slate-400 font-normal ml-2">
-                                {new Date(apt.date).toLocaleTimeString([], {
-                                  hour: "2-digit",
-                                  minute: "2-digit",
-                                })}
+                                {formatTime(apt.date)}
                               </span>
                             </p>
                             {apt.donationType && <DonationTypeBadge type={apt.donationType} />}
