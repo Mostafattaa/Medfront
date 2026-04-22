@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import {
   getHospitalAppointments,
   scheduleAppointment,
   completeAppointment,
+  rescheduleAppointment,
 } from "../../api/hospital.api";
 import LoadingSpinner from "../../components/shared/LoadingSpinner.jsx";
 import StatusBadge from "../../components/shared/StatusBadge.jsx";
@@ -16,19 +17,22 @@ import {
   RiCheckLine,
   RiDropLine,
   RiHeartPulseLine,
+  RiAlarmLine,
 } from "react-icons/ri";
 import toast from "react-hot-toast";
 
 const HospitalAppointmentsPage = () => {
   const [showForm, setShowForm] = useState(false);
   const [completeDialog, setCompleteDialog] = useState(null);
+  const [rescheduleDialog, setRescheduleDialog] = useState(null); // { id: string, date: string }
+  const [newDate, setNewDate] = useState("");
   const [donationType, setDonationType] = useState("blood");
   const qc = useQueryClient();
-  const { register, handleSubmit, reset, watch } = useForm({
+  const { register, handleSubmit, reset, control } = useForm({
     defaultValues: { donationType: "blood" },
   });
 
-  const selectedType = watch("donationType");
+  const selectedType = useWatch({ control, name: "donationType" });
 
   const { data, isLoading } = useQuery({
     queryKey: ["hospital-appointments"],
@@ -55,6 +59,17 @@ const HospitalAppointmentsPage = () => {
       setDonationType("blood");
     },
     onError: (e) => toast.error(e.response?.data?.message || "Failed to complete appointment"),
+  });
+
+  const rescheduleMut = useMutation({
+    mutationFn: ({ id, date }) => rescheduleAppointment(id, { date }),
+    onSuccess: () => {
+      qc.invalidateQueries(["hospital-appointments"]);
+      toast.success("Appointment rescheduled");
+      setRescheduleDialog(null);
+      setNewDate("");
+    },
+    onError: (e) => toast.error(e.response?.data?.message || "Rescheduling failed"),
   });
 
   const handleComplete = () => {
@@ -183,54 +198,139 @@ const HospitalAppointmentsPage = () => {
           title="No appointments"
           message="Schedule your first appointment above."
         />
-      ) : (
-        <div className="space-y-3">
-          {appointments.map((apt) => (
-            <div
-              key={apt._id}
-              className="bg-white rounded-xl p-5 shadow-sm border border-slate-100 flex items-center justify-between gap-4"
-            >
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center flex-shrink-0">
-                  <RiCalendarLine size={20} className="text-[#0060a8]" />
-                </div>
-                <div>
-                  <div className="flex items-center gap-2 mb-1">
-                    <p className="font-bold text-slate-800 text-sm">
-                      {new Date(apt.date).toLocaleDateString("en-EG", {
-                        weekday: "short",
-                        day: "numeric",
-                        month: "short",
-                      })}
-                      <span className="text-slate-400 font-normal ml-2">
-                        {new Date(apt.date).toLocaleTimeString([], {
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })}
-                      </span>
-                    </p>
-                    {apt.donationType && <DonationTypeBadge type={apt.donationType} />}
-                  </div>
-                  {apt.notes && (
-                    <p className="text-xs text-slate-400 mt-0.5">{apt.notes}</p>
-                  )}
-                </div>
-              </div>
-              <div className="flex items-center gap-3">
-                <StatusBadge status={apt.status} />
-                {apt.status === "Scheduled" && (
-                  <button
-                    onClick={() => setCompleteDialog({ id: apt._id })}
-                    className="flex items-center gap-1 text-xs text-green-600 font-bold hover:underline"
+      ) : (() => {
+        const now = new Date();
+        const upcoming = appointments.filter(
+          (a) => new Date(a.date) > now && a.status === "Scheduled"
+        );
+        const past = appointments.filter(
+          (a) => new Date(a.date) <= now || a.status !== "Scheduled"
+        );
+        return (
+          <div className="space-y-6">
+            {upcoming.length > 0 && (
+              <div className="space-y-3">
+                <h2 className="text-sm font-black uppercase text-slate-500 tracking-wider flex items-center gap-2">
+                  <RiAlarmLine size={16} className="text-primary" /> Upcoming ({upcoming.length})
+                </h2>
+                {upcoming.map((apt) => (
+                  <div
+                    key={apt._id}
+                    className="bg-white rounded-xl p-5 shadow-sm border border-slate-100"
                   >
-                    <RiCheckLine size={14} /> Complete
-                  </button>
-                )}
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="flex items-start gap-4 flex-1">
+                        <div className="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center flex-shrink-0">
+                          <RiCalendarLine size={20} className="text-[#0060a8]" />
+                        </div>
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2 mb-1.5 flex-wrap">
+                            <p className="font-bold text-slate-800 text-sm">
+                              {new Date(apt.date).toLocaleDateString("en-EG", {
+                                weekday: "short",
+                                day: "numeric",
+                                month: "short",
+                                year: "numeric",
+                              })}
+                              <span className="text-slate-400 font-normal ml-2">
+                                {new Date(apt.date).toLocaleTimeString([], {
+                                  hour: "2-digit",
+                                  minute: "2-digit",
+                                })}
+                              </span>
+                            </p>
+                            {apt.donationType && <DonationTypeBadge type={apt.donationType} />}
+                            <StatusBadge status={apt.status} />
+                          </div>
+                          {/* Donor info */}
+                          {apt.userId && (
+                            <div className="bg-slate-50 rounded-lg p-2.5 space-y-1 mt-2">
+                              <p className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Donor</p>
+                              <p className="text-sm font-bold text-slate-800">
+                                {apt.userId.firstName} {apt.userId.lastName}
+                              </p>
+                              {apt.userId.email && (
+                                <p className="text-xs text-slate-500">{apt.userId.email}</p>
+                              )}
+                              {apt.userId.phone && (
+                                <p className="text-xs text-slate-500">{apt.userId.phone}</p>
+                              )}
+                            </div>
+                          )}
+                          {apt.notes && (
+                            <p className="text-xs text-slate-400 mt-2 bg-slate-50 rounded-lg p-2">{apt.notes}</p>
+                          )}
+                        </div>
+                      </div>
+                      <div className="flex flex-col gap-2 items-end">
+                        <button
+                          onClick={() => setCompleteDialog({ id: apt._id })}
+                          className="flex items-center gap-1 text-xs text-green-600 font-bold hover:underline"
+                        >
+                          <RiCheckLine size={14} /> Complete
+                        </button>
+                        <button
+                          onClick={() => setRescheduleDialog({ id: apt._id, date: apt.date })}
+                          className="flex items-center gap-1 text-xs text-[#0060a8] font-bold hover:underline"
+                        >
+                          <RiCalendarLine size={14} /> Reschedule
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
               </div>
-            </div>
-          ))}
-        </div>
-      )}
+            )}
+
+            {past.length > 0 && (
+              <div className="space-y-3">
+                <h2 className="text-sm font-black uppercase text-slate-500 tracking-wider">
+                  Past Appointments ({past.length})
+                </h2>
+                {past.map((apt) => (
+                  <div
+                    key={apt._id}
+                    className="bg-slate-50 rounded-xl p-5 border border-slate-200"
+                  >
+                    <div className="flex items-center justify-between gap-4">
+                      <div className="flex items-center gap-4">
+                        <div className="w-12 h-12 bg-slate-100 rounded-xl flex items-center justify-center flex-shrink-0">
+                          <RiCalendarLine size={20} className="text-slate-400" />
+                        </div>
+                        <div>
+                          <div className="flex items-center gap-2 mb-1 flex-wrap">
+                            <p className="font-bold text-slate-600 text-sm">
+                              {new Date(apt.date).toLocaleDateString("en-EG", {
+                                weekday: "short",
+                                day: "numeric",
+                                month: "short",
+                              })}
+                              <span className="text-slate-400 font-normal ml-2">
+                                {new Date(apt.date).toLocaleTimeString([], {
+                                  hour: "2-digit",
+                                  minute: "2-digit",
+                                })}
+                              </span>
+                            </p>
+                            {apt.donationType && <DonationTypeBadge type={apt.donationType} />}
+                          </div>
+                          {apt.userId && (
+                            <p className="text-xs text-slate-500">
+                              {apt.userId.firstName} {apt.userId.lastName}
+                            </p>
+                          )}
+                          {apt.notes && <p className="text-xs text-slate-400 mt-0.5">{apt.notes}</p>}
+                        </div>
+                      </div>
+                      <StatusBadge status={apt.status} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        );
+      })()}
 
       {/* Complete Dialog */}
       {completeDialog && (
@@ -288,6 +388,45 @@ const HospitalAppointmentsPage = () => {
                   {completeMut.isPending ? "Saving..." : "Confirm"}
                 </button>
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+      {/* Reschedule Dialog */}
+      {rescheduleDialog && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
+          <div className="bg-white rounded-2xl w-full max-w-sm shadow-xl p-6">
+            <h3 className="text-lg font-black text-slate-800 mb-2">Reschedule Appointment</h3>
+            <p className="text-sm text-slate-500 mb-5">
+              Select a new date and time for this appointment.
+            </p>
+            <div className="space-y-4 mb-6">
+              <div>
+                <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">
+                  New Date & Time
+                </label>
+                <input
+                  type="datetime-local"
+                  defaultValue={new Date(rescheduleDialog.date).toISOString().slice(0, 16)}
+                  onChange={(e) => setNewDate(e.target.value)}
+                  className="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:border-primary outline-none text-sm"
+                />
+              </div>
+            </div>
+            <div className="flex gap-3">
+              <button
+                onClick={() => setRescheduleDialog(null)}
+                className="flex-1 py-2.5 rounded-xl font-bold text-sm bg-slate-100 hover:bg-slate-200 text-slate-700 transition"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={() => rescheduleMut.mutate({ id: rescheduleDialog.id, date: newDate || rescheduleDialog.date })}
+                disabled={rescheduleMut.isPending}
+                className="flex-1 py-2.5 rounded-xl font-bold text-sm bg-[#0060a8] hover:opacity-90 text-white transition disabled:opacity-60"
+              >
+                {rescheduleMut.isPending ? "Updating..." : "Reschedule"}
+              </button>
             </div>
           </div>
         </div>

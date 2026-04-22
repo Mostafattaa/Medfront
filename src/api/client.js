@@ -45,14 +45,22 @@ client.interceptors.response.use(
       original._retry = true;
       isRefreshing = true;
 
-      const { refreshToken: storedRefreshToken, clearAuth, setAuth } = useAuthStore.getState();
+      const { refreshToken: storedRefreshToken, role, clearAuth, setAuth } = useAuthStore.getState();
+
+      // Use the correct refresh endpoint based on role
+      const refreshUrl = role === "Hospital"
+        ? `${import.meta.env.VITE_API_BASE_URL}/api/hospital/refresh-token`
+        : `${import.meta.env.VITE_API_BASE_URL}/api/user/refresh-token`;
 
       try {
-        const { data } = await axios.post(
-          `${import.meta.env.VITE_API_BASE_URL}/api/user/refresh-token`,
-          { refreshToken: storedRefreshToken }
-        );
-        setAuth({ ...useAuthStore.getState(), accessToken: data.accessToken });
+        const { data } = await axios.post(refreshUrl, { refreshToken: storedRefreshToken });
+        const currentState = useAuthStore.getState();
+        setAuth({
+          accessToken: data.accessToken,
+          refreshToken: currentState.refreshToken,
+          user: currentState.user,
+          role: currentState.role,
+        });
         processQueue(null, data.accessToken);
         original.headers.Authorization = `Bearer ${data.accessToken}`;
         return client(original);

@@ -10,6 +10,7 @@ export const toggleUserBan = (id, data) => client.patch(`/api/admin/users/${id}/
 export const getAllHospitals = () => client.get("/api/admin/hospitals").then(r => log('getAllHospitals', r)).catch(e => logErr('getAllHospitals', e));
 export const deleteHospital = (id) => client.delete(`/api/admin/hospitals/${id}`).then(r => log('deleteHospital', r)).catch(e => logErr('deleteHospital', e));
 export const verifyHospital = (id) => client.patch(`/api/admin/hospitals/${id}/verify`).then(r => log('verifyHospital', r)).catch(e => logErr('verifyHospital', e));
+export const rejectHospital = (id, reason) => client.patch(`/api/admin/hospitals/${id}/reject`, { reason }).then(r => log('rejectHospital', r)).catch(e => logErr('rejectHospital', e));
 
 export const getAllDonationRequests = () => client.get("/api/admin/donation-requests").then(r => log('getAllDonationRequests', r)).catch(e => logErr('getAllDonationRequests', e));
 export const updateDonationRequest = (id, data) => client.patch(`/api/admin/donation-requests/${id}`, data).then(r => log('updateDonationRequest', r)).catch(e => logErr('updateDonationRequest', e));

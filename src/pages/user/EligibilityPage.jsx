@@ -1,4 +1,4 @@
-﻿import { useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { getEligibility } from "../../api/user.api";
 import LoadingSpinner from "../../components/shared/LoadingSpinner.jsx";
@@ -72,20 +72,23 @@ const EligibilityCard = ({
 };
 
 const EligibilityPage = () => {
-  const { data, isLoading, error, dataUpdatedAt } = useQuery({
+  const { data: elig, isLoading, error, dataUpdatedAt } = useQuery({
     queryKey: ["eligibility"],
     queryFn: getEligibility,
-    refetchInterval: 60000, // re-check every 60s — catches time-based unlocks (56-day interval)
+    refetchInterval: 60000,
     refetchIntervalInBackground: false,
   });
-  const elig = data?.data;
+
   const lastUpdated = dataUpdatedAt
     ? new Date(dataUpdatedAt).toLocaleTimeString()
     : null;
 
   if (isLoading) return <LoadingSpinner fullPage />;
 
-  if (error?.response?.status === 404 || !elig) {
+  // Detect missing record by checking if common fields are missing or have the "missing record" reason
+  const isMissingRecord = !elig || (elig.blood?.reason?.includes("No medical record") && elig.plasma?.reason?.includes("No medical record"));
+
+  if (error || isMissingRecord) {
     return (
       <div className="max-w-xl mx-auto text-center py-16">
         <RiDropLine size={48} className="text-slate-300 mx-auto mb-4" />
@@ -105,6 +108,7 @@ const EligibilityPage = () => {
       </div>
     );
   }
+
 
   return (
     <div className="max-w-3xl mx-auto space-y-6">

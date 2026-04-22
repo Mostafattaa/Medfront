@@ -1,4 +1,5 @@
-﻿import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { forwardRef } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import {
   getMedicalRecord,
@@ -34,27 +35,65 @@ const Field = ({ label, children }) => (
   </div>
 );
 
-const Input = (props) => (
+const Input = forwardRef(({ error, ...props }, ref) => (
   <input
     {...props}
-    className="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:border-primary outline-none text-sm transition bg-white"
+    ref={ref}
+    className={`w-full px-3 py-2.5 rounded-xl border ${
+      error ? "border-red-400 bg-red-50" : "border-slate-200"
+    } focus:border-primary outline-none text-sm transition bg-white`}
   />
-);
+));
+Input.displayName = "Input";
 
 const MedicalRecordPage = () => {
   const qc = useQueryClient();
-  const { data, isLoading } = useQuery({
+  const { data: record, isLoading } = useQuery({
     queryKey: ["medical-record"],
     queryFn: getMedicalRecord,
     retry: false, // Don't retry 404s
   });
-  // 404 means no record yet — that's normal for new users
-  const record = data?.data || null;
+  // The record is now returned directly from the API helper as data or null
+  const recordData = record?.data || null;
+  const formattedData = recordData ? {
+    ...recordData,
+    dateOfBirth: recordData.dateOfBirth ? recordData.dateOfBirth.slice(0, 10) : "",
+    lastBloodDonationDate: recordData.lastBloodDonationDate ? recordData.lastBloodDonationDate.slice(0, 10) : "",
+    lastPlasmaDonationDate: recordData.lastPlasmaDonationDate ? recordData.lastPlasmaDonationDate.slice(0, 10) : "",
+  } : {};
 
-  const { register, handleSubmit } = useForm({ values: record || {} });
+  // Helper: coerce empty strings to undefined so optional number fields
+  // don't become NaN when left blank.
+  const toNum = (v) => (v === "" || v == null ? undefined : Number(v));
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm({ values: formattedData });
+
+  const onSubmit = (d) => {
+    const allowedKeys = [
+      "dateOfBirth", "gender", "weight", "height", "bloodType",
+      "hemoglobin", "proteinLevel", "bloodPressureSystolic",
+      "bloodPressureDiastolic", "pulse", "temperature",
+      "chronicDiseases"
+    ];
+    
+    // Sanitize empty numbers (NaN) and discard uneditable backend fields (_id, createdAt, etc)
+    const payload = {};
+    for (const key of allowedKeys) {
+      const val = d[key];
+      if (val !== "" && val !== null && val !== undefined && !Number.isNaN(val)) {
+        payload[key] = val;
+      }
+    }
+    saveMut.mutate(payload);
+  };
 
   const saveMut = useMutation({
-    mutationFn: (d) => (record ? updateMedicalRecord(d) : saveMedicalRecord(d)),
+    mutationFn: (d) =>
+      recordData ? updateMedicalRecord(d) : saveMedicalRecord(d),
     onSuccess: () => {
       qc.invalidateQueries(["medical-record"]);
       qc.invalidateQueries(["eligibility"]);
@@ -77,7 +116,7 @@ const MedicalRecordPage = () => {
     <div className="max-w-4xl mx-auto space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-black text-slate-800">Medical Record</h1>
-        {record && (
+        {recordData && (
           <div className="flex items-center gap-2 text-xs font-semibold text-green-600 bg-green-50 px-3 py-1.5 rounded-full">
             <RiCheckLine size={14} /> Record on file
           </div>
@@ -86,87 +125,113 @@ const MedicalRecordPage = () => {
 
       {/* Info note */}
       <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 flex items-start gap-3">
-        <RiInformationLine size={18} className="text-blue-500 flex-shrink-0 mt-0.5" />
+        <RiInformationLine
+          size={18}
+          className="text-blue-500 flex-shrink-0 mt-0.5"
+        />
         <div className="text-sm text-blue-700">
-          <p className="font-bold mb-1">Don't worry if you don't know all your values</p>
-          <p>Only your date of birth, gender, weight, and blood type are required. All clinical measurements (hemoglobin, blood pressure, etc.) are optional — if you don't know them, leave them blank. <span className="font-semibold">Everything will be verified by the hospital on your donation day.</span></p>
+          <p className="font-bold mb-1">
+            Don&apos;t worry if you don&apos;t know all your values
+          </p>
+          <p>
+            Only your date of birth, gender, weight, and blood type are
+            required. All clinical measurements (hemoglobin, blood pressure,
+            etc.) are optional — if you don&apos;t know them, leave them blank.{" "}
+            <span className="font-semibold">
+              Everything will be verified by the hospital on your donation day.
+            </span>
+          </p>
         </div>
       </div>
 
       {/* Auto-calculated eligibility */}
-      {record && (
+      {recordData && (
         <div className="grid md:grid-cols-2 gap-4">
           <div
-            className={`rounded-xl p-4 border-l-4 ${record.bloodEligible ? "bg-green-50 border-green-400" : "bg-red-50 border-red-400"}`}
+            className={`rounded-xl p-4 border-l-4 ${recordData.bloodEligible ? "bg-green-50 border-green-400" : "bg-red-50 border-red-400"}`}
           >
             <p className="text-xs font-black uppercase tracking-wider text-slate-500 mb-1">
               Blood Eligibility
             </p>
             <p
-              className={`font-bold ${record.bloodEligible ? "text-green-700" : "text-red-600"}`}
+              className={`font-bold ${recordData.bloodEligible ? "text-green-700" : "text-red-600"}`}
             >
-              {record.bloodEligible ? "Eligible" : "Not Eligible"}
+              {recordData.bloodEligible ? "Eligible" : "Not Eligible"}
             </p>
-            {record.bloodEligibilityReason && (
+            {recordData.bloodEligibilityReason && (
               <p className="text-xs text-slate-500 mt-1">
-                {record.bloodEligibilityReason}
+                {recordData.bloodEligibilityReason}
               </p>
             )}
-            {record.nextBloodEligibleDate && (
+            {recordData.nextBloodEligibleDate && (
               <p className="text-xs text-slate-400 mt-1">
                 Next eligible:{" "}
-                {new Date(record.nextBloodEligibleDate).toLocaleDateString()}
+                {new Date(
+                  recordData.nextBloodEligibleDate,
+                ).toLocaleDateString()}
               </p>
             )}
           </div>
           <div
-            className={`rounded-xl p-4 border-l-4 ${record.plasmaEligible ? "bg-purple-50 border-purple-400" : "bg-slate-50 border-slate-300"}`}
+            className={`rounded-xl p-4 border-l-4 ${recordData.plasmaEligible ? "bg-purple-50 border-purple-400" : "bg-slate-50 border-slate-300"}`}
           >
             <p className="text-xs font-black uppercase tracking-wider text-slate-500 mb-1">
               Plasma Eligibility
             </p>
             <p
-              className={`font-bold ${record.plasmaEligible ? "text-purple-700" : "text-slate-500"}`}
+              className={`font-bold ${recordData.plasmaEligible ? "text-purple-700" : "text-slate-500"}`}
             >
-              {record.plasmaEligible
-                ? `Eligible — up to ${record.plasmaAllowedVolumeML}ml`
+              {recordData.plasmaEligible
+                ? `Eligible — up to ${recordData.plasmaAllowedVolumeML}ml`
                 : "Not Eligible"}
             </p>
-            {record.plasmaEligibilityReason && (
+            {recordData.plasmaEligibilityReason && (
               <p className="text-xs text-slate-500 mt-1">
-                {record.plasmaEligibilityReason}
+                {recordData.plasmaEligibilityReason}
               </p>
             )}
-            {record.nextPlasmaEligibleDate && (
+            {recordData.nextPlasmaEligibleDate && (
               <p className="text-xs text-slate-400 mt-1">
                 Next eligible:{" "}
-                {new Date(record.nextPlasmaEligibleDate).toLocaleDateString()}
+                {new Date(
+                  recordData.nextPlasmaEligibleDate,
+                ).toLocaleDateString()}
               </p>
             )}
           </div>
         </div>
       )}
 
+
       <form
-        onSubmit={handleSubmit((d) => saveMut.mutate(d))}
+        onSubmit={handleSubmit(onSubmit)}
         className="space-y-4"
       >
         <Section title="Demographics" color="border-[#0060a8]">
           <Field label="Date of Birth *">
             <Input
               type="date"
-              {...register("dateOfBirth", { required: true })}
+              error={errors.dateOfBirth}
+              {...register("dateOfBirth", { required: "Date of birth is required" })}
             />
+            {errors.dateOfBirth && (
+              <p className="text-xs text-red-500 mt-1">{errors.dateOfBirth.message}</p>
+            )}
           </Field>
           <Field label="Gender *">
             <select
-              {...register("gender", { required: true })}
-              className="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:border-primary outline-none text-sm bg-white"
+              {...register("gender", { required: "Gender is required" })}
+              className={`w-full px-3 py-2.5 rounded-xl border ${
+                errors.gender ? "border-red-400 bg-red-50" : "border-slate-200"
+              } focus:border-primary outline-none text-sm bg-white`}
             >
               <option value="">Select</option>
               <option value="Male">Male</option>
               <option value="Female">Female</option>
             </select>
+            {errors.gender && (
+              <p className="text-xs text-red-500 mt-1">{errors.gender.message}</p>
+            )}
           </Field>
         </Section>
 
@@ -175,22 +240,31 @@ const MedicalRecordPage = () => {
             <Input
               type="number"
               step="0.1"
-              {...register("weight", { required: true, valueAsNumber: true })}
+              error={errors.weight}
+              {...register("weight", {
+                required: "Weight is required",
+                setValueAs: toNum,
+              })}
             />
+            {errors.weight && (
+              <p className="text-xs text-red-500 mt-1">{errors.weight.message}</p>
+            )}
           </Field>
           <Field label="Height (cm)">
             <Input
               type="number"
-              {...register("height", { valueAsNumber: true })}
+              {...register("height", { setValueAs: toNum })}
             />
           </Field>
         </Section>
 
         <Section title="Blood Info" color="border-[#b7131a]">
-          <Field label="Blood Type">
+          <Field label="Blood Type *">
             <select
-              {...register("bloodType", { required: true })}
-              className="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:border-primary outline-none text-sm bg-white"
+              {...register("bloodType", { required: "Blood type is required" })}
+              className={`w-full px-3 py-2.5 rounded-xl border ${
+                errors.bloodType ? "border-red-400 bg-red-50" : "border-slate-200"
+              } focus:border-primary outline-none text-sm bg-white`}
             >
               <option value="">Select</option>
               {BLOOD_TYPES.map((t) => (
@@ -198,15 +272,18 @@ const MedicalRecordPage = () => {
                   {t}
                 </option>
               ))}
-              <option value="unknown">I don't know my blood type</option>
+              <option value="unknown">I don&apos;t know my blood type</option>
             </select>
+            {errors.bloodType && (
+              <p className="text-xs text-red-500 mt-1">{errors.bloodType.message}</p>
+            )}
           </Field>
           <Field label="Hemoglobin (g/dL) — optional">
             <Input
               type="number"
               step="0.1"
               placeholder="Leave blank if unknown"
-              {...register("hemoglobin", { valueAsNumber: true })}
+              {...register("hemoglobin", { setValueAs: toNum })}
             />
           </Field>
         </Section>
@@ -217,7 +294,7 @@ const MedicalRecordPage = () => {
               type="number"
               step="0.1"
               placeholder="Leave blank if unknown"
-              {...register("proteinLevel", { valueAsNumber: true })}
+              {...register("proteinLevel", { setValueAs: toNum })}
             />
           </Field>
         </Section>
@@ -227,21 +304,21 @@ const MedicalRecordPage = () => {
             <Input
               type="number"
               placeholder="Leave blank if unknown"
-              {...register("bloodPressureSystolic", { valueAsNumber: true })}
+              {...register("bloodPressureSystolic", { setValueAs: toNum })}
             />
           </Field>
           <Field label="Diastolic BP (mmHg)">
             <Input
               type="number"
               placeholder="Leave blank if unknown"
-              {...register("bloodPressureDiastolic", { valueAsNumber: true })}
+              {...register("bloodPressureDiastolic", { setValueAs: toNum })}
             />
           </Field>
           <Field label="Pulse (bpm)">
             <Input
               type="number"
               placeholder="Leave blank if unknown"
-              {...register("pulse", { valueAsNumber: true })}
+              {...register("pulse", { setValueAs: toNum })}
             />
           </Field>
           <Field label="Temperature (°C)">
@@ -249,7 +326,7 @@ const MedicalRecordPage = () => {
               type="number"
               step="0.1"
               placeholder="Leave blank if unknown"
-              {...register("temperature", { valueAsNumber: true })}
+              {...register("temperature", { setValueAs: toNum })}
             />
           </Field>
         </Section>

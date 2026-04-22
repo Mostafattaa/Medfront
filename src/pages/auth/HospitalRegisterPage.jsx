@@ -33,7 +33,7 @@ const HospitalRegisterPage = () => {
         address: location.address,
         location: {
           type: "Point",
-          coordinates: [location.lng, location.lat],
+          coordinates: location.coordinates,
         },
       });
       console.log("[HospitalRegister] response:", res.data);

@@ -1,4 +1,4 @@
-﻿import { useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import {
   getDashboard,
@@ -14,23 +14,20 @@ import {
   RiCalendarLine,
   RiHeartPulseLine,
   RiAlertLine,
-  RiArrowRightLine,
   RiCloseLine,
 } from "react-icons/ri";
 import { MdBloodtype } from "react-icons/md";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
-const StatCard = ({ icon: Icon, label, value, color, bg }) => (
-  <div className="bg-white rounded-xl p-5 shadow-sm border border-slate-100 flex items-center gap-4">
-    <div
-      className={`w-12 h-12 ${bg} rounded-xl flex items-center justify-center flex-shrink-0`}
-    >
-      <Icon size={22} className={color} />
+const StatCard = ({ icon: Icon, label, value, color, bg, delay }) => (
+  <div className={`bg-white rounded-2xl p-6 shadow-sm border border-slate-100 flex items-center gap-4 transition-all hover:shadow-md hover:-translate-y-1 animate-fadeIn`} style={{ animationDelay: `${delay}ms` }}>
+    <div className={`w-14 h-14 ${bg} rounded-2xl flex items-center justify-center flex-shrink-0 shadow-sm`}>
+      <Icon size={26} className={color} />
     </div>
     <div>
-      <p className="text-2xl font-black text-slate-800">{value ?? "—"}</p>
-      <p className="text-xs text-slate-400 font-semibold uppercase tracking-wide">
+      <p className="text-2xl font-black text-slate-800 tracking-tight">{value ?? "0"}</p>
+      <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">
         {label}
       </p>
     </div>
@@ -42,18 +39,17 @@ const UserDashboard = () => {
   const qc = useQueryClient();
   const [dismissedAlerts, setDismissedAlerts] = useState([]);
 
+  // Synced data with 15s refetch
   const { data: dashData, isLoading } = useQuery({
     queryKey: ["user-dashboard"],
     queryFn: getDashboard,
-    refetchInterval: 30000,
-    refetchIntervalInBackground: false,
+    refetchInterval: 15000,
   });
 
   const { data: notifData } = useQuery({
     queryKey: ["notifications"],
     queryFn: getNotifications,
     refetchInterval: 15000,
-    refetchIntervalInBackground: false,
   });
 
   const { data: medRecordData } = useQuery({
@@ -71,21 +67,16 @@ const UserDashboard = () => {
   const allNotifications = Array.isArray(notifData?.data) ? notifData.data : [];
   const medRecord = medRecordData?.data || null;
 
-  // Determine eligibility display state
   const bloodEligible = stats?.eligibility?.blood?.eligible;
   const plasmaEligible = stats?.eligibility?.plasma?.eligible;
-  // Record is "incomplete" if missing or blood type is unknown
   const recordIncomplete = !medRecord || medRecord.bloodType === 'unknown';
-  // Record is "complete" if it exists and has a known blood type
-  const recordComplete = medRecord && medRecord.bloodType && medRecord.bloodType !== 'unknown';
 
-  // Emergency alerts: unread notifications that have an alertId
   const emergencyAlerts = allNotifications.filter(
     (n) => n.alertId && !n.isRead && !dismissedAlerts.includes(n._id),
   );
 
   const recentNotifications = allNotifications
-    .filter((n) => !n.alertId) // exclude alerts from regular list
+    .filter((n) => !n.alertId)
     .slice(0, 5);
 
   if (isLoading) return <LoadingSpinner fullPage />;
@@ -96,209 +87,164 @@ const UserDashboard = () => {
   };
 
   return (
-    <div className="space-y-6">
-      {/* Emergency alert banners */}
+    <div className="space-y-8 pb-10">
+      {/* Emergency alerts */}
       {emergencyAlerts.length > 0 && (
-        <div className="space-y-2">
+        <div className="space-y-3">
           {emergencyAlerts.map((alert) => (
             <div
               key={alert._id}
-              className="bg-red-600 text-white rounded-xl p-4 flex items-start justify-between gap-3"
+              className="bg-gradient-to-r from-red-600 to-red-500 text-white rounded-2xl p-5 flex items-start justify-between gap-4 shadow-lg shadow-red-200 animate-pulse-subtle"
             >
-              <div className="flex items-start gap-3">
-                <div className="w-9 h-9 bg-white/20 rounded-xl flex items-center justify-center flex-shrink-0 mt-0.5">
-                  <RiAlertLine size={18} className="text-white" />
+              <div className="flex items-start gap-4">
+                <div className="w-12 h-12 bg-white/20 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-inner">
+                  <RiAlertLine size={22} className="text-white" />
                 </div>
                 <div>
-                  <p className="font-black text-sm">Emergency Alert</p>
-                  <p className="text-red-100 text-xs mt-0.5">
+                  <p className="font-black text-lg tracking-tight">Emergency Blood Need!</p>
+                  <p className="text-red-50 text-sm opacity-90 leading-relaxed">
                     {alert.objective}
                   </p>
+                  <Link to="/requests/donate" className="inline-block mt-3 bg-white text-red-600 px-4 py-1.5 rounded-xl font-bold text-xs hover:bg-red-50 transition shadow-sm">
+                    Respond Now
+                  </Link>
                 </div>
               </div>
               <button
                 onClick={() => handleDismissAlert(alert)}
-                className="w-7 h-7 flex-shrink-0 flex items-center justify-center rounded-lg bg-white/20 hover:bg-white/30 transition"
+                className="w-8 h-8 flex-shrink-0 flex items-center justify-center rounded-xl bg-white/20 hover:bg-white/30 transition"
               >
-                <RiCloseLine size={15} className="text-white" />
+                <RiCloseLine size={18} className="text-white" />
               </button>
             </div>
           ))}
         </div>
       )}
 
-      {/* Welcome */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-black text-slate-800">
+      {/* Hero Header */}
+      <div className="bg-white rounded-3xl p-8 shadow-sm border border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-6 relative overflow-hidden">
+        <div className="absolute top-0 right-0 w-64 h-64 bg-red-50 rounded-full blur-3xl opacity-50 -mr-32 -mt-32"></div>
+        <div className="relative z-10">
+          <h1 className="text-3xl font-black text-slate-800 tracking-tight">
             Welcome back,{" "}
-            <span className="text-primary">{user?.firstName || "User"}</span>
+            <span className="text-primary">{user?.firstName || "User"}</span>!
           </h1>
-          <p className="text-slate-400 text-sm mt-0.5">
-            Here&apos;s your donation overview
+          <p className="text-slate-500 text-sm mt-1 font-medium">
+            You&apos;ve helped save up to <span className="text-red-600 font-bold">{(stats?.donations?.total || 0) * 3}</span> lives so far.
           </p>
-        </div>
-        {user?.bloodType && <MdBloodtype size={28} className="text-primary" />}
-      </div>
-
-      {/* Eligibility banners */}
-      <div className="grid md:grid-cols-2 gap-4">
-        {/* Blood eligibility */}
-        <div className={`rounded-xl p-4 flex items-center gap-3 ${
-          recordIncomplete
-            ? 'bg-blue-50 border border-blue-100'
-            : bloodEligible
-              ? 'bg-green-50 border border-green-100'
-              : 'bg-red-50 border border-red-100'
-        }`}>
-          <RiDropLine size={20} className={
-            recordIncomplete ? 'text-blue-500' : bloodEligible ? 'text-green-600' : 'text-red-500'
-          } />
-          <div>
-            <p className={`font-bold text-sm ${
-              recordIncomplete ? 'text-blue-700' : bloodEligible ? 'text-green-700' : 'text-red-600'
-            }`}>
-              {recordIncomplete
-                ? 'Blood Donation Eligibility'
-                : bloodEligible
-                  ? 'Eligible to Donate Blood'
-                  : 'Not Eligible for Blood Donation'}
-            </p>
-            <p className="text-xs text-slate-500 mt-0.5">
-              {recordIncomplete
-                ? 'Your eligibility will be confirmed at the hospital on donation day.'
-                : stats?.eligibility?.blood?.reason || ''}
-            </p>
+          <div className="flex gap-2 mt-5">
+            <Link to="/requests/donate" className="bg-primary text-white px-5 py-2.5 rounded-2xl font-bold text-sm shadow-lg shadow-red-200 hover:-translate-y-0.5 transition">Donate Now</Link>
+            <Link to="/appointments" className="bg-slate-50 text-slate-700 px-5 py-2.5 rounded-2xl font-bold text-sm border border-slate-200 hover:bg-slate-100 transition">My Appointments</Link>
           </div>
         </div>
-
-        {/* Plasma eligibility */}
-        <div className={`rounded-xl p-4 flex items-center gap-3 ${
-          recordIncomplete
-            ? 'bg-blue-50 border border-blue-100'
-            : plasmaEligible
-              ? 'bg-purple-50 border border-purple-100'
-              : 'bg-slate-50 border border-slate-100'
-        }`}>
-          <RiHeartPulseLine size={20} className={
-            recordIncomplete ? 'text-blue-500' : plasmaEligible ? 'text-purple-600' : 'text-slate-400'
-          } />
-          <div>
-            <p className={`font-bold text-sm ${
-              recordIncomplete ? 'text-blue-700' : plasmaEligible ? 'text-purple-700' : 'text-slate-500'
-            }`}>
-              {recordIncomplete
-                ? 'Plasma Donation Eligibility'
-                : plasmaEligible
-                  ? `Eligible for Plasma — up to ${stats?.eligibility?.plasma?.allowedVolumeML || ''}ml`
-                  : 'Not Eligible for Plasma Donation'}
-            </p>
-            <p className="text-xs text-slate-500 mt-0.5">
-              {recordIncomplete
-                ? 'Your eligibility will be confirmed at the hospital on donation day.'
-                : stats?.eligibility?.plasma?.reason || ''}
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* Stats */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard
-          icon={RiDropLine}
-          label="Total Donations"
-          value={stats?.donations?.total ?? 0}
-          color="text-primary"
-          bg="bg-red-50"
-        />
-        <StatCard
-          icon={RiHeartPulseLine}
-          label="Receive Requests"
-          value={stats?.receiveRequests?.total ?? 0}
-          color="text-[#8a30b0]"
-          bg="bg-purple-50"
-        />
-        <StatCard
-          icon={RiAlertLine}
-          label="Pending Requests"
-          value={
-            (stats?.donations?.pending ?? 0) +
-            (stats?.receiveRequests?.pending ?? 0)
-          }
-          color="text-orange-500"
-          bg="bg-orange-50"
-        />
-        <StatCard
-          icon={RiCalendarLine}
-          label="Appointments"
-          value={stats?.upcomingAppointments ?? 0}
-          color="text-[#0060a8]"
-          bg="bg-blue-50"
-        />
-      </div>
-
-      {/* Quick actions */}
-      <div>
-        <h2 className="text-sm font-black text-slate-400 uppercase tracking-wider mb-3">
-          Quick Actions
-        </h2>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-          {[
-            {
-              label: "Donate Blood",
-              to: "/requests/donate",
-              color: "bg-gradient-to-r from-[#b7131a] to-[#db322f] text-white",
-            },
-            {
-              label: "Donate Plasma",
-              to: "/requests/donate",
-              color: "bg-gradient-to-r from-[#8a30b0] to-[#a54dcc] text-white",
-            },
-            {
-              label: "Request Blood",
-              to: "/requests/receive",
-              color: "bg-[#0060a8] text-white",
-            },
-            {
-              label: "Book Appointment",
-              to: "/appointments",
-              color: "bg-slate-800 text-white",
-            },
-          ].map(({ label, to, color }) => (
-            <Link
-              key={label}
-              to={to}
-              className={`${color} rounded-xl p-4 font-bold text-sm flex items-center justify-between hover:opacity-90 transition-all hover:scale-[1.02]`}
-            >
-              {label} <RiArrowRightLine size={16} />
-            </Link>
-          ))}
-        </div>
-      </div>
-
-      {/* Recent notifications */}
-      <div>
-        <div className="flex items-center justify-between mb-3">
-          <h2 className="text-sm font-black text-slate-400 uppercase tracking-wider">
-            Recent Activity
-          </h2>
-          <Link
-            to="/notifications"
-            className="text-xs text-primary font-bold hover:underline"
-          >
-            View All
-          </Link>
-        </div>
-        <div className="bg-white rounded-xl shadow-sm border border-slate-100 divide-y divide-slate-50">
-          {recentNotifications.length > 0 ? (
-            recentNotifications.map((n) => (
-              <NotificationCard key={n._id} notification={n} />
-            ))
+        <div className="relative z-10 flex flex-col items-center gap-2">
+          {user?.bloodType ? (
+             <div className="flex flex-col items-center">
+               <div className="w-16 h-16 bg-red-50 rounded-2xl flex items-center justify-center shadow-inner mb-2 border border-red-100">
+                  <span className="text-2xl font-black text-red-600">{user.bloodType}</span>
+               </div>
+               <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Your Group</span>
+             </div>
           ) : (
-            <p className="text-center text-slate-400 text-sm py-8">
-              No recent activity
-            </p>
+            <MdBloodtype size={48} className="text-red-100" />
           )}
+        </div>
+      </div>
+
+      {/* Eligibility Status */}
+      <div className="grid md:grid-cols-2 gap-5">
+        <div className={`rounded-2xl p-5 border-2 transition-all hover:scale-[1.01] ${
+          recordIncomplete ? 'bg-blue-50/50 border-blue-100' : bloodEligible ? 'bg-green-50/50 border-green-100' : 'bg-red-50/50 border-red-100'
+        }`}>
+          <div className="flex items-start gap-4">
+            <div className={`w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0 ${
+              recordIncomplete ? 'bg-blue-100 text-blue-500' : bloodEligible ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-500'
+            }`}>
+              <RiDropLine size={24} />
+            </div>
+            <div className="flex-1">
+              <p className={`font-black tracking-tight ${
+                recordIncomplete ? 'text-blue-800' : bloodEligible ? 'text-green-800' : 'text-red-800'
+              }`}>
+                {recordIncomplete ? 'Medical Record Pending' : bloodEligible ? 'Ready to Donate Blood' : 'Blood Donation Rest Period'}
+              </p>
+              <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+                {recordIncomplete ? 'Complete your record to unlock status.' : stats?.eligibility?.blood?.reason}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className={`rounded-2xl p-5 border-2 transition-all hover:scale-[1.01] ${
+          recordIncomplete ? 'bg-blue-50/50 border-blue-100' : plasmaEligible ? 'bg-purple-50/50 border-purple-100' : 'bg-slate-50 border-slate-200'
+        }`}>
+          <div className="flex items-start gap-4">
+            <div className={`w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0 ${
+              recordIncomplete ? 'bg-blue-100 text-blue-500' : plasmaEligible ? 'bg-purple-100 text-purple-600' : 'bg-slate-200 text-slate-400'
+            }`}>
+              <RiHeartPulseLine size={24} />
+            </div>
+            <div className="flex-1">
+              <p className={`font-black tracking-tight ${
+                recordIncomplete ? 'text-blue-800' : plasmaEligible ? 'text-purple-800' : 'text-slate-700'
+              }`}>
+                {recordIncomplete ? 'Plasma Status Locked' : plasmaEligible ? 'Ready to Donate Plasma' : 'Not Eligible for Plasma'}
+              </p>
+              <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+                {recordIncomplete ? 'Set up your health profile first.' : stats?.eligibility?.plasma?.reason}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Stats Cards */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-5">
+        <StatCard icon={RiDropLine} label="Donations" value={stats?.donations?.total} color="text-red-600" bg="bg-red-50" delay={0} />
+        <StatCard icon={RiHeartPulseLine} label="Requests" value={stats?.receiveRequests?.total} color="text-purple-600" bg="bg-purple-50" delay={100} />
+        <StatCard icon={RiAlertLine} label="Active" value={(stats?.donations?.pending || 0) + (stats?.receiveRequests?.pending || 0)} color="text-amber-600" bg="bg-amber-50" delay={200} />
+        <StatCard icon={RiCalendarLine} label="Appts" value={stats?.upcomingAppointments} color="text-blue-600" bg="bg-blue-50" delay={300} />
+      </div>
+
+      <div className="grid lg:grid-cols-3 gap-8">
+        {/* Main Feed */}
+        <div className="lg:col-span-2 space-y-8">
+           {/* Quick Access Grid */}
+           <div className="grid grid-cols-2 gap-4">
+              <Link to="/requests/receive" className="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm hover:shadow-md transition-all group">
+                <div className="w-12 h-12 bg-blue-50 rounded-2xl flex items-center justify-center mb-4 group-hover:bg-blue-600 group-hover:text-white transition-all">
+                  <RiDropLine size={24} />
+                </div>
+                <h3 className="font-black text-slate-800 tracking-tight">Request Blood</h3>
+                <p className="text-xs text-slate-400 mt-1">For emergencies or surgeries</p>
+              </Link>
+              <Link to="/blood-board" className="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm hover:shadow-md transition-all group">
+                <div className="w-12 h-12 bg-red-50 rounded-2xl flex items-center justify-center mb-4 group-hover:bg-red-600 group-hover:text-white transition-all">
+                  <MdBloodtype size={24} />
+                </div>
+                <h3 className="font-black text-slate-800 tracking-tight">Blood Board</h3>
+                <p className="text-xs text-slate-400 mt-1">Find people who need help</p>
+              </Link>
+           </div>
+        </div>
+
+        {/* Sidebar */}
+        <div className="space-y-8">
+           <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-100">
+              <div className="flex items-center justify-between mb-5">
+                <h2 className="text-sm font-black text-slate-800 uppercase tracking-widest">Recent Activity</h2>
+                <Link to="/notifications" className="text-xs text-primary font-bold hover:underline">All</Link>
+              </div>
+              <div className="space-y-4">
+                {recentNotifications.length > 0 ? (
+                  recentNotifications.map((n) => (
+                    <NotificationCard key={n._id} notification={n} />
+                  ))
+                ) : (
+                  <p className="text-center text-slate-300 text-xs py-10 italic">No recent activity</p>
+                )}
+              </div>
+           </div>
         </div>
       </div>
     </div>

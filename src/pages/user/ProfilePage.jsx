@@ -1,4 +1,4 @@
-﻿import { useState } from "react";
+import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm, useWatch } from "react-hook-form";
 import { getProfile, updateProfile, uploadAvatar } from "../../api/user.api";
@@ -9,6 +9,7 @@ import {
   RiCameraLine,
   RiSaveLine,
   RiMapPinLine,
+  RiNotification3Line,
 } from "react-icons/ri";
 import { MdBloodtype } from "react-icons/md";
 import toast from "react-hot-toast";
@@ -46,6 +47,11 @@ const ProfilePage = () => {
         coordinates: [31.2357, 30.0444],
         address: "",
       },
+      notificationPreferences: {
+        email: user?.notificationPreferences?.email ?? true,
+        push: user?.notificationPreferences?.push ?? true,
+        urgentAlerts: user?.notificationPreferences?.urgentAlerts ?? true,
+      }
     },
   });
 
@@ -269,8 +275,7 @@ const ProfilePage = () => {
                 Your Location
               </h3>
               <p className="text-xs text-slate-500">
-                Set your location to find nearby donation requests. You can
-                search or use your current location.
+                Set your location to find nearby donation requests.
               </p>
               <MapPicker
                 value={locationValue}
@@ -278,6 +283,32 @@ const ProfilePage = () => {
                   setValue("location", val, { shouldDirty: true })
                 }
               />
+            </div>
+
+            <div className="space-y-4 pt-6 border-t border-slate-100">
+              <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                <RiNotification3Line size={16} className="text-primary" />
+                Notification Preferences
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                {[
+                  { key: 'email', label: 'Email Alerts' },
+                  { key: 'push', label: 'Push Notifications' },
+                  { key: 'urgentAlerts', label: 'Urgent Broadcats' }
+                ].map(({ key, label }) => (
+                  <label key={key} className="flex items-center justify-between p-3 bg-slate-50 rounded-xl cursor-pointer hover:bg-slate-100 transition">
+                    <span className="text-xs font-bold text-slate-600">{label}</span>
+                    <div className="relative">
+                      <input
+                        type="checkbox"
+                        {...register(`notificationPreferences.${key}`)}
+                        className="sr-only peer"
+                      />
+                      <div className="w-10 h-5 bg-slate-300 rounded-full peer peer-checked:bg-green-500 transition-colors after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-transform peer-checked:after:translate-x-5"></div>
+                    </div>
+                  </label>
+                ))}
+              </div>
             </div>
 
             <button

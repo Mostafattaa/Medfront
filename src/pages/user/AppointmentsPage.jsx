@@ -1,4 +1,4 @@
-﻿import { useState } from 'react'
+import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { getAppointments, bookAppointment, cancelAppointment } from '../../api/user.api'
@@ -6,7 +6,7 @@ import LoadingSpinner from '../../components/shared/LoadingSpinner.jsx'
 import StatusBadge from '../../components/shared/StatusBadge.jsx'
 import ConfirmDialog from '../../components/shared/ConfirmDialog.jsx'
 import EmptyState from '../../components/shared/EmptyState.jsx'
-import { RiCalendarLine, RiAddLine, RiTimeLine, RiAlarmLine } from 'react-icons/ri'
+import { RiCalendarLine, RiAddLine, RiTimeLine, RiAlarmLine, RiHospitalLine } from 'react-icons/ri'
 import toast from 'react-hot-toast'
 
 // Helper function to calculate time remaining
@@ -110,19 +110,29 @@ const AppointmentsPage = () => {
           </h2>
           {upcomingAppointments.map(apt => {
             const timeRemaining = getTimeRemaining(apt.date)
+            const isBlood = apt.donationType === 'blood' || !apt.donationType
             return (
               <div key={apt._id} className="bg-white rounded-xl p-5 shadow-sm border border-slate-100">
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex items-start gap-4 flex-1">
-                    <div className="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center flex-shrink-0">
-                      <RiCalendarLine size={20} className="text-[#0060a8]" />
+                    <div className={`w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 ${
+                      isBlood ? 'bg-red-50' : 'bg-purple-50'
+                    }`}>
+                      <RiCalendarLine size={20} className={isBlood ? 'text-primary' : 'text-purple-600'} />
                     </div>
                     <div className="flex-1">
-                      <div className="flex items-center gap-3 mb-2">
+                      <div className="flex items-center gap-2 mb-1.5 flex-wrap">
                         <p className="font-bold text-slate-800">
                           {new Date(apt.date).toLocaleDateString('en-EG', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}
                         </p>
                         <StatusBadge status={apt.status} />
+                        {apt.donationType && (
+                          <span className={`text-[10px] font-black px-2 py-0.5 rounded-full ${
+                            isBlood ? 'bg-red-100 text-red-700' : 'bg-purple-100 text-purple-700'
+                          }`}>
+                            {isBlood ? 'Blood' : 'Plasma'}
+                          </span>
+                        )}
                       </div>
                       <div className="flex items-center gap-2 mb-1">
                         <RiTimeLine size={14} className="text-slate-400" />
@@ -130,6 +140,17 @@ const AppointmentsPage = () => {
                           {new Date(apt.date).toLocaleTimeString('en-EG', { hour: '2-digit', minute: '2-digit' })}
                         </span>
                       </div>
+                      {apt.scheduledBy && (
+                        <div className="flex items-center gap-1.5 mt-1">
+                          <RiHospitalLine size={13} className="text-blue-400" />
+                          <span className="text-xs text-slate-500">
+                            Scheduled by <strong className="text-slate-700">{apt.scheduledBy.name}</strong>
+                          </span>
+                        </div>
+                      )}
+                      {!apt.scheduledBy && (
+                        <p className="text-xs text-slate-400 mt-1">Self-booked</p>
+                      )}
                       {timeRemaining && (
                         <div className="flex items-center gap-2 mt-2">
                           <RiAlarmLine size={14} className="text-primary" />
@@ -167,30 +188,47 @@ const AppointmentsPage = () => {
             <RiCalendarLine size={20} className="text-slate-400" />
             Past Appointments
           </h2>
-          {pastAppointments.map(apt => (
-            <div key={apt._id} className="bg-slate-50 rounded-xl p-5 border border-slate-200">
-              <div className="flex items-center justify-between gap-4">
-                <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 bg-slate-100 rounded-xl flex items-center justify-center flex-shrink-0">
-                    <RiCalendarLine size={20} className="text-slate-400" />
-                  </div>
-                  <div>
-                    <p className="font-bold text-slate-600 text-sm">
-                      {new Date(apt.date).toLocaleDateString('en-EG', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}
-                    </p>
-                    <div className="flex items-center gap-2 mt-1">
-                      <RiTimeLine size={12} className="text-slate-400" />
-                      <span className="text-xs text-slate-400">
-                        {new Date(apt.date).toLocaleTimeString('en-EG', { hour: '2-digit', minute: '2-digit' })}
-                      </span>
+          {pastAppointments.map(apt => {
+            const isBlood = apt.donationType === 'blood' || !apt.donationType
+            return (
+              <div key={apt._id} className="bg-slate-50 rounded-xl p-5 border border-slate-200">
+                <div className="flex items-center justify-between gap-4">
+                  <div className="flex items-center gap-4">
+                    <div className="w-12 h-12 bg-slate-100 rounded-xl flex items-center justify-center flex-shrink-0">
+                      <RiCalendarLine size={20} className="text-slate-400" />
                     </div>
-                    {apt.notes && <p className="text-xs text-slate-400 mt-1">{apt.notes}</p>}
+                    <div>
+                      <div className="flex items-center gap-2 mb-1 flex-wrap">
+                        <p className="font-bold text-slate-600 text-sm">
+                          {new Date(apt.date).toLocaleDateString('en-EG', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}
+                        </p>
+                        {apt.donationType && (
+                          <span className={`text-[10px] font-black px-2 py-0.5 rounded-full ${
+                            isBlood ? 'bg-red-100 text-red-700' : 'bg-purple-100 text-purple-700'
+                          }`}>
+                            {isBlood ? 'Blood' : 'Plasma'}
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <RiTimeLine size={12} className="text-slate-400" />
+                        <span className="text-xs text-slate-400">
+                          {new Date(apt.date).toLocaleTimeString('en-EG', { hour: '2-digit', minute: '2-digit' })}
+                        </span>
+                      </div>
+                      {apt.scheduledBy && (
+                        <p className="text-xs text-slate-400 mt-0.5">
+                          via <strong>{apt.scheduledBy.name}</strong>
+                        </p>
+                      )}
+                      {apt.notes && <p className="text-xs text-slate-400 mt-1">{apt.notes}</p>}
+                    </div>
                   </div>
+                  <StatusBadge status={apt.status} />
                 </div>
-                <StatusBadge status={apt.status} />
               </div>
-            </div>
-          ))}
+            )
+          })}
         </div>
       )}
 

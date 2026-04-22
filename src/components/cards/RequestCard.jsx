@@ -1,4 +1,5 @@
-import { RiMapPinLine, RiCalendarLine, RiAlertLine, RiLinksLine } from 'react-icons/ri'
+import { RiMapPinLine, RiCalendarLine, RiAlertLine, RiLinksLine, RiEditLine } from 'react-icons/ri'
+import { Link } from 'react-router-dom'
 import BloodTypeBadge from '../shared/BloodTypeBadge.jsx'
 import StatusBadge from '../shared/StatusBadge.jsx'
 import DonationTypeBadge from '../shared/DonationTypeBadge.jsx'
@@ -53,10 +54,16 @@ const RequestCard = ({ request, type = 'donation', onCancel, onRespond }) => {
           </button>
         )}
         {canCancel && (
-          <button onClick={() => onCancel?.(request._id)}
-            className="py-2 px-4 border border-slate-200 text-slate-500 text-xs font-bold rounded-lg hover:bg-slate-50 transition">
-            Cancel
-          </button>
+          <div className="flex gap-2">
+            <Link to={`/requests/receive/${request._id}`}
+              className="py-2 px-3 bg-slate-50 border border-slate-200 text-slate-500 text-xs font-black rounded-lg hover:bg-white transition flex items-center gap-1">
+              <RiEditLine size={13} /> Edit
+            </Link>
+            <button onClick={() => onCancel?.(request._id)}
+              className="py-2 px-3 border border-slate-200 text-slate-500 text-xs font-bold rounded-lg hover:bg-slate-50 transition">
+              Cancel
+            </button>
+          </div>
         )}
       </div>
     </div>

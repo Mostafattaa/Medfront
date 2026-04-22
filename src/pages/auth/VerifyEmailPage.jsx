@@ -1,13 +1,14 @@
 import { useState, useRef, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { RiMailLine } from "react-icons/ri";
-import { verifyEmail } from "../../api/auth.api";
+import { verifyEmail, resendOtp } from "../../api/auth.api";
 import Navbar from "../../components/layout/Navbar.jsx";
 import toast from "react-hot-toast";
 
 const VerifyEmailPage = () => {
   const [otp, setOtp] = useState(["", "", "", "", "", ""]);
   const [loading, setLoading] = useState(false);
+  const [resending, setResending] = useState(false);
   const [countdown, setCountdown] = useState(600);
   const inputs = useRef([]);
   const navigate = useNavigate();
@@ -70,6 +71,20 @@ const VerifyEmailPage = () => {
     inputs.current[focusIdx]?.focus();
   };
 
+  const handleResend = async () => {
+    if (!email) return toast.error("Email not found");
+    setResending(true);
+    try {
+      await resendOtp({ email });
+      toast.success("New verification code sent!");
+      setCountdown(600);
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Failed to resend code");
+    } finally {
+      setResending(false);
+    }
+  };
+
   const mins = String(Math.floor(countdown / 60)).padStart(2, "0");
   const secs = String(countdown % 60).padStart(2, "0");
 
@@ -129,10 +144,11 @@ const VerifyEmailPage = () => {
               </>
             ) : (
               <button
-                className="text-primary font-semibold hover:underline"
-                onClick={() => setCountdown(600)}
+                className="text-primary font-semibold hover:underline disabled:opacity-50"
+                onClick={handleResend}
+                disabled={resending}
               >
-                Resend code
+                {resending ? "Resending..." : "Resend code"}
               </button>
             )}
           </p>

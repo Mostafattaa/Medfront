@@ -9,11 +9,19 @@ import {
   RiPhoneLine,
   RiMailLine,
   RiLoginBoxLine,
+  RiHospitalLine,
+  RiUserLine,
+  RiCalendarLine,
+  RiStickyNoteLine,
+  RiHeartLine,
+  RiCheckLine,
+  RiCloseLine,
 } from "react-icons/ri";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   getBloodBoard,
   acceptBloodBoardRequest,
+  bookAppointment,
   getProfile,
 } from "../api/user.api";
 import { getHospitalProfile } from "../api/hospital.api";
@@ -75,12 +83,107 @@ const ELIGIBILITY_RULES = [
   },
 ];
 
+/* ── Donate + Schedule modal (shared with BloodFinderPage) ─────────── */
+const DonateModal = ({ request, onClose, onSuccess }) => {
+  const qc = useQueryClient();
+  const [date, setDate] = useState("");
+  const [donationType, setDonationType] = useState("blood");
+
+  const acceptMut = useMutation({ mutationFn: acceptBloodBoardRequest });
+  const bookMut = useMutation({ mutationFn: bookAppointment });
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!date) return toast.error("Please choose an appointment date");
+    try {
+      await acceptMut.mutateAsync(request._id);
+      await bookMut.mutateAsync({
+        date,
+        donationType,
+        notes: `Responding to blood board request — ${request.bloodType} needed${request.location?.address ? ` at ${request.location.address}` : ""}`,
+        ...(request.hospitalId?._id && { hospitalId: request.hospitalId._id }),
+      });
+      qc.invalidateQueries(["blood-board"]);
+      qc.invalidateQueries(["appointments"]);
+      toast.success("Thank you! Request accepted and appointment booked.");
+      onSuccess();
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Something went wrong");
+    }
+  };
+
+  const isPending = acceptMut.isPending || bookMut.isPending;
+  const minDate = new Date().toISOString().slice(0, 16);
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+      <div className="bg-white rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+        <div className="bg-gradient-to-r from-red-600 to-red-700 px-6 py-4 flex items-center justify-between">
+          <div className="flex items-center gap-2 text-white">
+            <RiHeartLine size={20} />
+            <h3 className="font-black text-lg">Confirm Donation</h3>
+          </div>
+          <button onClick={onClose} className="text-white/70 hover:text-white transition">
+            <RiCloseLine size={22} />
+          </button>
+        </div>
+        <div className="px-6 pt-5 pb-3">
+          <div className="bg-slate-50 rounded-xl p-4 mb-5 space-y-2">
+            <p className="text-xs font-black text-slate-400 uppercase tracking-wide mb-2">Request</p>
+            <div className="flex items-center gap-2">
+              <span className="bg-red-600 text-white text-sm font-black px-3 py-1 rounded-full">{request.bloodType}</span>
+              {request.isUrgent && <span className="text-[10px] font-black text-red-600 bg-red-50 px-2 py-0.5 rounded-full">EMERGENCY</span>}
+            </div>
+            {request.location?.address && (
+              <p className="text-xs text-slate-500 flex items-center gap-1">
+                <RiMapPinLine size={12} /> {request.location.address}
+              </p>
+            )}
+            {request.receivedDate && (
+              <p className="text-xs text-slate-500 flex items-center gap-1">
+                <RiCalendarLine size={12} /> Needed by: {new Date(request.receivedDate).toLocaleDateString()}
+              </p>
+            )}
+          </div>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">Your Available Date & Time *</label>
+              <input type="datetime-local" value={date} min={minDate} onChange={(e) => setDate(e.target.value)} required
+                className="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:border-red-400 outline-none text-sm" />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Donation Type</label>
+              <div className="grid grid-cols-2 gap-3">
+                {[{ value: "blood", label: "Blood", sub: "450ml · 56-day wait" }, { value: "plasma", label: "Plasma", sub: "600ml · 7-day wait" }].map(({ value, label, sub }) => (
+                  <button key={value} type="button" onClick={() => setDonationType(value)}
+                    className={`p-3 rounded-xl border-2 text-left transition ${ donationType === value ? (value === "blood" ? "border-red-500 bg-red-50" : "border-purple-500 bg-purple-50") : "border-slate-200 hover:border-slate-300" }`}>
+                    <p className={`text-sm font-bold ${ donationType === value ? (value === "blood" ? "text-red-600" : "text-purple-600") : "text-slate-700" }`}>{label}</p>
+                    <p className="text-[10px] text-slate-400">{sub}</p>
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="flex gap-3 pt-1">
+              <button type="button" onClick={onClose} className="flex-1 py-2.5 rounded-xl font-bold text-sm bg-slate-100 hover:bg-slate-200 text-slate-700 transition">Cancel</button>
+              <button type="submit" disabled={isPending}
+                className="flex-1 py-2.5 rounded-xl font-bold text-sm bg-red-600 hover:bg-red-700 text-white transition disabled:opacity-60 flex items-center justify-center gap-2">
+                {isPending ? "Processing..." : (<><RiCheckLine size={16} /> Confirm & Book</>)}
+              </button>
+            </div>
+          </form>
+        </div>
+        <div className="h-4" />
+      </div>
+    </div>
+  );
+};
+
 export default function BloodFinderPage() {
   const [selected, setSelected] = useState(null);
+  const [donateTarget, setDonateTarget] = useState(null);
   const { accessToken, user: storeUser, role } = useAuthStore();
   const isLoggedIn = !!accessToken;
   const navigate = useNavigate();
-  const qc = useQueryClient();
 
   // Fetch live board — public, no auth needed
   const { data: boardData, isLoading: boardLoading } = useQuery({
@@ -97,24 +200,13 @@ export default function BloodFinderPage() {
   });
   const user = profileData?.data || storeUser;
 
-  const acceptMut = useMutation({
-    mutationFn: acceptBloodBoardRequest,
-    onSuccess: () => {
-      qc.invalidateQueries(["blood-board"]);
-      qc.invalidateQueries(["my-requests"]);
-      toast.success("Request accepted! Check your notifications for next steps.");
-    },
-    onError: (e) =>
-      toast.error(e.response?.data?.message || "Failed to accept request"),
-  });
-
-  const handleDonate = (reqId) => {
+  const handleDonate = (req) => {
     if (!isLoggedIn) {
       toast("Please log in to donate blood.", { icon: "🔐" });
       navigate("/login");
       return;
     }
-    acceptMut.mutate(reqId);
+    setDonateTarget(req);
   };
 
   const abo = selected ? toABO(selected) : null;
@@ -122,7 +214,8 @@ export default function BloodFinderPage() {
   const receiveFrom = selected ? BLOOD_RECEIVE_FROM[selected] : [];
   const plasmaDonateTo = abo ? PLASMA_DONATE_TO[abo] || [] : [];
 
-  const requests = Array.isArray(boardData) ? boardData : [];
+  // Correctly extract the array from the axios response object
+  const requests = Array.isArray(boardData?.data) ? boardData.data : Array.isArray(boardData) ? boardData : [];
 
   const checkCompatibility = (donorType, patientType) => {
     if (!donorType || !patientType) return false;
@@ -382,6 +475,7 @@ export default function BloodFinderPage() {
           ) : (
             <div className="grid gap-4">
               {requests.map((req) => {
+                const fromHospital = !!req.hospitalId;
                 const isCompatible = isLoggedIn
                   ? checkCompatibility(user?.bloodType, req.bloodType)
                   : null;
@@ -395,59 +489,103 @@ export default function BloodFinderPage() {
                 return (
                   <div
                     key={req._id}
-                    className={`bg-white rounded-2xl p-5 border shadow-sm transition-all hover:shadow-md flex flex-col md:flex-row gap-5 items-start md:items-center justify-between ${req.isUrgent ? "border-red-100 ring-4 ring-red-50" : "border-slate-100"}`}
+                    className={`bg-white rounded-2xl border shadow-sm transition-all hover:shadow-md ${
+                      req.isUrgent ? "border-red-100 ring-4 ring-red-50" : "border-slate-100"
+                    }`}
                   >
-                    <div className="flex items-center gap-4">
-                      <div
-                        className={`w-14 h-14 rounded-2xl flex flex-col items-center justify-center shrink-0 ${req.isUrgent ? "bg-red-600 text-white" : "bg-slate-100 text-slate-700"}`}
-                      >
-                        <span className="text-xs font-black uppercase leading-none opacity-80">
-                          Type
-                        </span>
-                        <span className="text-xl font-black">
-                          {req.bloodType}
-                        </span>
-                      </div>
-                      <div>
-                        <div className="flex items-center gap-2 mb-1">
-                          <h4 className="font-black text-slate-800">
-                            {req.userId?.firstName || "Anonymous"}{" "}
-                            {req.userId?.lastName?.[0]}.
-                          </h4>
-                          {req.isUrgent && (
-                            <span className="bg-red-100 text-red-600 text-[10px] font-black px-2 py-0.5 rounded uppercase">
-                              Urgent
+                    <div className="p-5">
+                      {/* Top: blood type + urgency + requester */}
+                      <div className="flex items-start gap-4 mb-4">
+                        <div className={`w-14 h-14 rounded-2xl flex flex-col items-center justify-center shrink-0 font-black ${
+                          req.isUrgent ? "bg-red-600 text-white" : "bg-slate-100 text-slate-700"
+                        }`}>
+                          <span className="text-[10px] uppercase opacity-70">Type</span>
+                          <span className="text-xl">{req.bloodType}</span>
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 flex-wrap mb-1">
+                            {req.isUrgent && (
+                              <span className="bg-red-100 text-red-600 text-[10px] font-black px-2 py-0.5 rounded uppercase animate-pulse">
+                                Urgent
+                              </span>
+                            )}
+                            <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                              req.status === "Pending" ? "bg-yellow-50 text-yellow-700" : "bg-blue-50 text-blue-700"
+                            }`}>{req.status}</span>
+                          </div>
+                          <div className="flex items-center gap-1.5">
+                            {fromHospital ? (
+                              <RiHospitalLine size={13} className="text-blue-500 flex-shrink-0" />
+                            ) : (
+                              <RiUserLine size={13} className="text-slate-400 flex-shrink-0" />
+                            )}
+                            <span className="font-black text-slate-800 text-sm truncate">
+                              {fromHospital
+                                ? req.hospitalId?.name
+                                : req.userId
+                                ? `${req.userId.firstName} ${req.userId.lastName?.[0]}.`
+                                : "Anonymous"}
                             </span>
+                            <span className="text-[10px] text-slate-400">
+                              {fromHospital ? "(Hospital)" : "(Patient)"}
+                            </span>
+                          </div>
+                          {req.patientName && (
+                            <p className="text-xs text-slate-500 mt-0.5">
+                              Patient: <strong>{req.patientName}</strong>
+                            </p>
                           )}
                         </div>
-                        <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-400">
-                          <div className="flex items-center gap-1">
-                            <RiMapPinLine size={14} className="text-primary" />
-                            {req.location?.address || "Nearby Location"}
-                          </div>
-                          <div className="flex items-center gap-1">
-                            <RiTimeLine size={14} />
-                            {new Date(req.createdAt).toLocaleDateString()}
-                          </div>
-                        </div>
+                      </div>
 
-                        {/* Contact info — only shown to logged-in users */}
-                        {isLoggedIn && (
-                          <div className="flex flex-wrap gap-x-3 gap-y-1 mt-2 text-[10px] items-center">
-                            <div className="flex items-center gap-1 bg-slate-50 px-2 py-1 rounded-lg text-slate-600 border border-slate-100">
-                              <RiMailLine size={12} className="text-primary" />
-                              {req.userId?.email || "No Email"}
-                            </div>
-                            <div className="flex items-center gap-1 bg-slate-50 px-2 py-1 rounded-lg text-slate-600 border border-slate-100">
-                              <RiPhoneLine size={12} className="text-primary" />
-                              {req.userId?.phone || "No Phone"}
-                            </div>
+                      {/* Details */}
+                      <div className="space-y-1.5 text-xs text-slate-500 mb-3">
+                        {req.location?.address && (
+                          <div className="flex items-center gap-1.5">
+                            <RiMapPinLine size={13} className="text-primary flex-shrink-0" />
+                            <span className="truncate">{req.location.address}</span>
                           </div>
                         )}
+                        {req.receivedDate && (
+                          <div className="flex items-center gap-1.5">
+                            <RiCalendarLine size={13} className="flex-shrink-0" />
+                            <span>Needed by: <strong className="text-slate-700">{new Date(req.receivedDate).toLocaleDateString()}</strong></span>
+                          </div>
+                        )}
+                        <div className="flex items-center gap-1.5">
+                          <RiTimeLine size={13} className="flex-shrink-0" />
+                          <span>Posted {new Date(req.createdAt).toLocaleDateString()}</span>
+                        </div>
                       </div>
+
+                      {req.notes && (
+                        <div className="bg-slate-50 rounded-lg p-2.5 flex items-start gap-1.5 mb-3">
+                          <RiStickyNoteLine size={12} className="text-slate-400 flex-shrink-0 mt-0.5" />
+                          <p className="text-xs text-slate-600">{req.notes}</p>
+                        </div>
+                      )}
+
+                      {/* Contact — logged-in only */}
+                      {isLoggedIn && (
+                        <div className="flex flex-wrap gap-2 mt-2">
+                          {(fromHospital ? req.hospitalId?.email : req.userId?.email) && (
+                            <div className="flex items-center gap-1 bg-slate-50 px-2 py-1 rounded-lg text-[10px] text-slate-600 border border-slate-100">
+                              <RiMailLine size={11} className="text-primary" />
+                              {fromHospital ? req.hospitalId.email : req.userId.email}
+                            </div>
+                          )}
+                          {(fromHospital ? req.hospitalId?.phone : req.userId?.phone) && (
+                            <div className="flex items-center gap-1 bg-slate-50 px-2 py-1 rounded-lg text-[10px] text-slate-600 border border-slate-100">
+                              <RiPhoneLine size={11} className="text-primary" />
+                              {fromHospital ? req.hospitalId.phone : req.userId.phone}
+                            </div>
+                          )}
+                        </div>
+                      )}
                     </div>
 
-                    <div className="w-full md:w-auto flex flex-col items-end gap-2">
+                    {/* Action footer */}
+                    <div className="border-t border-slate-100 px-5 py-3 flex flex-col sm:flex-row items-center gap-2">
                       {isLoggedIn && !isCompatible && user?.bloodType && (
                         <p className="text-[10px] text-orange-600 font-bold bg-orange-50 px-2 py-0.5 rounded italic">
                           Incompatible with your {user.bloodType}
@@ -458,30 +596,19 @@ export default function BloodFinderPage() {
                           Rest Period Active
                         </p>
                       )}
-
                       <button
-                        onClick={() => handleDonate(req._id)}
-                        disabled={isLoggedIn && (!canAccept || acceptMut.isPending)}
-                        className={`w-full md:w-auto px-6 py-2.5 rounded-xl font-black text-sm transition-all shadow-sm flex items-center justify-center gap-2
-                          ${
-                            !isLoggedIn
-                              ? "bg-primary text-white hover:bg-red-700 hover:scale-105 active:scale-95"
-                              : canAccept
-                                ? "bg-primary text-white hover:bg-red-700 hover:scale-105 active:scale-95"
-                                : "bg-slate-100 text-slate-400 cursor-not-allowed opacity-60"
-                          }
-                        `}
-                      >
-                        {acceptMut.isPending
-                          ? "Processing..."
-                          : !isLoggedIn
-                            ? "Donate"
+                        onClick={() => handleDonate(req)}
+                        disabled={isLoggedIn && !canAccept}
+                        className={`ml-auto px-6 py-2.5 rounded-xl font-black text-sm transition-all flex items-center gap-2 ${
+                          !isLoggedIn
+                            ? "bg-primary text-white hover:bg-red-700 hover:scale-105 active:scale-95"
                             : canAccept
-                              ? "Accept Request"
-                              : "Cannot Accept"}
-                        {(!isLoggedIn || canAccept) && !acceptMut.isPending && (
-                          <RiArrowRightLine size={16} />
-                        )}
+                            ? "bg-primary text-white hover:bg-red-700 hover:scale-105 active:scale-95"
+                            : "bg-slate-100 text-slate-400 cursor-not-allowed opacity-60"
+                        }`}
+                      >
+                        {!isLoggedIn ? "Donate" : canAccept ? "I Can Donate" : "Cannot Accept"}
+                        {(!isLoggedIn || canAccept) && <RiArrowRightLine size={16} />}
                       </button>
                     </div>
                   </div>
@@ -491,6 +618,15 @@ export default function BloodFinderPage() {
           )}
         </div>
       </section>
+
+      {/* Donate modal */}
+      {donateTarget && (
+        <DonateModal
+          request={donateTarget}
+          onClose={() => setDonateTarget(null)}
+          onSuccess={() => setDonateTarget(null)}
+        />
+      )}
 
       {/* Eligibility table */}
       <section className="py-12 px-6 bg-white">

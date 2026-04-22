@@ -47,6 +47,11 @@ export const makeReceiveRequest = (data) =>
     .post("/api/user/receive-request", data)
     .then((r) => log("makeReceiveRequest", r))
     .catch((e) => logErr("makeReceiveRequest", e));
+export const updateReceiveRequest = (id, data) =>
+  client
+    .put(`/api/user/receive-request/${id}`, data)
+    .then((r) => log("updateReceiveRequest", r))
+    .catch((e) => logErr("updateReceiveRequest", e));
 export const getMyRequests = (type) =>
   client
     .get(`/api/user/my-requests${type ? `?type=${type}` : ""}`)
@@ -87,27 +92,34 @@ export const cancelAppointment = (id) =>
 export const getMedicalRecord = () =>
   client
     .get("/api/user/medical-record")
-    .then((r) => log("getMedicalRecord", r))
-    .catch((e) => {
-      // 404 means no record yet — return null instead of throwing
-      if (e.response?.status === 404) return { data: null };
-      logErr("getMedicalRecord", e);
-    });
+    .then((r) => {
+      // Backend now returns 200 with data: null if not found
+      return r.data;
+    })
+    .catch((e) => logErr("getMedicalRecord", e));
+
 export const saveMedicalRecord = (data) =>
   client
     .post("/api/user/medical-record", data)
     .then((r) => log("saveMedicalRecord", r))
     .catch((e) => logErr("saveMedicalRecord", e));
+
 export const updateMedicalRecord = (data) =>
   client
     .put("/api/user/medical-record", data)
     .then((r) => log("updateMedicalRecord", r))
     .catch((e) => logErr("updateMedicalRecord", e));
+
 export const getEligibility = () =>
   client
     .get("/api/user/eligibility")
-    .then((r) => log("getEligibility", r))
+    .then((r) => {
+      // If eligibility info is based on a missing record, the backend
+      // now returns 200 with appropriate "missing record" reason strings.
+      return r.data;
+    })
     .catch((e) => logErr("getEligibility", e));
+
 export const getCompatibility = () =>
   client
     .get("/api/user/compatibility")
@@ -147,6 +159,12 @@ export const deleteReport = (id) =>
     .delete(`/api/user/reports/${id}`)
     .then((r) => log("deleteReport", r))
     .catch((e) => logErr("deleteReport", e));
+
+export const getRequestById = (type, id) =>
+  client
+    .get(`/api/user/requests/${type}/${id}`)
+    .then((r) => log("getRequestById", r))
+    .catch((e) => logErr("getRequestById", e));
 
 export const getBloodBoard = (params = {}) =>
   client

@@ -1,15 +1,17 @@
-﻿import { useState } from 'react'
+import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { getAllHospitals, deleteHospital, verifyHospital } from '../../api/admin.api'
+import { getAllHospitals, deleteHospital, verifyHospital, rejectHospital } from '../../api/admin.api'
 import LoadingSpinner from '../../components/shared/LoadingSpinner.jsx'
 import ConfirmDialog from '../../components/shared/ConfirmDialog.jsx'
-import { RiSearchLine, RiDeleteBinLine, RiShieldCheckLine } from 'react-icons/ri'
+import { RiSearchLine, RiDeleteBinLine, RiShieldCheckLine, RiCloseCircleLine } from 'react-icons/ri'
 import toast from 'react-hot-toast'
 
 const AdminHospitalsPage = () => {
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState('all')
   const [confirm, setConfirm] = useState(null)
+  const [rejectReason, setRejectReason] = useState(null)
+  const [reasonText, setReasonText] = useState('')
   const qc = useQueryClient()
 
   const { data, isLoading } = useQuery({ queryKey: ['admin-hospitals'], queryFn: getAllHospitals })
@@ -25,6 +27,16 @@ const AdminHospitalsPage = () => {
     mutationFn: verifyHospital,
     onSuccess: () => { qc.invalidateQueries(['admin-hospitals']); toast.success('Hospital verified') },
     onError: () => toast.error('Failed'),
+  })
+
+  const rejectMut = useMutation({
+    mutationFn: ({ id, reason }) => rejectHospital(id, reason),
+    onSuccess: () => { 
+      qc.invalidateQueries(['admin-hospitals']); 
+      toast.success('Hospital rejected and notified');
+      setRejectReason(null);
+    },
+    onError: (e) => toast.error(e.response?.data?.message || 'Rejection failed'),
   })
 
   const deleteMut = useMutation({
@@ -81,10 +93,16 @@ const AdminHospitalsPage = () => {
                 <td className="px-4 py-3">
                   <div className="flex items-center gap-2">
                     {!h.isVerified && (
-                      <button onClick={() => verifyMut.mutate(h._id)}
-                        className="p-1.5 rounded-lg hover:bg-gray-200 text-gray-400 hover:text-green-600 transition">
-                        <RiShieldCheckLine size={15} />
-                      </button>
+                      <>
+                        <button onClick={() => verifyMut.mutate(h._id)}
+                          className="p-1.5 rounded-lg hover:bg-gray-200 text-gray-400 hover:text-green-600 transition" title="Verify">
+                          <RiShieldCheckLine size={15} />
+                        </button>
+                        <button onClick={() => setRejectReason({ id: h._id })}
+                          className="p-1.5 rounded-lg hover:bg-gray-200 text-gray-400 hover:text-orange-500 transition" title="Reject">
+                          <RiCloseCircleLine size={15} />
+                        </button>
+                      </>
                     )}
                     <button onClick={() => setConfirm(h._id)}
                       className="p-1.5 rounded-lg hover:bg-gray-200 text-gray-400 hover:text-red-500 transition">
@@ -106,6 +124,37 @@ const AdminHospitalsPage = () => {
         onCancel={() => setConfirm(null)}
         confirmLabel="Delete Hospital"
       />
+
+      {/* Reject Modal */}
+      {rejectReason && (
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl w-full max-w-md p-6 animate-slide-up">
+            <h3 className="text-lg font-black text-slate-800 mb-2">Reject Hospital</h3>
+            <p className="text-sm text-slate-500 mb-4">Provide a reason for rejection. This will be sent to the hospital via email.</p>
+            <textarea
+              value={reasonText}
+              onChange={(e) => setReasonText(e.target.value)}
+              placeholder="e.g. Invalid license number, unreachable phone..."
+              className="w-full p-4 rounded-xl border border-slate-200 focus:border-orange-400 outline-none text-sm min-h-[120px] resize-none mb-4"
+            />
+            <div className="flex gap-3">
+              <button
+                onClick={() => rejectMut.mutate({ id: rejectReason.id, reason: reasonText })}
+                disabled={rejectMut.isPending}
+                className="flex-1 bg-orange-600 text-white font-bold py-3 rounded-xl hover:bg-orange-700 transition disabled:opacity-50"
+              >
+                {rejectMut.isPending ? 'Processing...' : 'Send Rejection'}
+              </button>
+              <button
+                onClick={() => { setRejectReason(null); setReasonText('') }}
+                className="flex-1 bg-slate-100 text-slate-600 font-bold py-3 rounded-xl hover:bg-slate-200 transition"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

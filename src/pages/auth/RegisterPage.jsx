@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form'
 import { RiMailLine, RiLockLine, RiUserLine, RiPhoneLine, RiEyeLine, RiEyeOffLine, RiCheckLine } from 'react-icons/ri'
 import { MdBloodtype } from 'react-icons/md'
 import { registerUser } from '../../api/auth.api'
+import MapPicker from "../../components/shared/MapPicker.jsx";
 import toast from 'react-hot-toast'
 
 const getStrength = (pass = '') => {
@@ -19,6 +20,8 @@ const getStrength = (pass = '') => {
 const RegisterPage = () => {
   const [showPass, setShowPass] = useState(false)
   const [loading, setLoading] = useState(false)
+  const [location, setLocation] = useState(null);
+  const [locationError, setLocationError] = useState(false);
   const navigate = useNavigate()
   const { register, handleSubmit, watch, formState: { errors } } = useForm()
   const password = watch('password', '')
@@ -34,12 +37,28 @@ const RegisterPage = () => {
 
   const strengthColors = ['bg-gray-200', 'bg-red-400', 'bg-orange-400', 'bg-yellow-400', 'bg-green-400', 'bg-green-500']
   const strengthLabels = ['', 'Very Weak', 'Weak', 'Fair', 'Good', 'Strong']
-
+  
   const onSubmit = async (data) => {
     if (data.password !== data.confirmPassword) return toast.error('Passwords do not match')
+    if (!location) {
+      setLocationError(true);
+      return toast.error("Please select your location on the map");
+    }
+
     setLoading(true)
     try {
-      const res = await registerUser({ firstName: data.firstName, lastName: data.lastName, email: data.email, password: data.password, phone: data.phone })
+      const res = await registerUser({ 
+        firstName: data.firstName, 
+        lastName: data.lastName, 
+        email: data.email, 
+        password: data.password, 
+        phone: data.phone,
+        location: {
+          type: "Point",
+          coordinates: location.coordinates,
+          address: location.address
+        }
+      })
       console.log('[Register] response:', res.data)
       toast.success('Account created! Please verify your email.')
       navigate('/verify-email', { state: { email: data.email } })
@@ -114,6 +133,17 @@ const RegisterPage = () => {
                     className={`w-full pl-9 pr-3 py-3 rounded-xl border text-sm outline-none transition ${errors.phone ? 'border-red-400' : 'border-gray-200 focus:border-primary'}`} />
                 </div>
                 {errors.phone && <p className="text-red-500 text-xs mt-1">{errors.phone.message}</p>}
+              </div>
+
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 mb-2">Location</label>
+                <div className={`rounded-xl border ${locationError ? 'border-red-400 border-2' : 'border-gray-200'} overflow-hidden focus-within:border-primary transition-colors relative z-0`}>
+                  <MapPicker value={location} onChange={(val) => { setLocation(val); setLocationError(false); }} />
+                </div>
+                {locationError && <p className="text-red-500 text-xs mt-1.5 font-semibold">Please pinpoint your location on the map</p>}
+                <p className="text-[10px] text-gray-400 mt-2 leading-relaxed italic">
+                  Set your location to help hospitals find you during emergencies and find nearby donation centers.
+                </p>
               </div>
 
               <div>

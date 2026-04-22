@@ -1,4 +1,4 @@
-﻿import { useState } from "react";
+import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { getHospitalDashboard, triggerLowStockAlert } from "../../api/hospital.api";
@@ -10,7 +10,6 @@ import {
   YAxis,
   Tooltip,
   ResponsiveContainer,
-  Legend,
 } from "recharts";
 import {
   RiFileList3Line,
@@ -21,12 +20,17 @@ import {
 } from "react-icons/ri";
 import { MdBloodtype } from "react-icons/md";
 
-const StatCard = ({ label, value, color, border }) => (
-  <div className={`bg-white rounded-xl p-5 shadow-sm border-l-4 ${border}`}>
-    <p className={`text-3xl font-black ${color}`}>{value ?? "—"}</p>
-    <p className="text-xs text-slate-400 font-semibold uppercase tracking-wide mt-1">
-      {label}
-    </p>
+const StatCard = ({ icon: Icon, label, value, color, bg, delay }) => (
+  <div className={`bg-white rounded-2xl p-6 shadow-sm border border-slate-100 flex items-center gap-4 transition-all hover:shadow-md hover:-translate-y-1 animate-fadeIn`} style={{ animationDelay: `${delay}ms` }}>
+    <div className={`w-14 h-14 ${bg} rounded-2xl flex items-center justify-center flex-shrink-0 shadow-sm`}>
+      <Icon size={26} className={color} />
+    </div>
+    <div>
+      <p className="text-2xl font-black text-slate-800 tracking-tight">{value ?? "0"}</p>
+      <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">
+        {label}
+      </p>
+    </div>
   </div>
 );
 
@@ -34,11 +38,11 @@ const HospitalDashboard = () => {
   const [alertedItems, setAlertedItems] = useState({});
   const queryClient = useQueryClient();
 
+  // Synced data with 15s refetch
   const { data, isLoading } = useQuery({
     queryKey: ["hospital-dashboard"],
     queryFn: getHospitalDashboard,
-    refetchInterval: 30000,
-    refetchIntervalInBackground: false,
+    refetchInterval: 15000,
   });
 
   const alertMutation = useMutation({
@@ -72,102 +76,100 @@ const HospitalDashboard = () => {
   if (isLoading) return <LoadingSpinner fullPage />;
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-black text-slate-800">
-          Hospital Dashboard
-        </h1>
+    <div className="space-y-8 pb-10">
+      {/* Header */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-black text-slate-800 tracking-tight">
+            Hospital Command Center
+          </h1>
+          <p className="text-slate-500 text-sm font-medium">
+            Monitor inventory, requests, and life-saving operations.
+          </p>
+        </div>
         <div className="flex gap-3">
           <Link
             to="/hospital/requests"
-            className="flex items-center gap-1.5 bg-[#0060a8] text-white text-sm font-bold px-4 py-2 rounded-xl hover:opacity-90 transition"
+            className="flex items-center gap-2 bg-[#0060a8] text-white text-xs font-bold px-5 py-2.5 rounded-2xl hover:opacity-90 transition shadow-lg shadow-blue-100"
           >
             <RiFileList3Line size={16} /> Review Requests
           </Link>
           <Link
             to="/hospital/alerts"
-            className="flex items-center gap-1.5 bg-primary text-white text-sm font-bold px-4 py-2 rounded-xl hover:opacity-90 transition"
+            className="flex items-center gap-2 bg-primary text-white text-xs font-bold px-5 py-2.5 rounded-2xl hover:opacity-90 transition shadow-lg shadow-red-100"
           >
-            <RiAlertLine size={16} /> Send Alert
+            <RiAlertLine size={16} /> Emergency Broadcast
           </Link>
         </div>
       </div>
 
-      {/* Stats */}
-      <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
-        <StatCard
-          label="Pending Donations"
-          value={stats?.requests?.donation?.pending}
-          color="text-[#0060a8]"
-          border="border-[#0060a8]"
-        />
-        <StatCard
-          label="Pending Receives"
-          value={stats?.requests?.receive?.pending}
-          color="text-[#b7131a]"
-          border="border-[#b7131a]"
-        />
-        <StatCard
-          label="Urgent Receives"
-          value={stats?.requests?.receive?.urgent}
-          color="text-[#8a30b0]"
-          border="border-[#8a30b0]"
-        />
-        <StatCard
-          label="Scheduled Appts"
-          value={stats?.appointments?.scheduled}
-          color="text-green-600"
-          border="border-green-400"
-        />
-        <StatCard
-          label="Low Inventory"
-          value={stats?.inventory?.lowStockCount}
-          color="text-orange-500"
-          border="border-orange-400"
-        />
+      {/* Stats Grid */}
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-5">
+        <StatCard icon={RiFileList3Line} label="Pending Donations" value={stats?.requests?.donation?.pending} color="text-[#0060a8]" bg="bg-blue-50" delay={0} />
+        <StatCard icon={MdBloodtype} label="Pending Receives" value={stats?.requests?.receive?.pending} color="text-red-600" bg="bg-red-50" delay={100} />
+        <StatCard icon={RiAlertLine} label="Urgent Cases" value={stats?.requests?.receive?.urgent} color="text-purple-600" bg="bg-purple-50" delay={200} />
+        <StatCard icon={RiCheckLine} label="Appts Today" value={stats?.appointments?.scheduled} color="text-green-600" bg="bg-green-50" delay={300} />
+        <StatCard icon={RiNotificationLine} label="Low Stock Types" value={stats?.inventory?.lowStockCount} color="text-orange-600" bg="bg-orange-50" delay={400} />
       </div>
 
-      <div className="grid lg:grid-cols-2 gap-6">
-        {/* Chart */}
-        <div className="bg-white rounded-xl p-6 shadow-sm border border-slate-100">
-          <h3 className="font-black text-slate-700 mb-4">Requests Overview</h3>
-          <ResponsiveContainer width="100%" height={200}>
+      <div className="grid lg:grid-cols-3 gap-8">
+        {/* Requests Chart */}
+        <div className="lg:col-span-2 bg-white rounded-3xl p-8 shadow-sm border border-slate-100">
+          <div className="flex items-center justify-between mb-8">
+            <h3 className="font-black text-slate-800 tracking-tight">Operational Insights</h3>
+            <div className="flex gap-4">
+               <div className="flex items-center gap-1.5">
+                  <div className="w-3 h-3 rounded-full bg-[#b7131a]"></div>
+                  <span className="text-[10px] font-black text-slate-400 uppercase">Donations</span>
+               </div>
+               <div className="flex items-center gap-1.5">
+                  <div className="w-3 h-3 rounded-full bg-[#0060a8]"></div>
+                  <span className="text-[10px] font-black text-slate-400 uppercase">Requests</span>
+               </div>
+            </div>
+          </div>
+          <ResponsiveContainer width="100%" height={250}>
             <BarChart data={chartData}>
-              <XAxis dataKey="name" tick={{ fontSize: 11 }} />
-              <YAxis tick={{ fontSize: 11 }} />
-              <Tooltip />
-              <Legend />
-              <Bar dataKey="Donation" fill="#b7131a" radius={[4, 4, 0, 0]} />
-              <Bar dataKey="Receive" fill="#0060a8" radius={[4, 4, 0, 0]} />
+              <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 11, fontWeight: 700, fill: '#94a3b8' }} dy={10} />
+              <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 11, fontWeight: 700, fill: '#94a3b8' }} />
+              <Tooltip cursor={{ fill: '#f8fafc' }} contentStyle={{ borderRadius: '16px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }} />
+              <Bar dataKey="Donation" fill="#b7131a" radius={[6, 6, 0, 0]} barSize={40} />
+              <Bar dataKey="Receive" fill="#0060a8" radius={[6, 6, 0, 0]} barSize={40} />
             </BarChart>
           </ResponsiveContainer>
         </div>
 
-        {/* Low inventory */}
-        <div className="bg-white rounded-xl p-6 shadow-sm border border-slate-100">
-          <div className="flex items-center justify-between mb-4">
+        {/* Critical Inventory */}
+        <div className="bg-white rounded-3xl p-8 shadow-sm border border-slate-100 flex flex-col">
+          <div className="flex items-center justify-between mb-6">
             <div>
-              <h3 className="font-black text-slate-700">Critical Inventory</h3>
+              <h3 className="font-black text-slate-800 tracking-tight">Critical Inventory</h3>
               {stats?.inventory?.lowStockCount > 0 && (
-                <p className="text-xs text-red-500 font-semibold mt-0.5">
-                  {stats.inventory.lowStockCount} blood type{stats.inventory.lowStockCount !== 1 ? "s" : ""} below threshold
+                <p className="text-[10px] text-red-500 font-black uppercase tracking-widest mt-1">
+                  Action Required
                 </p>
               )}
             </div>
             <Link
               to="/hospital/inventory"
-              className="text-xs text-primary font-bold hover:underline flex items-center gap-1"
+              className="w-8 h-8 bg-slate-50 rounded-xl flex items-center justify-center text-slate-400 hover:bg-primary hover:text-white transition-all"
             >
-              Manage <RiArrowRightLine size={12} />
+              <RiArrowRightLine size={18} />
             </Link>
           </div>
-          {!stats?.inventory?.lowStockItems?.length ? (
-            <p className="text-slate-400 text-sm text-center py-6">
-              All blood types at adequate levels
-            </p>
-          ) : (
-            <div className="space-y-3">
-              {[...(stats.inventory.lowStockItems || [])]
+
+          <div className="flex-1 space-y-4">
+            {!stats?.inventory?.lowStockItems?.length ? (
+              <div className="flex flex-col items-center justify-center py-12 text-center">
+                 <div className="w-16 h-16 bg-green-50 rounded-full flex items-center justify-center mb-4">
+                    <RiCheckLine size={32} className="text-green-500" />
+                 </div>
+                 <p className="text-slate-400 text-sm font-medium leading-relaxed">
+                   Stock levels are healthy across all blood types.
+                 </p>
+              </div>
+            ) : (
+              [...(stats.inventory.lowStockItems || [])]
                 .sort((a, b) => a.availableBags - b.availableBags)
                 .slice(0, 5)
                 .map((item) => {
@@ -177,49 +179,52 @@ const HospitalDashboard = () => {
                   return (
                     <div
                       key={item._id}
-                      className={`flex items-center gap-3 p-2 rounded-lg ${isCritical ? "bg-red-50" : "bg-amber-50"}`}
+                      className={`group flex items-center gap-4 p-4 rounded-2xl transition-all border ${
+                        isCritical ? "bg-red-50 border-red-100" : "bg-slate-50 border-slate-100"
+                      }`}
                     >
-                      <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${isCritical ? "bg-red-500" : "bg-amber-500"}`}>
-                        <MdBloodtype size={16} className="text-white" />
+                      <div className={`w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-sm ${
+                        isCritical ? "bg-red-500 text-white" : "bg-white text-slate-400 border border-slate-100"
+                      }`}>
+                        <span className="font-black text-sm tracking-tighter">{item.bloodType}</span>
                       </div>
                       <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2">
-                          <span className="font-bold text-sm">{item.bloodType}</span>
-                          <RiAlertLine size={13} className={isCritical ? "text-red-500" : "text-amber-500"} />
-                        </div>
-                        <p className="text-xs text-slate-500">
-                          <span className={`font-black ${isCritical ? "text-red-600" : "text-amber-600"}`}>
-                            {item.availableBags}
-                          </span>
-                          {" / "}
-                          <span className="text-slate-400">{threshold} threshold</span>
+                        <p className={`text-xl font-black tracking-tighter ${isCritical ? 'text-red-600' : 'text-slate-700'}`}>
+                          {item.availableBags} <span className="text-[10px] text-slate-400 uppercase tracking-widest ml-1">Bags</span>
                         </p>
+                        <div className="w-full bg-slate-200 h-1 rounded-full mt-2 overflow-hidden">
+                           <div 
+                             className={`h-full rounded-full transition-all duration-1000 ${isCritical ? 'bg-red-500' : 'bg-orange-400'}`}
+                             style={{ width: `${Math.min(100, (item.availableBags / threshold) * 100)}%` }}
+                           ></div>
+                        </div>
                       </div>
                       <button
                         onClick={() => alertMutation.mutate(item._id)}
                         disabled={alerted || alertMutation.isPending}
-                        className={`flex items-center gap-1 text-xs font-bold px-2 py-1 rounded-lg transition flex-shrink-0 ${
+                        className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all ${
                           alerted
                             ? "bg-green-100 text-green-600"
-                            : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50"
+                            : "bg-white text-slate-400 hover:bg-primary hover:text-white shadow-sm"
                         }`}
-                        title="Send donor alert"
+                        title="Broadcast alert"
                       >
-                        {alerted ? (
-                          <><RiCheckLine size={12} /> Sent</>
-                        ) : (
-                          <><RiNotificationLine size={12} /> Alert</>
-                        )}
+                        {alerted ? <RiCheckLine size={20} /> : <RiNotificationLine size={20} />}
                       </button>
                     </div>
                   );
-                })}
-            </div>
-          )}
+                })
+            )}
+          </div>
+          
+          <Link to="/hospital/inventory" className="mt-6 w-full py-3 bg-slate-900 text-white rounded-2xl font-bold text-xs text-center hover:bg-slate-800 transition shadow-lg">
+             Manage Full Inventory
+          </Link>
         </div>
       </div>
     </div>
   );
 };
+
 
 export default HospitalDashboard;

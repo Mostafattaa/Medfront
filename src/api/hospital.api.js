@@ -36,3 +36,7 @@ export const markHospitalNotifRead = (id) => client.patch(`/api/hospital/notific
 export const submitReceiveRequest = (data) => client.post("/api/hospital/receive-request", data).then(r => log('submitReceiveRequest', r)).catch(e => logErr('submitReceiveRequest', e));
 
 export const triggerLowStockAlert = (inventoryId) => client.post(`/api/hospital/inventory/${inventoryId}/alert`).then(r => log('triggerLowStockAlert', r)).catch(e => logErr('triggerLowStockAlert', e));
+
+export const getDonorMedicalRecord = (userId) => client.get(`/api/hospital/medical-record/${userId}`).then(r => log('getDonorMedicalRecord', r)).catch(e => logErr('getDonorMedicalRecord', e));
+export const updateDeferralStatus = (userId, data) => client.patch(`/api/hospital/medical-record/${userId}/deferral`, data).then(r => log('updateDeferralStatus', r)).catch(e => logErr('updateDeferralStatus', e));
+export const markAllHospitalNotifsRead = () => client.patch("/api/hospital/notifications/read-all").then(r => log('markAllHospitalNotifsRead', r)).catch(e => logErr('markAllHospitalNotifsRead', e));
