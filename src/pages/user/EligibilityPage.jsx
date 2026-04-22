@@ -182,10 +182,7 @@ const EligibilityPage = () => {
       )}
 
       <div className="bg-slate-50 rounded-xl p-4 text-xs text-slate-400 leading-relaxed">
-        Eligibility is determined server-side based on clinical standards.
-        Blood: age 18–65, weight ≥50kg, hemoglobin thresholds, BP/pulse/temp
-        ranges, 56-day interval. Plasma: age ≥18, weight ≥50kg, protein ≥6.0
-        g/dL, 7-day interval, max 24/year.
+        Eligibility is calculated server-side based on clinical standards. Required: age 18–65, weight ≥50kg, 56-day interval between blood donations, 7-day interval between plasma donations (max 24/year). Optional fields (hemoglobin, blood pressure, pulse, temperature, protein level) are only checked if you provided them — everything will be verified by the hospital on your donation day.
       </div>
 
       <Link

@@ -7,7 +7,7 @@ import {
 } from "../../api/user.api";
 import useAuthStore from "../../store/authStore";
 import LoadingSpinner from "../../components/shared/LoadingSpinner.jsx";
-import { RiSaveLine, RiCheckLine } from "react-icons/ri";
+import { RiSaveLine, RiCheckLine, RiInformationLine } from "react-icons/ri";
 import toast from "react-hot-toast";
 
 const BLOOD_TYPES = ["O-", "O+", "A-", "A+", "B-", "B+", "AB-", "AB+"];
@@ -80,6 +80,15 @@ const MedicalRecordPage = () => {
             <RiCheckLine size={14} /> Record on file
           </div>
         )}
+      </div>
+
+      {/* Info note */}
+      <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 flex items-start gap-3">
+        <RiInformationLine size={18} className="text-blue-500 flex-shrink-0 mt-0.5" />
+        <div className="text-sm text-blue-700">
+          <p className="font-bold mb-1">Don't worry if you don't know all your values</p>
+          <p>Only your date of birth, gender, weight, and blood type are required. All clinical measurements (hemoglobin, blood pressure, etc.) are optional — if you don't know them, leave them blank. <span className="font-semibold">Everything will be verified by the hospital on your donation day.</span></p>
+        </div>
       </div>
 
       {/* Auto-calculated eligibility */}
@@ -193,43 +202,49 @@ const MedicalRecordPage = () => {
                   {t}
                 </option>
               ))}
+              <option value="unknown">I don't know my blood type</option>
             </select>
           </Field>
-          <Field label="Hemoglobin (g/dL)">
+          <Field label="Hemoglobin (g/dL) — optional">
             <Input
               type="number"
               step="0.1"
+              placeholder="Leave blank if unknown"
               {...register("hemoglobin", { valueAsNumber: true })}
             />
           </Field>
         </Section>
 
         <Section title="Plasma Info" color="border-[#8a30b0]">
-          <Field label="Protein Level (g/dL)">
+          <Field label="Protein Level (g/dL) — optional">
             <Input
               type="number"
               step="0.1"
+              placeholder="Leave blank if unknown"
               {...register("proteinLevel", { valueAsNumber: true })}
             />
           </Field>
         </Section>
 
-        <Section title="Vitals" color="border-orange-400">
+        <Section title="Vitals — optional" color="border-orange-400">
           <Field label="Systolic BP (mmHg)">
             <Input
               type="number"
+              placeholder="Leave blank if unknown"
               {...register("bloodPressureSystolic", { valueAsNumber: true })}
             />
           </Field>
           <Field label="Diastolic BP (mmHg)">
             <Input
               type="number"
+              placeholder="Leave blank if unknown"
               {...register("bloodPressureDiastolic", { valueAsNumber: true })}
             />
           </Field>
           <Field label="Pulse (bpm)">
             <Input
               type="number"
+              placeholder="Leave blank if unknown"
               {...register("pulse", { valueAsNumber: true })}
             />
           </Field>
@@ -237,6 +252,7 @@ const MedicalRecordPage = () => {
             <Input
               type="number"
               step="0.1"
+              placeholder="Leave blank if unknown"
               {...register("temperature", { valueAsNumber: true })}
             />
           </Field>

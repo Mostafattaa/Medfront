@@ -12,12 +12,13 @@ const COLORS = {
 export default function BloodTypeBadge({ type, size = "sm" }) {
   const c = COLORS[type] || { bg: "#757575", text: "#fff" };
   const padding = size === "lg" ? "px-4 py-2 text-base" : "px-2 py-0.5 text-xs";
+  const label = type === "unknown" ? "Unknown" : type;
   return (
     <span
       className={`inline-block rounded-full font-semibold ${padding}`}
       style={{ backgroundColor: c.bg, color: c.text }}
     >
-      {type}
+      {label}
     </span>
   );
 }
