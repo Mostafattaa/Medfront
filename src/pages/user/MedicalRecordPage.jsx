@@ -51,7 +51,7 @@ const MedicalRecordPage = () => {
   // 404 means no record yet — that's normal for new users
   const record = data?.data || null;
 
-  const { register, handleSubmit } = useForm({ values: record || {}, defaultValues: { donationType: 'blood' } });
+  const { register, handleSubmit } = useForm({ values: record || {} });
 
   const saveMut = useMutation({
     mutationFn: (d) => (record ? updateMedicalRecord(d) : saveMedicalRecord(d)),
@@ -152,16 +152,13 @@ const MedicalRecordPage = () => {
         className="space-y-4"
       >
         <Section title="Demographics" color="border-[#0060a8]">
-          <Field label="Date of Birth">
+          <Field label="Date of Birth *">
             <Input
               type="date"
-              {...register("dateOfBirth", {
-                required: true,
-                valueAsDate: true,
-              })}
+              {...register("dateOfBirth", { required: true })}
             />
           </Field>
-          <Field label="Gender">
+          <Field label="Gender *">
             <select
               {...register("gender", { required: true })}
               className="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:border-primary outline-none text-sm bg-white"
@@ -174,14 +171,11 @@ const MedicalRecordPage = () => {
         </Section>
 
         <Section title="Biometrics" color="border-green-500">
-          <Field label="Weight (kg)">
+          <Field label="Weight (kg) *">
             <Input
               type="number"
               step="0.1"
-              {...register("weight", {
-                required: true,
-                valueAsNumber: true,
-              })}
+              {...register("weight", { required: true, valueAsNumber: true })}
             />
           </Field>
           <Field label="Height (cm)">
@@ -276,13 +270,13 @@ const MedicalRecordPage = () => {
           <Field label="Last Blood Donation">
             <Input
               type="date"
-              {...register("lastBloodDonationDate", { valueAsDate: true })}
+              {...register("lastBloodDonationDate")}
             />
           </Field>
           <Field label="Last Plasma Donation">
             <Input
               type="date"
-              {...register("lastPlasmaDonationDate", { valueAsDate: true })}
+              {...register("lastPlasmaDonationDate")}
             />
           </Field>
         </Section>

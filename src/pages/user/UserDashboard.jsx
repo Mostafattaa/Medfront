@@ -4,6 +4,7 @@ import {
   getDashboard,
   getNotifications,
   markNotifRead,
+  getMedicalRecord,
 } from "../../api/user.api";
 import useAuthStore from "../../store/authStore";
 import LoadingSpinner from "../../components/shared/LoadingSpinner.jsx";
@@ -55,6 +56,12 @@ const UserDashboard = () => {
     refetchIntervalInBackground: false,
   });
 
+  const { data: medRecordData } = useQuery({
+    queryKey: ["medical-record"],
+    queryFn: getMedicalRecord,
+    retry: false,
+  });
+
   const readMut = useMutation({
     mutationFn: markNotifRead,
     onSuccess: () => qc.invalidateQueries(["notifications"]),
@@ -62,6 +69,15 @@ const UserDashboard = () => {
 
   const stats = dashData?.data;
   const allNotifications = Array.isArray(notifData?.data) ? notifData.data : [];
+  const medRecord = medRecordData?.data || null;
+
+  // Determine eligibility display state
+  const bloodEligible = stats?.eligibility?.blood?.eligible;
+  const plasmaEligible = stats?.eligibility?.plasma?.eligible;
+  // Record is "incomplete" if missing or blood type is unknown
+  const recordIncomplete = !medRecord || medRecord.bloodType === 'unknown';
+  // Record is "complete" if it exists and has a known blood type
+  const recordComplete = medRecord && medRecord.bloodType && medRecord.bloodType !== 'unknown';
 
   // Emergency alerts: unread notifications that have an alertId
   const emergencyAlerts = allNotifications.filter(
@@ -73,9 +89,6 @@ const UserDashboard = () => {
     .slice(0, 5);
 
   if (isLoading) return <LoadingSpinner fullPage />;
-
-  const bloodEligible = stats?.eligibility?.blood?.eligible;
-  const plasmaEligible = stats?.eligibility?.plasma?.eligible;
 
   const handleDismissAlert = (n) => {
     readMut.mutate(n._id);
@@ -130,48 +143,61 @@ const UserDashboard = () => {
 
       {/* Eligibility banners */}
       <div className="grid md:grid-cols-2 gap-4">
-        <div
-          className={`rounded-xl p-4 flex items-center gap-3 ${bloodEligible ? "bg-green-50 border border-green-100" : "bg-red-50 border border-red-100"}`}
-        >
-          <RiDropLine
-            size={20}
-            className={bloodEligible ? "text-green-600" : "text-red-500"}
-          />
+        {/* Blood eligibility */}
+        <div className={`rounded-xl p-4 flex items-center gap-3 ${
+          recordIncomplete
+            ? 'bg-blue-50 border border-blue-100'
+            : bloodEligible
+              ? 'bg-green-50 border border-green-100'
+              : 'bg-red-50 border border-red-100'
+        }`}>
+          <RiDropLine size={20} className={
+            recordIncomplete ? 'text-blue-500' : bloodEligible ? 'text-green-600' : 'text-red-500'
+          } />
           <div>
-            <p
-              className={`font-bold text-sm ${bloodEligible ? "text-green-700" : "text-red-600"}`}
-            >
-              {bloodEligible
-                ? "Eligible to Donate Blood"
-                : "Not Eligible for Blood Donation"}
+            <p className={`font-bold text-sm ${
+              recordIncomplete ? 'text-blue-700' : bloodEligible ? 'text-green-700' : 'text-red-600'
+            }`}>
+              {recordIncomplete
+                ? 'Blood Donation Eligibility'
+                : bloodEligible
+                  ? 'Eligible to Donate Blood'
+                  : 'Not Eligible for Blood Donation'}
             </p>
-            {stats?.eligibility?.blood?.reason && (
-              <p className="text-xs text-slate-500 mt-0.5">
-                {stats.eligibility.blood.reason}
-              </p>
-            )}
+            <p className="text-xs text-slate-500 mt-0.5">
+              {recordIncomplete
+                ? 'Your eligibility will be confirmed at the hospital on donation day.'
+                : stats?.eligibility?.blood?.reason || ''}
+            </p>
           </div>
         </div>
-        <div
-          className={`rounded-xl p-4 flex items-center gap-3 ${plasmaEligible ? "bg-purple-50 border border-purple-100" : "bg-slate-50 border border-slate-100"}`}
-        >
-          <RiHeartPulseLine
-            size={20}
-            className={plasmaEligible ? "text-purple-600" : "text-slate-400"}
-          />
+
+        {/* Plasma eligibility */}
+        <div className={`rounded-xl p-4 flex items-center gap-3 ${
+          recordIncomplete
+            ? 'bg-blue-50 border border-blue-100'
+            : plasmaEligible
+              ? 'bg-purple-50 border border-purple-100'
+              : 'bg-slate-50 border border-slate-100'
+        }`}>
+          <RiHeartPulseLine size={20} className={
+            recordIncomplete ? 'text-blue-500' : plasmaEligible ? 'text-purple-600' : 'text-slate-400'
+          } />
           <div>
-            <p
-              className={`font-bold text-sm ${plasmaEligible ? "text-purple-700" : "text-slate-500"}`}
-            >
-              {plasmaEligible
-                ? `Eligible for Plasma — up to ${stats?.eligibility?.plasma?.allowedVolumeML || ""}ml`
-                : "Not Eligible for Plasma Donation"}
+            <p className={`font-bold text-sm ${
+              recordIncomplete ? 'text-blue-700' : plasmaEligible ? 'text-purple-700' : 'text-slate-500'
+            }`}>
+              {recordIncomplete
+                ? 'Plasma Donation Eligibility'
+                : plasmaEligible
+                  ? `Eligible for Plasma — up to ${stats?.eligibility?.plasma?.allowedVolumeML || ''}ml`
+                  : 'Not Eligible for Plasma Donation'}
             </p>
-            {stats?.eligibility?.plasma?.reason && (
-              <p className="text-xs text-slate-500 mt-0.5">
-                {stats.eligibility.plasma.reason}
-              </p>
-            )}
+            <p className="text-xs text-slate-500 mt-0.5">
+              {recordIncomplete
+                ? 'Your eligibility will be confirmed at the hospital on donation day.'
+                : stats?.eligibility?.plasma?.reason || ''}
+            </p>
           </div>
         </div>
       </div>
