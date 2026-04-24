@@ -32,11 +32,21 @@ const LoginPage = () => {
       const fn = tab === "user" ? loginUser : loginHospital;
       const res = await fn(data);
       console.log("[Login] response:", res.data);
-      const { accessToken, refreshToken, ...rest } = res.data;
-      // Backend returns flat object for users, nested hospital object for hospitals
-      const entity = rest.hospital || rest;
-      const role = tab === "hospital" ? "Hospital" : rest.role || "User";
-      setAuth({ accessToken, refreshToken, user: entity, role });
+      
+      // User login: { status: "success", data: { ...user, accessToken } }
+      // Hospital login: { hospital: {...}, accessToken, refreshToken }
+      const responseData = res.data.data || res.data;
+      const { accessToken, refreshToken, ...userData } = responseData;
+      
+      const entity = userData.hospital || userData;
+      const role = tab === "hospital" ? "Hospital" : (userData.role || entity.role || "User");
+      
+      setAuth({ 
+        accessToken, 
+        refreshToken: refreshToken || null, 
+        user: entity, 
+        role 
+      });
 
       // FCM token
       if (tab === "user") {
@@ -49,15 +59,17 @@ const LoginPage = () => {
         Admin: "/admin/dashboard",
         Hospital: "/hospital/dashboard",
       };
-      if (role === "User" && !rest.hasMedicalRecord) {
+      
+      if (role === "User" && !entity.hasMedicalRecord) {
         navigate("/medical-record");
       } else {
         navigate(redirectMap[role] || "/dashboard");
       }
-      toast.success(`Welcome back, ${entity?.firstName || entity?.name}!`);
+      
+      toast.success(`Welcome back, ${entity?.firstName || entity?.name || "User"}!`);
     } catch (err) {
       console.error("[Login] error:", err.response?.data);
-      const msg = err.response?.data?.message || "Login failed";
+      const msg = err.response?.data?.message || "Login failed — check your credentials";
       toast.error(msg);
     } finally {
       setLoading(false);

@@ -129,7 +129,6 @@ export default function App() {
   return (
     <BrowserRouter>
       <div className="flex flex-col min-h-screen bg-gray-50">
-        <Toaster position="top-center" reverseOrder={false} />
         {/* Global Navbar — always visible */}
         <Navbar />
 

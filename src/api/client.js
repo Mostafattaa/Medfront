@@ -30,7 +30,12 @@ client.interceptors.response.use(
   },
   async (error) => {
     const original = error.config;
-    if (error.response?.status === 401 && !original._retry) {
+    const isAuthRequest = original.url.includes("/login") || 
+                         original.url.includes("/register") || 
+                         original.url.includes("/refresh-token");
+
+    // Only attempt refresh if it's a 401 and NOT an auth request
+    if (error.response?.status === 401 && !original._retry && !isAuthRequest) {
       if (isRefreshing) {
         return new Promise((resolve, reject) => {
           failedQueue.push({ resolve, reject });
@@ -47,7 +52,6 @@ client.interceptors.response.use(
 
       const { refreshToken: storedRefreshToken, role, clearAuth, setAuth } = useAuthStore.getState();
 
-      // Use the correct refresh endpoint based on role
       const refreshUrl = role === "Hospital"
         ? `${import.meta.env.VITE_API_BASE_URL}/api/hospital/refresh-token`
         : `${import.meta.env.VITE_API_BASE_URL}/api/user/refresh-token`;
@@ -73,13 +77,19 @@ client.interceptors.response.use(
         isRefreshing = false;
       }
     }
-    // Show toast for non-401 errors
-    const status = error.response?.status
-    const msg = error.response?.data?.message
-    console.error(`[API] ${error.config?.method?.toUpperCase()} ${error.config?.url} → ${status}`, error.response?.data)
-    if (status === 403) toast.error(msg || 'Access denied')
-    else if (status === 404) toast.error(msg || 'Not found')
-    else if (status >= 500) toast.error('Server error — please try again')
+
+    // Handle generic errors
+    const status = error.response?.status;
+    const msg = error.response?.data?.message;
+    console.error(`[API] ${error.config?.method?.toUpperCase()} ${error.config?.url} → ${status}`, error.response?.data);
+
+    // Show toast for specific errors if they aren't handled by the page catch block
+    if (status === 401 && isAuthRequest) {
+       // Let the LoginPage handle it
+    } else if (status === 403) toast.error(msg || 'Access denied');
+    else if (status === 404) toast.error(msg || 'Not found');
+    else if (status >= 500) toast.error('Server error — please try again');
+    
     return Promise.reject(error);
   }
 );
