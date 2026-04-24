@@ -20,17 +20,15 @@ onForegroundMessage((payload) => {
 });
 
 ReactDOM.createRoot(document.getElementById("root")).render(
-  <React.StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <App />
-      <Toaster
-        position="top-right"
-        toastOptions={{
-          style: { fontFamily: "Montserrat, sans-serif", fontSize: "14px" },
-          success: { iconTheme: { primary: "#43a047", secondary: "#fff" } },
-          error: { iconTheme: { primary: "#e53935", secondary: "#fff" } },
-        }}
-      />
-    </QueryClientProvider>
-  </React.StrictMode>
+  <QueryClientProvider client={queryClient}>
+    <App />
+    <Toaster
+      position="top-right"
+      toastOptions={{
+        style: { fontFamily: "Montserrat, sans-serif", fontSize: "14px" },
+        success: { iconTheme: { primary: "#43a047", secondary: "#fff" } },
+        error: { iconTheme: { primary: "#e53935", secondary: "#fff" } },
+      }}
+    />
+  </QueryClientProvider>
 );
