@@ -6,6 +6,8 @@ import {
   RiMailLine,
   RiLockLine,
   RiPhoneLine,
+  RiDropLine,
+  RiCloseCircleLine,
 } from "react-icons/ri";
 import { registerHospital } from "../../api/auth.api";
 import MapPicker from "../../components/shared/MapPicker.jsx";
@@ -226,15 +228,16 @@ const HospitalRegisterPage = () => {
                       key={v}
                       type="button"
                       onClick={() => setHasBloodBank(v)}
-                      className={`flex-1 py-3 rounded-xl border-2 text-sm font-bold transition flex items-center justify-center gap-2 
+                      className={`flex-1 py-3 px-4 rounded-xl border-2 text-sm font-bold transition-all flex items-center justify-center gap-2 
                       ${
                         hasBloodBank === v
                           ? v === "Yes"
-                            ? "border-[#0060a8] bg-blue-50 text-[#0060a8]"
-                            : "border-slate-800 bg-slate-800 text-white"
-                          : "border-slate-100 bg-slate-50 text-slate-500 hover:border-slate-200"
+                            ? "border-red-500 bg-red-50 text-red-600 shadow-sm"
+                            : "border-slate-500 bg-slate-50 text-slate-700 shadow-sm"
+                          : "border-slate-200 bg-white text-slate-400 hover:border-slate-300 hover:bg-slate-50"
                       }`}
                     >
+                      {v === "Yes" ? <RiDropLine size={18} /> : <RiCloseCircleLine size={18} />}
                       {v}
                     </button>
                   ))}
