@@ -33,7 +33,7 @@ const ReschedulePage = () => {
     onSuccess: (result) => setConfirmed(result),
   })
 
-  const today = new Date().toISOString().split('T')[0]
+
 
   // Loading state
   if (isLoading) {
