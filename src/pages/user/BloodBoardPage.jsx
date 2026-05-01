@@ -27,6 +27,7 @@ import {
 } from 'react-icons/ri'
 import { Link } from 'react-router-dom'
 import toast from 'react-hot-toast'
+import useAuthStore from '../../store/authStore'
 
 const BLOOD_TYPES = ['All', 'O-', 'O+', 'A-', 'A+', 'B-', 'B+', 'AB-', 'AB+']
 
@@ -40,6 +41,22 @@ const fmt = (d, opts = {}) =>
         ...opts,
       })
     : null
+
+const calculateDistance = (coord1, coord2) => {
+  if (!coord1 || !coord2) return null;
+  const [lon1, lat1] = coord1;
+  const [lon2, lat2] = coord2;
+
+  const R = 6371; // Earth radius in km
+  const dLat = (lat2 - lat1) * Math.PI / 180;  
+  const dLon = (lon2 - lon1) * Math.PI / 180; 
+  const a = 
+    Math.sin(dLat/2) * Math.sin(dLat/2) +
+    Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * 
+    Math.sin(dLon/2) * Math.sin(dLon/2); 
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a)); 
+  return R * c; // Distance in km
+}
 
 /* ── Donate + Schedule modal ────────────────────────────────────────── */
 const DonateModal = ({ request, onClose, onSuccess }) => {
@@ -232,13 +249,15 @@ const DonateModal = ({ request, onClose, onSuccess }) => {
 }
 
 /* ── Request card ───────────────────────────────────────────────────── */
-const RequestCard = ({ r, isEligible, onDonate }) => {
+const RequestCard = ({ r, isEligible, onDonate, userLocation }) => {
   const fromHospital = !!r.hospitalId
   const requesterName = fromHospital
     ? r.hospitalId?.name
     : r.userId
     ? `${r.userId.firstName} ${r.userId.lastName}`
     : 'Anonymous'
+    
+  const distance = calculateDistance(userLocation, r.location?.coordinates)
 
   return (
     <div
@@ -294,7 +313,14 @@ const RequestCard = ({ r, isEligible, onDonate }) => {
           {r.location?.address && (
             <div className="flex items-center gap-2">
               <RiMapPinLine size={13} className="flex-shrink-0 text-primary" />
-              <span className="truncate">{r.location.address}</span>
+              <span className="truncate">
+                {r.location.address}
+                {distance !== null && (
+                  <span className="ml-2 text-[10px] font-bold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded-md">
+                    {distance < 1 ? '< 1 km away' : `${distance.toFixed(1)} km away`}
+                  </span>
+                )}
+              </span>
             </div>
           )}
           {r.receivedDate && (
@@ -393,6 +419,7 @@ const RequestCard = ({ r, isEligible, onDonate }) => {
 
 /* ── Main page ──────────────────────────────────────────────────────── */
 const BloodBoardPage = () => {
+  const user = useAuthStore((s) => s.user)
   const [filter, setFilter] = useState('All')
   const [urgentOnly, setUrgentOnly] = useState(false)
   const [donateTarget, setDonateTarget] = useState(null) // request to donate to
@@ -528,6 +555,7 @@ const BloodBoardPage = () => {
               r={r}
               isEligible={isEligible}
               onDonate={setDonateTarget}
+              userLocation={user?.location?.coordinates}
             />
           ))}
         </div>
