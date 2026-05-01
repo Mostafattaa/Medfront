@@ -78,7 +78,7 @@ const ReceiveRequestPage = () => {
             className={`cursor-pointer rounded-xl border-2 p-4 transition-all select-none ${
               isUrgent
                 ? 'bg-red-600 border-red-600 shadow-lg shadow-red-200'
-                : 'bg-white border-slate-200 hover:border-red-300'
+                : 'bg-slate-50 border-slate-300 hover:border-slate-400 hover:bg-slate-100'
             }`}
           >
             <div className="flex items-center justify-between">
@@ -115,7 +115,7 @@ const ReceiveRequestPage = () => {
                 {BLOOD_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
                 {/* "Unknown" only visible when Emergency is ON */}
                 {isUrgent && (
-                  <option value="Unknown">🚨 Unknown — assess on arrival</option>
+                  <option value="Unknown">Unknown — assess on arrival</option>
                 )}
               </select>
               {errors.bloodType && <p className="text-red-500 text-xs mt-1">{errors.bloodType.message}</p>}

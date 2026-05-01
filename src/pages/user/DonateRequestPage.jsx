@@ -88,7 +88,7 @@ const DonateRequestPage = () => {
               {bloodTypeOptions.map(t => <option key={t} value={t}>{t}</option>)}
               {/* "Unknown" only applies to blood donations — plasma type is always derived from blood type */}
               {!isPlasma && (
-                <option value="Unknown">🩺 I don&apos;t know my blood type</option>
+                <option value="Unknown">I don&apos;t know my blood type</option>
               )}
             </select>
             {errors.bloodType && <p className="text-red-500 text-xs mt-1">{errors.bloodType.message}</p>}
