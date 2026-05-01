@@ -158,8 +158,8 @@ const ReschedulePage = () => {
             Select New Date
           </label>
           <input
-            type="date"
-            min={today}
+            type="datetime-local"
+            min={new Date().toISOString().slice(0, 16)}
             value={newDate}
             onChange={(e) => setNewDate(e.target.value)}
             className="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-red-300"
@@ -178,7 +178,7 @@ const ReschedulePage = () => {
 
         {/* Submit */}
         <button
-          onClick={() => mutation.mutate({ token, newDate })}
+          onClick={() => mutation.mutate({ token, newDate: new Date(newDate).toISOString() })}
           disabled={!newDate || mutation.isPending}
           className="w-full py-3 bg-red-600 text-white font-bold rounded-xl hover:bg-red-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
         >

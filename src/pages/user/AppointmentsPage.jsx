@@ -67,7 +67,7 @@ const AppointmentsPage = () => {
       {showForm && (
         <div className="bg-white rounded-xl shadow-sm border border-slate-100 p-6">
           <h3 className="font-bold text-slate-700 mb-4">New Appointment</h3>
-          <form onSubmit={handleSubmit(d => bookMut.mutate(d))} className="space-y-4">
+          <form onSubmit={handleSubmit(d => bookMut.mutate({ ...d, date: new Date(d.date).toISOString() }))} className="space-y-4">
             <div>
               <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">Date & Time</label>
               <input type="datetime-local" {...register('date', { required: true })}

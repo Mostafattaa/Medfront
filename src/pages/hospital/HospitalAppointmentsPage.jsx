@@ -95,7 +95,7 @@ const HospitalAppointmentsPage = () => {
       {showForm && (
         <div className="bg-white rounded-xl p-6 shadow-sm border border-slate-100">
           <h3 className="font-bold text-slate-700 mb-4">Schedule Appointment</h3>
-          <form onSubmit={handleSubmit((d) => scheduleMut.mutate(d))} className="space-y-4">
+          <form onSubmit={handleSubmit((d) => scheduleMut.mutate({ ...d, date: new Date(d.date).toISOString() }))} className="space-y-4">
 
             <div>
               <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">
@@ -407,7 +407,7 @@ const HospitalAppointmentsPage = () => {
                 Cancel
               </button>
               <button
-                onClick={() => rescheduleMut.mutate({ id: rescheduleDialog.id, date: newDate || rescheduleDialog.date })}
+                onClick={() => rescheduleMut.mutate({ id: rescheduleDialog.id, date: new Date(newDate || rescheduleDialog.date).toISOString() })}
                 disabled={rescheduleMut.isPending}
                 className="flex-1 py-2.5 rounded-xl font-bold text-sm bg-[#0060a8] hover:opacity-90 text-white transition disabled:opacity-60"
               >
