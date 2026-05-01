@@ -4,7 +4,6 @@ import useUIStore from "./store/uiStore.js";
 import Navbar from "./components/layout/Navbar.jsx";
 import Sidebar from "./components/layout/Sidebar.jsx";
 import ChatbotFAB from "./components/shared/ChatbotFAB.jsx";
-import { Toaster } from "react-hot-toast";
 
 // Auth / Public
 import LandingPage from "./pages/auth/LandingPage.jsx";

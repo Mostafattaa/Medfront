@@ -1,10 +1,10 @@
-﻿import { useState } from 'react'
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useForm, useWatch } from 'react-hook-form'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { makeRequest, getEligibility } from '../../api/user.api'
 import MapPicker from '../../components/shared/MapPicker.jsx'
-import { RiAlertLine, RiArrowRightLine } from 'react-icons/ri'
+import { RiAlertLine, RiArrowRightLine, RiInformationLine } from 'react-icons/ri'
 import toast from 'react-hot-toast'
 
 const BLOOD_TYPES = ['O-', 'O+', 'A-', 'A+', 'B-', 'B+', 'AB-', 'AB+']
@@ -18,11 +18,12 @@ const DonateRequestPage = () => {
   })
 
   const donationType = useWatch({ control, name: 'donationType' })
+  const selectedBloodType = useWatch({ control, name: 'bloodType' })
   const bloodTypeOptions = donationType === 'plasma' ? PLASMA_TYPES : BLOOD_TYPES
+  const isPlasma = donationType === 'plasma'
 
   const { data: eligData } = useQuery({ queryKey: ['eligibility'], queryFn: getEligibility })
 
-  const isPlasma = donationType === 'plasma'
   const notEligible = isPlasma
     ? eligData?.data?.plasma?.eligible === false
     : eligData?.data?.blood?.eligible === false
@@ -72,17 +73,35 @@ const DonateRequestPage = () => {
             </div>
           </div>
 
-          {/* Blood Type */}
+          {/* Blood / Plasma Type */}
           <div>
             <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">
               {isPlasma ? 'Plasma Type' : 'Blood Type'}
             </label>
-            <select {...register('bloodType', { required: true })}
-              className="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:border-primary outline-none text-sm bg-white">
+            <select
+              {...register('bloodType', {
+                validate: (v) => !!v || 'Please select a blood type'
+              })}
+              className="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:border-primary outline-none text-sm bg-white"
+            >
               <option value="">Select {isPlasma ? 'plasma' : 'blood'} type</option>
               {bloodTypeOptions.map(t => <option key={t} value={t}>{t}</option>)}
+              {/* "Unknown" only applies to blood donations — plasma type is always derived from blood type */}
+              {!isPlasma && (
+                <option value="Unknown">🩺 I don&apos;t know my blood type</option>
+              )}
             </select>
-            {errors.bloodType && <p className="text-red-500 text-xs mt-1">Required</p>}
+            {errors.bloodType && <p className="text-red-500 text-xs mt-1">{errors.bloodType.message}</p>}
+
+            {/* Informational tip shown only when Unknown is selected */}
+            {selectedBloodType === 'Unknown' && (
+              <div className="mt-2 flex items-start gap-2 bg-blue-50 border border-blue-200 rounded-lg p-3">
+                <RiInformationLine size={16} className="text-blue-500 flex-shrink-0 mt-0.5" />
+                <p className="text-xs text-blue-700">
+                  No worries! The hospital will perform a quick blood type checkup when you arrive. Your donation request will still be reviewed and matched normally.
+                </p>
+              </div>
+            )}
           </div>
 
           <div>
