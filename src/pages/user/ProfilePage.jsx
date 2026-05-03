@@ -156,10 +156,16 @@ const ProfilePage = () => {
               </span>
               <button
                 onClick={() => {
-                  setIsAvailable(!isAvailable);
-                  updateMut.mutate({ isAvailable: !isAvailable });
+                  if (!isAvailable && !user.bloodEligible) {
+                    toast.error("You cannot mark yourself as available while in a resting period.");
+                    return;
+                  }
+                  const newStatus = !isAvailable;
+                  setIsAvailable(newStatus);
+                  updateMut.mutate({ isAvailable: newStatus });
                 }}
-                className={`w-11 h-6 rounded-full transition-colors relative ${isAvailable ? "bg-green-500" : "bg-slate-300"}`}
+                disabled={!isAvailable && !user.bloodEligible}
+                className={`w-11 h-6 rounded-full transition-colors relative ${isAvailable ? "bg-green-500" : "bg-slate-300"} ${!isAvailable && !user.bloodEligible ? "opacity-50 cursor-not-allowed" : ""}`}
               >
                 <span
                   className={`absolute top-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform ${isAvailable ? "translate-x-5" : "translate-x-0.5"}`}
