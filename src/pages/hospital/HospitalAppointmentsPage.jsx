@@ -30,7 +30,7 @@ import { formatDate, formatTime } from "../../utils/dateUtils";
 const HospitalAppointmentsPage = () => {
   const [showForm, setShowForm] = useState(false);
   const [completeDialog, setCompleteDialog] = useState(null);
-  const [rescheduleDialog, setRescheduleDialog] = useState(null); // { id: string, date: string }
+  const [rescheduleDialog, setRescheduleDialog] = useState(null);
   const [cancelDialog, setCancelDialog] = useState(null);
   const [newDate, setNewDate] = useState("");
   const [donationType, setDonationType] = useState("blood");
@@ -63,240 +63,234 @@ const HospitalAppointmentsPage = () => {
     onSuccess: () => {
       qc.invalidateQueries(["hospital-appointments"]);
       toast.success("Marked as completed");
-      setDonationType("blood");
     },
-    onError: (e) => toast.error(e.response?.data?.message || "Failed to complete appointment"),
+    onError: (e) => toast.error(e.response?.data?.message || "Failed"),
   });
 
   const rescheduleMut = useMutation({
     mutationFn: ({ id, date }) => rescheduleAppointment(id, { date }),
     onSuccess: () => {
       qc.invalidateQueries(["hospital-appointments"]);
-      toast.success("Appointment rescheduled");
+      toast.success("Rescheduled");
       setRescheduleDialog(null);
-      setNewDate("");
     },
-    onError: (e) => toast.error(e.response?.data?.message || "Rescheduling failed"),
+    onError: (e) => toast.error(e.response?.data?.message || "Failed"),
   });
 
   const cancelMut = useMutation({
     mutationFn: (id) => cancelAppointment(id),
     onSuccess: () => {
       qc.invalidateQueries(["hospital-appointments"]);
-      toast.success("Appointment cancelled");
+      toast.success("Cancelled");
       setCancelDialog(null);
     },
-    onError: (e) => toast.error(e.response?.data?.message || "Cancellation failed"),
+    onError: (e) => toast.error(e.response?.data?.message || "Failed"),
   });
-
-  const handleComplete = () => {
-    completeMut.mutate({ id: completeDialog.id, data: { donationType } });
-    setCompleteDialog(null);
-  };
 
   if (isLoading) return <LoadingSpinner fullPage />;
 
+  const active = appointments.filter((a) => a.status === "Scheduled");
+  const finished = appointments.filter((a) => a.status !== "Scheduled");
+
   return (
-    <div className="space-y-6">
+    <div className="max-w-6xl mx-auto space-y-6 pb-20">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-black text-slate-800">Appointments</h1>
+        <h1 className="text-3xl font-black text-slate-800 tracking-tight">Appointments</h1>
         <button
           onClick={() => setShowForm(!showForm)}
-          className="flex items-center gap-1.5 bg-[#0060a8] text-white text-sm font-bold px-4 py-2 rounded-xl hover:opacity-90 transition"
+          className="flex items-center gap-2 bg-red-600 text-white font-black px-6 py-3 rounded-2xl hover:bg-red-700 transition shadow-lg shadow-red-100"
         >
-          <RiAddLine size={16} /> Schedule
+          <RiAddLine size={20} /> New Appointment
         </button>
       </div>
 
       {showForm && (
-        <div className="bg-white rounded-xl p-6 shadow-sm border border-slate-100">
-          <h3 className="font-bold text-slate-700 mb-4">Schedule Appointment</h3>
-          <form onSubmit={handleSubmit((d) => scheduleMut.mutate({ ...d, date: new Date(d.date).toISOString() }))} className="space-y-4">
-            <div>
-              <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">Donor User ID</label>
-              <input {...register("userId", { required: true })} placeholder="User MongoDB ID" className="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:border-primary outline-none text-sm font-mono" />
-            </div>
-            <div>
-              <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">Date & Time</label>
-              <input type="datetime-local" {...register("date", { required: true })} className="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:border-primary outline-none text-sm" />
-            </div>
-            <div>
-              <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">Donation Type</label>
-              <div className="grid grid-cols-2 gap-3">
-                <label className={`flex items-center gap-2 p-3 rounded-xl border-2 cursor-pointer transition ${selectedType === "blood" ? "border-[#b7131a] bg-red-50" : "border-slate-200 hover:border-slate-300"}`}>
-                  <input type="radio" value="blood" {...register("donationType", { required: true })} className="accent-red-600" />
-                  <span className="text-sm font-bold text-slate-700">Blood <span className="text-xs text-slate-400 font-normal">(450ml)</span></span>
-                </label>
-                <label className={`flex items-center gap-2 p-3 rounded-xl border-2 cursor-pointer transition ${selectedType === "plasma" ? "border-[#8a30b0] bg-purple-50" : "border-slate-200 hover:border-slate-300"}`}>
-                  <input type="radio" value="plasma" {...register("donationType", { required: true })} className="accent-purple-600" />
-                  <span className="text-sm font-bold text-slate-700">Plasma <span className="text-xs text-slate-400 font-normal">(600ml)</span></span>
-                </label>
+        <div className="bg-white rounded-3xl p-8 shadow-sm border border-slate-100 animate-fadeIn">
+          <h3 className="text-lg font-black text-slate-800 mb-6">Schedule Manual Appointment</h3>
+          <form onSubmit={handleSubmit((d) => scheduleMut.mutate({ ...d, date: new Date(d.date).toISOString() }))} className="space-y-6">
+            <div className="grid md:grid-cols-2 gap-6">
+              <div>
+                <label className="block text-xs font-black text-slate-400 uppercase tracking-widest mb-2">Donor User ID</label>
+                <input {...register("userId", { required: true })} placeholder="Enter User ID" className="w-full px-4 py-3 rounded-2xl border border-slate-200 focus:border-red-500 outline-none font-mono text-sm transition" />
+              </div>
+              <div>
+                <label className="block text-xs font-black text-slate-400 uppercase tracking-widest mb-2">Date & Time</label>
+                <input type="datetime-local" {...register("date", { required: true })} className="w-full px-4 py-3 rounded-2xl border border-slate-200 focus:border-red-500 outline-none text-sm transition" />
               </div>
             </div>
-            <div className="flex gap-3">
-              <button type="submit" disabled={scheduleMut.isPending} className="bg-[#0060a8] text-white font-bold px-6 py-2.5 rounded-xl hover:opacity-90 transition disabled:opacity-60 text-sm">
-                {scheduleMut.isPending ? "Scheduling..." : "Schedule"}
-              </button>
-              <button type="button" onClick={() => setShowForm(false)} className="border border-slate-200 text-slate-600 font-bold px-6 py-2.5 rounded-xl hover:bg-slate-50 transition text-sm">Cancel</button>
+            <div className="flex gap-4">
+              <button type="submit" className="bg-slate-800 text-white font-black px-8 py-3 rounded-2xl hover:bg-slate-900 transition">Schedule Now</button>
+              <button type="button" onClick={() => setShowForm(false)} className="bg-slate-100 text-slate-600 font-black px-8 py-3 rounded-2xl hover:bg-slate-200 transition">Cancel</button>
             </div>
           </form>
         </div>
       )}
 
-      {appointments.length === 0 ? (
-        <EmptyState icon={RiCalendarLine} title="No appointments" message="Schedule your first appointment above." />
-      ) : (() => {
-        const active = appointments.filter((a) => a.status === "Scheduled");
-        const finished = appointments.filter((a) => a.status !== "Scheduled");
-        
-        return (
-          <div className="space-y-8">
-            {active.length > 0 && (
-              <div className="space-y-4">
-                <h2 className="text-sm font-black uppercase text-slate-500 tracking-wider flex items-center gap-2">
-                  <RiAlarmLine size={16} className="text-primary" /> Active Queue ({active.length})
-                </h2>
-                <div className="grid gap-4">
-                  {active.map((apt) => {
-                    const isPast = new Date(apt.date) < new Date();
-                    return (
-                      <div key={apt._id} className={`bg-white rounded-2xl p-5 shadow-sm border transition duration-300 ${isPast ? "border-amber-100 bg-amber-50/30" : "border-slate-100 hover:border-blue-100"}`}>
-                        <div className="flex items-start justify-between gap-4">
-                          <div className="flex items-start gap-4 flex-1">
-                            <div className={`w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 ${isPast ? "bg-amber-100 text-amber-600" : "bg-blue-50 text-[#0060a8]"}`}>
-                              <RiCalendarLine size={22} />
-                            </div>
-                            <div className="flex-1">
-                              <div className="flex items-center gap-2 mb-2 flex-wrap">
-                                <p className="font-black text-slate-800 text-sm">{formatDate(apt.date)} <span className="text-slate-400 font-bold ml-2">{formatTime(apt.date)}</span></p>
-                                {apt.donationType && <DonationTypeBadge type={apt.donationType} />}
-                                {isPast && <span className="text-[10px] font-black px-2 py-0.5 bg-amber-100 text-amber-700 rounded uppercase tracking-tighter">Overdue</span>}
-                              </div>
-                              {/* Donor Details Card */}
-                              {apt.userId && (
-                                <div className="bg-white/60 border border-slate-100 rounded-xl p-3 space-y-2">
-                                  <div className="flex items-center justify-between">
-                                    <div className="flex items-center gap-2">
-                                      <p className="text-sm font-black text-slate-800">
-                                        {apt.userId.firstName} {apt.userId.lastName}
-                                      </p>
-                                      {apt.userId.bloodType && (
-                                        <div className="scale-75 origin-left">
-                                          <BloodTypeBadge type={apt.userId.bloodType} />
-                                        </div>
-                                      )}
-                                    </div>
-                                    <StatusBadge status={apt.status} />
-                                  </div>
-                                  <div className="flex flex-wrap gap-x-4 gap-y-1">
-                                    {apt.userId.dateOfBirth && (
-                                      <p className="text-xs text-slate-500 flex items-center gap-1 font-bold">
-                                        Age: {new Date().getFullYear() - new Date(apt.userId.dateOfBirth).getFullYear()}
-                                      </p>
-                                    )}
-                                    {apt.userId.email && (
-                                      <p className="text-xs text-slate-500 flex items-center gap-1 font-medium">
-                                        <RiMailLine size={12} /> {apt.userId.email}
-                                      </p>
-                                    )}
-                                    {apt.userId.phone && (
-                                      <p className="text-xs text-slate-500 flex items-center gap-1 font-medium">
-                                        <RiPhoneLine size={12} /> {apt.userId.phone}
-                                      </p>
-                                    )}
-                                  </div>
-                                </div>
-                              )}
-                            </div>
-                          </div>
-                          <div className="flex flex-col gap-2 shrink-0">
-                            <button onClick={() => setCompleteDialog({ id: apt._id })} className="w-full flex items-center justify-center gap-1.5 px-4 py-2 bg-emerald-600 text-white text-xs font-black rounded-xl hover:bg-emerald-700 transition shadow-sm shadow-emerald-100">
-                              <RiCheckLine size={16} /> Mark Completed
-                            </button>
-                            <div className="grid grid-cols-2 gap-2">
-                              <button onClick={() => setRescheduleDialog({ id: apt._id, date: apt.date })} className="flex items-center justify-center gap-1.5 px-3 py-2 border border-slate-200 text-slate-600 text-[10px] font-black rounded-xl hover:bg-slate-50 transition"><RiCalendarLine size={12} /> Reschedule</button>
-                              <button onClick={() => setCancelDialog({ id: apt._id })} className="flex items-center justify-center gap-1.5 px-3 py-2 border border-red-100 text-red-500 text-[10px] font-black rounded-xl hover:bg-red-50 transition"><RiCloseLine size={12} /> Cancel</button>
-                            </div>
-                          </div>
-                        </div>
+      {active.length > 0 && (
+        <div className="space-y-4">
+          <div className="flex items-center gap-2 px-2">
+             <RiAlarmLine size={18} className="text-red-600" />
+             <h2 className="text-sm font-black uppercase text-slate-500 tracking-widest">Active Queue ({active.length})</h2>
+          </div>
+          <div className="grid gap-4">
+            {active.map((apt) => {
+              const isOverdue = new Date(apt.date) < new Date();
+              return (
+                <div key={apt._id} className={`bg-white rounded-3xl p-6 shadow-sm border-2 transition-all ${isOverdue ? 'border-amber-100 bg-amber-50/20' : 'border-slate-50 hover:border-red-100'}`}>
+                  <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                    <div className="flex items-start gap-5 flex-1 min-w-0">
+                      <div className={`w-14 h-14 rounded-2xl flex items-center justify-center shrink-0 shadow-inner ${isOverdue ? 'bg-amber-100 text-amber-600' : 'bg-red-50 text-red-600'}`}>
+                        <RiCalendarLine size={28} />
                       </div>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-            {finished.length > 0 && (
-              <div className="space-y-4 pt-4">
-                <h2 className="text-sm font-black uppercase text-slate-400 tracking-wider">History Archive ({finished.length})</h2>
-                <div className="grid gap-3">
-                  {finished.map((apt) => (
-                    <div key={apt._id} className="bg-slate-50/50 rounded-xl p-4 border border-slate-100 opacity-75 grayscale-[0.5]">
-                      <div className="flex items-center justify-between gap-4">
-                        <div className="flex items-center gap-4 flex-1">
-                          <div className="w-10 h-10 bg-slate-100 rounded-lg flex items-center justify-center flex-shrink-0"><RiCalendarLine size={18} className="text-slate-400" /></div>
-                          <div className="min-w-0">
-                            <div className="flex items-center gap-2 mb-0.5">
-                              <p className="font-bold text-slate-600 text-sm truncate">{apt.userId?.firstName} {apt.userId?.lastName || "Donor"}</p>
-                              <StatusBadge status={apt.status} />
-                            </div>
-                            <p className="text-xs text-slate-400 font-medium">{formatDate(apt.date)} • {formatTime(apt.date)}</p>
+                      <div className="flex-1 min-w-0 space-y-3">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="text-lg font-black text-slate-800">{formatDate(apt.date)}</span>
+                          <span className="text-lg font-bold text-slate-400">@ {formatTime(apt.date)}</span>
+                          {apt.donationType && <DonationTypeBadge type={apt.donationType} />}
+                          {isOverdue && <span className="px-2 py-0.5 bg-amber-500 text-white text-[10px] font-black rounded-lg uppercase tracking-tighter">Overdue</span>}
+                        </div>
+                        
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-4 bg-slate-50/50 p-4 rounded-2xl border border-slate-100">
+                          <div className="flex items-center gap-3 pr-4 sm:border-r border-slate-200">
+                            <p className="font-black text-slate-800 truncate">{apt.userId?.firstName} {apt.userId?.lastName}</p>
+                            {apt.userId?.bloodType && <BloodTypeBadge type={apt.userId.bloodType} />}
+                          </div>
+                          <div className="flex flex-wrap items-center gap-4 text-xs font-bold text-slate-500">
+                             <div className="flex items-center gap-1.5"><RiMailLine size={14} className="text-slate-400" /> {apt.userId?.email}</div>
+                             <div className="flex items-center gap-1.5"><RiPhoneLine size={14} className="text-slate-400" /> {apt.userId?.phone}</div>
+                             <StatusBadge status={apt.status} />
                           </div>
                         </div>
-                        <div className="shrink-0">{apt.donationType && <DonationTypeBadge type={apt.donationType} />}</div>
                       </div>
                     </div>
-                  ))}
+
+                    {/* ACTIONS COLUMN - Simplified & Robust */}
+                    <div className="flex flex-col sm:flex-row lg:flex-col gap-3 shrink-0 lg:w-48">
+                      <button 
+                        onClick={() => setCompleteDialog({ id: apt._id })}
+                        className="w-full flex items-center justify-center gap-2 py-3.5 bg-green-600 text-white font-black text-sm rounded-2xl hover:bg-green-700 transition shadow-lg shadow-green-100"
+                      >
+                        <RiCheckLine size={20} /> Mark Completed
+                      </button>
+                      <div className="flex gap-2">
+                        <button 
+                          onClick={() => setRescheduleDialog({ id: apt._id, date: apt.date })}
+                          className="flex-1 flex items-center justify-center gap-2 py-2.5 bg-white border border-slate-200 text-slate-600 font-bold text-xs rounded-xl hover:bg-slate-50 transition"
+                        >
+                          Reschedule
+                        </button>
+                        <button 
+                          onClick={() => setCancelDialog({ id: apt._id })}
+                          className="flex-1 flex items-center justify-center gap-2 py-2.5 bg-white border border-red-100 text-red-500 font-bold text-xs rounded-xl hover:bg-red-50 transition"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    </div>
+                  </div>
                 </div>
-              </div>
-            )}
+              );
+            })}
           </div>
-        );
-      })()}
+        </div>
+      )}
 
-      {/* Dialogs */}
+      {finished.length > 0 && (
+        <div className="space-y-4 pt-10 border-t border-slate-100">
+           <h2 className="text-xs font-black uppercase text-slate-400 tracking-widest px-2">History Archive ({finished.length})</h2>
+           <div className="grid sm:grid-cols-2 gap-3">
+              {finished.map(apt => (
+                <div key={apt._id} className="bg-slate-50/50 rounded-2xl p-4 flex items-center justify-between gap-4 border border-slate-100 opacity-60">
+                   <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center text-slate-400 shadow-sm"><RiCalendarLine size={20} /></div>
+                      <div>
+                         <p className="text-sm font-black text-slate-700">{apt.userId?.firstName} {apt.userId?.lastName}</p>
+                         <p className="text-[10px] font-bold text-slate-400 uppercase tracking-tighter">{formatDate(apt.date)} • {formatTime(apt.date)}</p>
+                      </div>
+                   </div>
+                   <StatusBadge status={apt.status} />
+                </div>
+              ))}
+           </div>
+        </div>
+      )}
+
+      {/* DIALOGS */}
       {completeDialog && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
-          <div className="bg-white rounded-2xl w-full max-w-sm shadow-xl p-6">
-            <h3 className="text-lg font-black text-slate-800 mb-2">Complete Appointment</h3>
-            <div className="grid grid-cols-2 gap-3 mb-6 mt-4">
-              <button onClick={() => setDonationType("blood")} className={`p-4 rounded-xl border-2 transition text-center flex flex-col items-center gap-2 ${donationType === "blood" ? "border-[#b7131a] bg-red-50" : "border-slate-100 bg-white"}`}>
-                <RiDropLine size={24} className={donationType === "blood" ? "text-[#b7131a]" : "text-slate-400"} />
-                <span className={`text-sm font-bold ${donationType === "blood" ? "text-[#b7131a]" : "text-slate-600"}`}>Whole Blood</span>
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fadeIn">
+          <div className="bg-white rounded-[2.5rem] w-full max-w-md shadow-2xl p-8 space-y-6">
+            <div className="text-center space-y-2">
+              <h3 className="text-2xl font-black text-slate-800 tracking-tight">Finalize Donation</h3>
+              <p className="text-sm text-slate-500 font-medium">Select the donation type to update the donor&apos;s records.</p>
+            </div>
+            
+            <div className="grid grid-cols-2 gap-4">
+              <button onClick={() => setDonationType("blood")} className={`p-6 rounded-3xl border-4 transition-all flex flex-col items-center gap-3 ${donationType === "blood" ? 'border-red-500 bg-red-50 text-red-600' : 'border-slate-100 bg-white text-slate-400 hover:border-slate-200'}`}>
+                <RiDropLine size={32} />
+                <span className="font-black text-sm uppercase tracking-tighter">Whole Blood</span>
               </button>
-              <button onClick={() => setDonationType("plasma")} className={`p-4 rounded-xl border-2 transition text-center flex flex-col items-center gap-2 ${donationType === "plasma" ? "border-[#8a30b0] bg-purple-50" : "border-slate-100 bg-white"}`}>
-                <RiHeartPulseLine size={24} className={donationType === "plasma" ? "text-[#8a30b0]" : "text-slate-400"} />
-                <span className={`text-sm font-bold ${donationType === "plasma" ? "text-[#8a30b0]" : "text-slate-600"}`}>Plasma</span>
+              <button onClick={() => setDonationType("plasma")} className={`p-6 rounded-3xl border-4 transition-all flex flex-col items-center gap-3 ${donationType === "plasma" ? 'border-purple-500 bg-purple-50 text-purple-600' : 'border-slate-100 bg-white text-slate-400 hover:border-slate-200'}`}>
+                <RiHeartPulseLine size={32} />
+                <span className="font-black text-sm uppercase tracking-tighter">Plasma</span>
               </button>
             </div>
-            <div className="flex gap-3">
-              <button onClick={() => setCompleteDialog(null)} className="flex-1 py-2.5 rounded-xl font-bold text-sm bg-slate-100 text-slate-700">Cancel</button>
-              <button onClick={handleComplete} disabled={completeMut.isPending} className="flex-1 py-2.5 rounded-xl font-bold text-sm bg-green-600 text-white transition disabled:opacity-60">{completeMut.isPending ? "Saving..." : "Confirm"}</button>
+
+            <div className="flex gap-3 pt-2">
+              <button onClick={() => setCompleteDialog(null)} className="flex-1 py-4 bg-slate-100 text-slate-600 font-black rounded-2xl hover:bg-slate-200 transition">Cancel</button>
+              <button 
+                onClick={() => {
+                  completeMut.mutate({ id: completeDialog.id, data: { donationType } });
+                  setCompleteDialog(null);
+                }}
+                className="flex-1 py-4 bg-green-600 text-white font-black rounded-2xl hover:bg-green-700 transition shadow-lg shadow-green-100"
+              >
+                Confirm
+              </button>
             </div>
           </div>
         </div>
       )}
 
+      {/* Reschedule Dialog */}
       {rescheduleDialog && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
-          <div className="bg-white rounded-2xl w-full max-w-sm shadow-xl p-6">
-            <h3 className="text-lg font-black text-slate-800 mb-2">Reschedule</h3>
-            <input type="datetime-local" defaultValue={new Date(rescheduleDialog.date).toISOString().slice(0, 16)} onChange={(e) => setNewDate(e.target.value)} className="w-full px-3 py-2.5 rounded-xl border border-slate-200 mt-4 mb-6 outline-none text-sm" />
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fadeIn">
+          <div className="bg-white rounded-[2.5rem] w-full max-w-sm shadow-2xl p-8 space-y-6">
+            <h3 className="text-xl font-black text-slate-800 tracking-tight text-center">Reschedule Donor</h3>
+            <input 
+              type="datetime-local" 
+              defaultValue={new Date(rescheduleDialog.date).toISOString().slice(0, 16)} 
+              onChange={(e) => setNewDate(e.target.value)} 
+              className="w-full px-4 py-3 rounded-2xl border-2 border-slate-100 focus:border-red-500 outline-none text-sm font-bold transition" 
+            />
             <div className="flex gap-3">
-              <button onClick={() => setRescheduleDialog(null)} className="flex-1 py-2.5 rounded-xl font-bold text-sm bg-slate-100 text-slate-700">Cancel</button>
-              <button onClick={() => rescheduleMut.mutate({ id: rescheduleDialog.id, date: new Date(newDate || rescheduleDialog.date).toISOString() })} disabled={rescheduleMut.isPending} className="flex-1 py-2.5 rounded-xl font-bold text-sm bg-[#0060a8] text-white transition disabled:opacity-60">{rescheduleMut.isPending ? "Updating..." : "Reschedule"}</button>
+              <button onClick={() => setRescheduleDialog(null)} className="flex-1 py-4 bg-slate-100 text-slate-600 font-black rounded-2xl">Back</button>
+              <button 
+                onClick={() => rescheduleMut.mutate({ id: rescheduleDialog.id, date: new Date(newDate || rescheduleDialog.date).toISOString() })}
+                className="flex-1 py-4 bg-red-600 text-white font-black rounded-2xl hover:bg-red-700 shadow-lg shadow-red-100 transition"
+              >
+                Update
+              </button>
             </div>
           </div>
         </div>
       )}
 
+      {/* Cancel Dialog */}
       {cancelDialog && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
-          <div className="bg-white rounded-2xl w-full max-w-sm shadow-xl p-6">
-            <h3 className="text-lg font-black text-slate-800 mb-2 text-red-600">Cancel Appointment?</h3>
-            <p className="text-sm text-slate-500 mb-6">This will notify the donor and remove it from your active queue.</p>
-            <div className="flex gap-3">
-              <button onClick={() => setCancelDialog(null)} className="flex-1 py-2.5 rounded-xl font-bold text-sm bg-slate-100 text-slate-700">Go Back</button>
-              <button onClick={() => cancelMut.mutate(cancelDialog.id)} disabled={cancelMut.isPending} className="flex-1 py-2.5 rounded-xl font-bold text-sm bg-red-600 text-white transition disabled:opacity-60">{cancelMut.isPending ? "Cancelling..." : "Yes, Cancel"}</button>
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fadeIn">
+          <div className="bg-white rounded-[2.5rem] w-full max-w-sm shadow-2xl p-8 space-y-4">
+            <div className="text-center space-y-2">
+              <h3 className="text-xl font-black text-red-600 tracking-tight">Cancel Appointment?</h3>
+              <p className="text-sm text-slate-500 font-medium px-4">This donor will be notified of the cancellation. This action cannot be undone.</p>
+            </div>
+            <div className="flex gap-3 pt-4">
+              <button onClick={() => setCancelDialog(null)} className="flex-1 py-4 bg-slate-100 text-slate-600 font-black rounded-2xl hover:bg-slate-200 transition">Keep It</button>
+              <button 
+                onClick={() => cancelMut.mutate(cancelDialog.id)}
+                className="flex-1 py-4 bg-red-600 text-white font-black rounded-2xl hover:bg-red-700 transition shadow-lg shadow-red-100"
+              >
+                Yes, Cancel
+              </button>
             </div>
           </div>
         </div>
