@@ -22,6 +22,7 @@ export const scheduleAppointment = (data) => client.post("/api/hospital/schedule
 export const getHospitalAppointments = () => client.get("/api/hospital/appointments").then(r => log('getHospitalAppointments', r)).catch(e => logErr('getHospitalAppointments', e));
 export const completeAppointment = (id, data) => client.patch(`/api/hospital/appointments/${id}/complete`, data).then(r => log('completeAppointment', r)).catch(e => logErr('completeAppointment', e));
 export const rescheduleAppointment = (id, data) => client.patch(`/api/hospital/appointments/${id}/reschedule`, data).then(r => log('rescheduleAppointment', r)).catch(e => logErr('rescheduleAppointment', e));
+export const cancelAppointment = (id) => client.patch(`/api/hospital/appointments/${id}/cancel`).then(r => log('cancelAppointment', r)).catch(e => logErr('cancelAppointment', e));
 export const getDonationHistory = () => client.get("/api/hospital/donations/history").then(r => log('getDonationHistory', r)).catch(e => logErr('getDonationHistory', e));
 
 export const addInventory = (data) => client.post("/api/hospital/inventory", data).then(r => log('addInventory', r)).catch(e => logErr('addInventory', e));
