@@ -3,7 +3,6 @@ import { useQuery } from '@tanstack/react-query'
 import { getDonationHistory } from '../../api/user.api'
 import LoadingSpinner from '../../components/shared/LoadingSpinner.jsx'
 import EmptyState from '../../components/shared/EmptyState.jsx'
-import BloodTypeBadge from '../../components/shared/BloodTypeBadge.jsx'
 import DonationTypeBadge from '../../components/shared/DonationTypeBadge.jsx'
 import {
   RiDropLine,

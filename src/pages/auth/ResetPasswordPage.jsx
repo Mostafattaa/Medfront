@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import { useForm } from "react-hook-form";
-import { RiLockLine, RiEyeLine, RiEyeOffLine, RiShieldKeyholeLine } from "react-icons/ri";
+import { RiLockLine, RiEyeLine, RiEyeOffLine } from "react-icons/ri";
 import { resetPassword } from "../../api/auth.api";
 import Navbar from "../../components/layout/Navbar.jsx";
 import toast from "react-hot-toast";
