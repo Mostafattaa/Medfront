@@ -48,65 +48,67 @@ const AdminHospitalsPage = () => {
   if (isLoading) return <LoadingSpinner fullPage />
 
   return (
-    <div className="space-y-5">
-      <h1 className="text-2xl font-black text-gray-900">Hospitals</h1>
+    <div className="space-y-5 animate-fadeIn">
+      <h1 className="mobile-title">Hospitals</h1>
 
-      <div className="flex flex-wrap gap-3">
+      <div className="flex flex-col sm:flex-row flex-wrap gap-3">
         <div className="relative flex-1 min-w-48">
           <RiSearchLine className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
           <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search hospital..."
             className="w-full pl-9 pr-4 py-2.5 bg-gray-100 border border-gray-200 rounded-xl text-gray-900 placeholder:text-gray-400 outline-none text-sm focus:border-gray-400" />
         </div>
-        {['all','verified','unverified'].map(f => (
-          <button key={f} onClick={() => setFilter(f)}
-            className={`px-4 py-2.5 rounded-xl text-sm font-bold transition capitalize ${filter === f ? 'bg-violet-700 text-white' : 'bg-gray-100 text-gray-500 hover:bg-gray-200'}`}>
-            {f}
-          </button>
-        ))}
+        <div className="flex flex-wrap gap-2">
+          {['all','verified','unverified'].map(f => (
+            <button key={f} onClick={() => setFilter(f)}
+              className={`px-4 py-2.5 rounded-xl text-sm font-bold transition capitalize flex-1 sm:flex-none ${filter === f ? 'bg-violet-700 text-white' : 'bg-gray-100 text-gray-500 hover:bg-gray-200'}`}>
+              {f}
+            </button>
+          ))}
+        </div>
       </div>
 
-      <div className="bg-gray-100 rounded-xl overflow-hidden">
-        <table className="w-full text-sm">
+      <div className="bg-gray-100 rounded-xl overflow-hidden table-scroll shadow-inner">
+        <table className="table-compact text-sm">
           <thead>
             <tr className="border-b border-gray-200">
               {['Name','Email','Address','Blood Bank','Status','Actions'].map(h => (
-                <th key={h} className="px-4 py-3 text-left text-xs font-black text-gray-400 uppercase">{h}</th>
+                <th key={h} className="table-cell-nowrap text-left text-xs font-black text-gray-400 uppercase tracking-wider">{h}</th>
               ))}
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100">
             {filtered.map(h => (
               <tr key={h._id} className="hover:bg-gray-50 transition">
-                <td className="px-4 py-3 font-semibold text-gray-900">{h.name}</td>
-                <td className="px-4 py-3 text-gray-500 text-xs">{h.email}</td>
-                <td className="px-4 py-3 text-gray-500 text-xs max-w-[150px] truncate">{h.address}</td>
-                <td className="px-4 py-3">
-                  <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${h.hasBloodBank === 'Yes' ? 'bg-blue-100 text-blue-700' : 'bg-gray-200 text-gray-400'}`}>
+                <td className="table-cell-nowrap font-semibold text-gray-900">{h.name}</td>
+                <td className="table-cell-nowrap text-gray-500 text-xs">{h.email}</td>
+                <td className="table-cell-nowrap text-gray-500 text-xs max-w-[200px] truncate">{h.address}</td>
+                <td className="table-cell-nowrap">
+                  <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${h.hasBloodBank === 'Yes' ? 'bg-blue-100 text-blue-700' : 'bg-gray-200 text-gray-400'}`}>
                     {h.hasBloodBank}
                   </span>
                 </td>
-                <td className="px-4 py-3">
-                  <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${h.isVerified ? 'bg-green-100 text-green-600' : 'bg-yellow-100 text-yellow-600'}`}>
+                <td className="table-cell-nowrap">
+                  <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${h.isVerified ? 'bg-green-100 text-green-600' : 'bg-yellow-100 text-yellow-600'}`}>
                     {h.isVerified ? 'Verified' : 'Pending'}
                   </span>
                 </td>
-                <td className="px-4 py-3">
+                <td className="table-cell-nowrap">
                   <div className="flex items-center gap-2">
                     {!h.isVerified && (
                       <>
                         <button onClick={() => verifyMut.mutate(h._id)}
                           className="p-1.5 rounded-lg hover:bg-gray-200 text-gray-400 hover:text-green-600 transition" title="Verify">
-                          <RiShieldCheckLine size={15} />
+                          <RiShieldCheckLine size={16} />
                         </button>
                         <button onClick={() => setRejectReason({ id: h._id })}
                           className="p-1.5 rounded-lg hover:bg-gray-200 text-gray-400 hover:text-orange-500 transition" title="Reject">
-                          <RiCloseCircleLine size={15} />
+                          <RiCloseCircleLine size={16} />
                         </button>
                       </>
                     )}
                     <button onClick={() => setConfirm(h._id)}
                       className="p-1.5 rounded-lg hover:bg-gray-200 text-gray-400 hover:text-red-500 transition">
-                      <RiDeleteBinLine size={15} />
+                      <RiDeleteBinLine size={16} />
                     </button>
                   </div>
                 </td>
@@ -114,7 +116,7 @@ const AdminHospitalsPage = () => {
             ))}
           </tbody>
         </table>
-        {filtered.length === 0 && <p className="text-center text-gray-300 text-sm py-8">No hospitals found</p>}
+        {filtered.length === 0 && <p className="text-center text-gray-300 text-sm py-12">No hospitals found</p>}
       </div>
 
       <ConfirmDialog

@@ -76,35 +76,35 @@ const HospitalDashboard = () => {
   if (isLoading) return <LoadingSpinner fullPage />;
 
   return (
-    <div className="space-y-8 pb-10">
+    <div className="space-y-8 pb-10 animate-fadeIn">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
-          <h1 className="text-3xl font-black text-slate-800 tracking-tight">
+          <h1 className="mobile-title tracking-tight text-slate-800">
             Hospital Command Center
           </h1>
-          <p className="text-slate-500 text-sm font-medium">
+          <p className="text-slate-500 text-sm font-medium mt-1">
             Monitor inventory, requests, and life-saving operations.
           </p>
         </div>
-        <div className="flex gap-3">
+        <div className="flex flex-col sm:flex-row gap-3">
           <Link
             to="/hospital/requests"
-            className="flex items-center gap-2 bg-[#0060a8] text-white text-xs font-bold px-5 py-2.5 rounded-2xl hover:opacity-90 transition shadow-lg shadow-blue-100"
+            className="flex items-center justify-center gap-2 bg-[#0060a8] text-white text-xs font-bold px-5 py-3 rounded-2xl hover:opacity-90 transition shadow-lg shadow-blue-100"
           >
-            <RiFileList3Line size={16} /> Review Requests
+            <RiFileList3Line size={18} /> Review Requests
           </Link>
           <Link
             to="/hospital/alerts"
-            className="flex items-center gap-2 bg-primary text-white text-xs font-bold px-5 py-2.5 rounded-2xl hover:opacity-90 transition shadow-lg shadow-red-100"
+            className="flex items-center justify-center gap-2 bg-primary text-white text-xs font-bold px-5 py-3 rounded-2xl hover:opacity-90 transition shadow-lg shadow-red-100"
           >
-            <RiAlertLine size={16} /> Emergency Broadcast
+            <RiAlertLine size={18} /> Emergency Broadcast
           </Link>
         </div>
       </div>
 
       {/* Stats Grid */}
-      <div className="grid grid-cols-2 lg:grid-cols-5 gap-5">
+      <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-5">
         <StatCard icon={RiFileList3Line} label="Pending Donations" value={stats?.requests?.donation?.pending} color="text-[#0060a8]" bg="bg-blue-50" delay={0} />
         <StatCard icon={MdBloodtype} label="Pending Receives" value={stats?.requests?.receive?.pending} color="text-red-600" bg="bg-red-50" delay={100} />
         <StatCard icon={RiAlertLine} label="Urgent Cases" value={stats?.requests?.receive?.urgent} color="text-purple-600" bg="bg-purple-50" delay={200} />

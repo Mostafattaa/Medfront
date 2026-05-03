@@ -23,6 +23,29 @@
   .animate-pulse-subtle {
     animation: pulseSubtle 3s ease-in-out infinite;
   }
+
+  /* Responsive Table Utilities */
+  .table-scroll {
+    @apply overflow-x-auto overflow-y-hidden;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .table-compact {
+    @apply min-w-[700px] w-full border-collapse;
+  }
+
+  .table-cell-nowrap {
+    @apply whitespace-nowrap px-4 py-3;
+  }
+
+  /* Mobile Text Refinement */
+  .mobile-text-sm {
+    @apply text-xs sm:text-sm;
+  }
+
+  .mobile-title {
+    @apply text-xl sm:text-2xl md:text-3xl font-black;
+  }
 }
 
 @keyframes fadeIn {

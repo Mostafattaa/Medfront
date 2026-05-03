@@ -243,29 +243,28 @@ const LandingPage = () => {
             />
           </div>
 
-          <div className="relative z-10 max-w-7xl mx-auto px-6 w-full py-24">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+          <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 w-full py-16 sm:py-24">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 sm:gap-16 items-center">
               {/* Left — content */}
               <div>
                 {/* Emergency badge */}
-                <div className="inline-flex items-center gap-2 bg-[#b7131a]/20 border border-[#b7131a]/30 text-[#ff6b6b] px-4 py-2 rounded-full text-sm font-bold mb-8">
-                  <RiAlertLine size={16} className="animate-pulse" />
-                  Emergency & Urgent Cases Supported 24/7
+                <div className="inline-flex items-center gap-2 bg-[#b7131a]/20 border border-[#b7131a]/30 text-[#ff6b6b] px-4 py-2 rounded-full text-[10px] sm:text-xs font-black mb-8 uppercase tracking-widest">
+                  <RiAlertLine size={14} className="animate-pulse" />
+                  Emergency Cases Supported 24/7
                 </div>
 
-                <h1 className="font-black text-5xl md:text-7xl leading-[1.05] tracking-tighter mb-6 text-white">
+                <h1 className="font-black text-4xl sm:text-6xl md:text-7xl leading-[1.05] tracking-tighter mb-6 text-white">
                   Every Drop
                   <br />
                   <span className="text-[#db322f]">Saves a Life.</span>
                 </h1>
 
-                <p className="text-white/70 text-lg max-w-lg mb-8 leading-relaxed">
+                <p className="text-white/70 text-base sm:text-lg max-w-lg mb-8 leading-relaxed">
                   MedBridge connects blood and plasma donors{" "}
                   <span className="text-white font-semibold">
                     and patients in need
                   </span>{" "}
-                  with hospitals across Egypt — whether you want to give or
-                  receive, we handle it with equal precision.
+                  with hospitals across Egypt — we handle it all with precision.
                 </p>
 
                 {/* Urgent feature pills */}

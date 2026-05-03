@@ -1,4 +1,4 @@
-﻿import { useQuery } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { getCompatibility } from '../../api/user.api'
 import LoadingSpinner from '../../components/shared/LoadingSpinner.jsx'
 import BloodTypeBadge from '../../components/shared/BloodTypeBadge.jsx'
@@ -66,30 +66,32 @@ const CompatibilityPage = () => {
       </div>
 
       {/* Full matrix */}
-      <div className="bg-white rounded-xl shadow-sm p-6 overflow-x-auto">
-        <h3 className="font-black text-slate-700 mb-4">Full Blood Compatibility Matrix</h3>
-        <p className="text-xs text-slate-400 mb-4">Rows = Donor · Columns = Recipient · ✔ = Compatible</p>
-        <table className="w-full text-center border-collapse text-xs">
-          <thead>
-            <tr>
-              <th className="p-2 bg-slate-50 text-slate-400 font-bold">Donor ↓</th>
-              {BLOOD_TYPES.map(t => (
-                <th key={t} className={`p-2 font-bold text-white ${t === bloodType ? 'bg-[#b7131a]' : 'bg-slate-600'}`}>{t}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {BLOOD_TYPES.map(donor => (
-              <tr key={donor} className={donor === bloodType ? 'bg-red-50' : 'hover:bg-slate-50'}>
-                <td className={`p-2 font-bold ${donor === bloodType ? 'text-[#b7131a]' : 'text-slate-600'} bg-slate-50`}>{donor}</td>
-                {BLOOD_TYPES.map(recipient => {
-                  const compat = BLOOD_COMPAT[donor]?.includes(recipient)
-                  return <td key={recipient} className={`p-2 font-bold ${compat ? 'text-green-600' : 'text-slate-200'}`}>{compat ? '✔' : '–'}</td>
-                })}
+      <div className="bg-white rounded-xl shadow-sm p-4 sm:p-6 overflow-hidden">
+        <h3 className="font-black text-slate-700 mb-4 mobile-text-sm uppercase tracking-wider">Full Blood Compatibility Matrix</h3>
+        <p className="text-[10px] sm:text-xs text-slate-400 mb-4">Rows = Donor · Columns = Recipient · ✔ = Compatible</p>
+        <div className="table-scroll rounded-lg border border-slate-50">
+          <table className="table-compact text-center border-collapse text-[10px] sm:text-xs">
+            <thead>
+              <tr>
+                <th className="p-3 bg-slate-50 text-slate-400 font-bold sticky left-0 z-10 min-w-[80px]">Donor ↓</th>
+                {BLOOD_TYPES.map(t => (
+                  <th key={t} className={`p-3 font-black text-white min-w-[45px] ${t === bloodType ? 'bg-[#b7131a]' : 'bg-slate-600'}`}>{t}</th>
+                ))}
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {BLOOD_TYPES.map(donor => (
+                <tr key={donor} className={donor === bloodType ? 'bg-red-50' : 'hover:bg-slate-50'}>
+                  <td className={`p-3 font-black sticky left-0 z-10 border-r border-slate-100 ${donor === bloodType ? 'text-[#b7131a]' : 'text-slate-600'} bg-slate-50`}>{donor}</td>
+                  {BLOOD_TYPES.map(recipient => {
+                    const compat = BLOOD_COMPAT[donor]?.includes(recipient)
+                    return <td key={recipient} className={`p-3 font-bold ${compat ? 'text-green-600' : 'text-slate-200'}`}>{compat ? '✔' : '–'}</td>
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
 
       {/* Plasma note */}

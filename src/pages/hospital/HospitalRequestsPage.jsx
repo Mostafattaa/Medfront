@@ -49,29 +49,28 @@ const HospitalRequestsPage = () => {
     : null;
 
   return (
-    <div className="space-y-5">
-      <div className="flex items-center justify-between">
+    <div className="space-y-5 animate-fadeIn">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-black text-slate-800">Requests</h1>
+          <h1 className="mobile-title">Requests</h1>
           {lastUpdated && (
             <p className="text-xs text-slate-400 mt-0.5 flex items-center gap-1">
-              <RiRefreshLine size={11} /> Auto-refreshing · Last updated{" "}
-              {lastUpdated}
+              <RiRefreshLine size={11} /> Auto-refreshing · {lastUpdated}
             </p>
           )}
         </div>
         {urgentCount > 0 && (
-          <div className="flex items-center gap-2 bg-red-50 border border-red-200 rounded-xl px-3 py-2">
-            <RiAlertLine size={15} className="text-red-600" />
-            <span className="text-sm font-black text-red-700">
-              {urgentCount} urgent pending
+          <div className="flex items-center gap-2 bg-red-50 border border-red-200 rounded-xl px-4 py-2 shadow-sm animate-pulse-subtle">
+            <RiAlertLine size={16} className="text-red-600" />
+            <span className="text-xs font-black text-red-700 uppercase tracking-wider">
+              {urgentCount} URGENT PENDING
             </span>
           </div>
         )}
       </div>
 
       {/* Tabs */}
-      <div className="flex border-b border-slate-100">
+      <div className="flex border-b border-slate-100 overflow-x-auto no-scrollbar">
         {[
           ["donation", "Donation"],
           ["receive", "Receive"],
@@ -79,7 +78,7 @@ const HospitalRequestsPage = () => {
           <button
             key={val}
             onClick={() => setTab(val)}
-            className={`px-5 py-3 text-sm font-bold border-b-2 transition ${tab === val ? "border-primary text-primary" : "border-transparent text-slate-400 hover:text-slate-600"}`}
+            className={`px-6 py-3 text-sm font-black border-b-2 transition whitespace-nowrap ${tab === val ? "border-primary text-primary" : "border-transparent text-slate-400 hover:text-slate-600"}`}
           >
             {label} Requests
           </button>
@@ -92,7 +91,7 @@ const HospitalRequestsPage = () => {
           <button
             key={s}
             onClick={() => setStatusFilter(s)}
-            className={`px-3 py-1.5 rounded-full text-xs font-bold transition ${statusFilter === s ? "bg-slate-800 text-white" : "bg-slate-100 text-slate-500 hover:bg-slate-200"}`}
+            className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition flex-1 sm:flex-none text-center ${statusFilter === s ? "bg-slate-800 text-white shadow-md" : "bg-white border border-slate-200 text-slate-500 hover:bg-slate-50"}`}
           >
             {s}
           </button>
@@ -108,29 +107,17 @@ const HospitalRequestsPage = () => {
           message={`No ${statusFilter.toLowerCase()} ${tab} requests.`}
         />
       ) : (
-        <div className="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
-          <table className="w-full text-sm">
+        <div className="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden table-scroll">
+          <table className="table-compact text-sm">
             <thead>
               <tr className="bg-slate-50 border-b border-slate-100">
-                <th className="px-4 py-3 text-left text-xs font-black text-slate-400 uppercase">
-                  ID
-                </th>
-                <th className="px-4 py-3 text-left text-xs font-black text-slate-400 uppercase">
-                  Requester
-                </th>
-                <th className="px-4 py-3 text-left text-xs font-black text-slate-400 uppercase">
-                  Blood Type
-                </th>
-                <th className="px-4 py-3 text-left text-xs font-black text-slate-400 uppercase">
-                  Date
-                </th>
-                <th className="px-4 py-3 text-left text-xs font-black text-slate-400 uppercase">
-                  Priority
-                </th>
-                <th className="px-4 py-3 text-left text-xs font-black text-slate-400 uppercase">
-                  Status
-                </th>
-                <th className="px-4 py-3" />
+                <th className="table-cell-nowrap text-left text-xs font-black text-slate-400 uppercase tracking-wider">ID</th>
+                <th className="table-cell-nowrap text-left text-xs font-black text-slate-400 uppercase tracking-wider">Requester</th>
+                <th className="table-cell-nowrap text-left text-xs font-black text-slate-400 uppercase tracking-wider">Blood Type</th>
+                <th className="table-cell-nowrap text-left text-xs font-black text-slate-400 uppercase tracking-wider">Date</th>
+                <th className="table-cell-nowrap text-left text-xs font-black text-slate-400 uppercase tracking-wider">Priority</th>
+                <th className="table-cell-nowrap text-left text-xs font-black text-slate-400 uppercase tracking-wider">Status</th>
+                <th className="table-cell-nowrap" />
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-50">
@@ -139,43 +126,43 @@ const HospitalRequestsPage = () => {
                   key={r._id}
                   className={`hover:bg-slate-50 transition ${r.isUrgent && r.status === "Pending" ? "border-l-4 border-l-red-500" : ""}`}
                 >
-                  <td className="px-4 py-3 text-xs text-slate-400 font-mono">
+                  <td className="table-cell-nowrap text-xs text-slate-400 font-mono">
                     #{r.requestId || r.receiveId}
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="table-cell-nowrap">
                     {r.userId ? (
-                      <span className="text-sm font-semibold text-slate-700">
+                      <span className="text-sm font-bold text-slate-700">
                         {r.userId.firstName} {r.userId.lastName}
                       </span>
                     ) : (
                       <span className="text-xs text-slate-400">—</span>
                     )}
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="table-cell-nowrap">
                     <BloodTypeBadge type={r.bloodType} />
                   </td>
-                  <td className="px-4 py-3 text-slate-600 font-medium">
+                  <td className="table-cell-nowrap text-slate-600 font-semibold text-xs">
                     {formatDate(r.date || r.receivedDate)}
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="table-cell-nowrap">
                     {r.isUrgent ? (
-                      <span className="flex items-center gap-1 text-xs font-black text-red-600 bg-red-50 px-2 py-0.5 rounded-full">
-                        <RiAlertLine size={11} /> URGENT
+                      <span className="flex items-center gap-1 text-[10px] font-black text-red-600 bg-red-50 px-2.5 py-1 rounded-full uppercase tracking-widest">
+                        <RiAlertLine size={12} /> URGENT
                       </span>
                     ) : (
-                      <span className="text-xs text-slate-400">Normal</span>
+                      <span className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Normal</span>
                     )}
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="table-cell-nowrap">
                     <StatusBadge status={r.status} />
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="table-cell-nowrap">
                     <Link
                       to={`/hospital/requests/${tab}/${r._id}`}
-                      className="text-primary hover:underline flex items-center gap-1 text-xs font-bold"
+                      className="text-primary hover:underline flex items-center gap-1 text-xs font-black uppercase tracking-wider"
                     >
-                      {r.status === "Pending" ? "Review" : "View"}{" "}
-                      <RiArrowRightLine size={12} />
+                      {r.status === "Pending" ? "Review" : "View"}
+                      <RiArrowRightLine size={14} />
                     </Link>
                   </td>
                 </tr>

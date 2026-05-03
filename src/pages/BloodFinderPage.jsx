@@ -225,17 +225,17 @@ export default function BloodFinderPage() {
   return (
     <div className="min-h-screen bg-gray-50 font-sans">
       {/* Hero */}
-      <section className="bg-[#1a1a2e] py-16 px-6">
+      <section className="bg-[#1a1a2e] py-12 sm:py-16 px-4 sm:px-6">
         <div className="max-w-3xl mx-auto text-center">
-          <span className="inline-block bg-red-600/20 border border-red-500/30 text-red-400 text-xs font-bold px-4 py-1.5 rounded-full mb-5 uppercase tracking-wider">
+          <span className="inline-block bg-red-600/20 border border-red-500/30 text-red-400 text-[10px] sm:text-xs font-black px-4 py-1.5 rounded-full mb-5 uppercase tracking-widest">
             Blood Finder
           </span>
-          <h1 className="text-4xl font-black text-white mb-3">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-black text-white mb-4 tracking-tighter">
             Find Your Blood Compatibility
           </h1>
-          <p className="text-white/60">
-            Select your blood type to instantly see who you can donate to and
-            receive from.
+          <p className="text-white/60 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
+            Select your blood type below to instantly see who you can donate to and
+            receive from across the MedBridge platform.
           </p>
         </div>
       </section>
@@ -631,24 +631,24 @@ export default function BloodFinderPage() {
       {/* Eligibility table */}
       <section className="py-12 px-6 bg-white">
         <div className="max-w-3xl mx-auto">
-          <h2 className="text-2xl font-black text-gray-900 mb-2">
+          <h2 className="mobile-title mb-2">
             Donation Eligibility Requirements
           </h2>
           <p className="text-gray-500 mb-8 text-sm">
             MedBridge automatically checks these when you submit your medical
             record.
           </p>
-          <div className="overflow-x-auto rounded-2xl border border-gray-100">
-            <table className="w-full text-sm">
+          <div className="table-scroll rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+            <table className="table-compact text-sm">
               <thead>
                 <tr className="bg-gray-50 border-b border-gray-100">
-                  <th className="px-5 py-3 text-left text-xs font-black text-gray-400 uppercase">
+                  <th className="table-cell-nowrap text-left text-xs font-black text-gray-400 uppercase tracking-wider">
                     Requirement
                   </th>
-                  <th className="px-5 py-3 text-left text-xs font-black text-red-500 uppercase">
+                  <th className="table-cell-nowrap text-left text-xs font-black text-red-500 uppercase tracking-wider">
                     Blood
                   </th>
-                  <th className="px-5 py-3 text-left text-xs font-black text-violet-500 uppercase">
+                  <th className="table-cell-nowrap text-left text-xs font-black text-violet-500 uppercase tracking-wider">
                     Plasma
                   </th>
                 </tr>
@@ -656,11 +656,11 @@ export default function BloodFinderPage() {
               <tbody className="divide-y divide-gray-50">
                 {ELIGIBILITY_RULES.map(({ label, blood, plasma }) => (
                   <tr key={label} className="hover:bg-gray-50 transition">
-                    <td className="px-5 py-3 font-semibold text-gray-700">
+                    <td className="table-cell-nowrap font-bold text-gray-700">
                       {label}
                     </td>
-                    <td className="px-5 py-3 text-gray-500">{blood}</td>
-                    <td className="px-5 py-3 text-gray-500">{plasma}</td>
+                    <td className="table-cell-nowrap text-gray-500 font-medium">{blood}</td>
+                    <td className="table-cell-nowrap text-gray-500 font-medium">{plasma}</td>
                   </tr>
                 ))}
               </tbody>

@@ -87,7 +87,7 @@ const UserDashboard = () => {
   };
 
   return (
-    <div className="space-y-8 pb-10">
+    <div className="space-y-6 sm:space-y-8 pb-10 animate-fadeIn">
       {/* Emergency alerts */}
       {emergencyAlerts.length > 0 && (
         <div className="space-y-3">
@@ -100,12 +100,12 @@ const UserDashboard = () => {
                 <div className="w-12 h-12 bg-white/20 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-inner">
                   <RiAlertLine size={22} className="text-white" />
                 </div>
-                <div>
+                <div className="flex-1">
                   <p className="font-black text-lg tracking-tight">Emergency Blood Need!</p>
-                  <p className="text-red-50 text-sm opacity-90 leading-relaxed">
+                  <p className="text-red-50 text-sm opacity-90 leading-relaxed break-words">
                     {alert.objective}
                   </p>
-                  <Link to="/requests/donate" className="inline-block mt-3 bg-white text-red-600 px-4 py-1.5 rounded-xl font-bold text-xs hover:bg-red-50 transition shadow-sm">
+                  <Link to="/requests/donate" className="inline-block mt-3 bg-white text-red-600 px-4 py-2 rounded-xl font-bold text-xs hover:bg-red-50 transition shadow-sm">
                     Respond Now
                   </Link>
                 </div>
@@ -122,22 +122,22 @@ const UserDashboard = () => {
       )}
 
       {/* Hero Header */}
-      <div className="bg-white rounded-3xl p-8 shadow-sm border border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-6 relative overflow-hidden">
+      <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-6 relative overflow-hidden">
         <div className="absolute top-0 right-0 w-64 h-64 bg-red-50 rounded-full blur-3xl opacity-50 -mr-32 -mt-32"></div>
-        <div className="relative z-10">
-          <h1 className="text-3xl font-black text-slate-800 tracking-tight">
+        <div className="relative z-10 flex-1">
+          <h1 className="mobile-title text-slate-800 tracking-tight">
             Welcome back,{" "}
             <span className="text-primary">{user?.firstName || "User"}</span>!
           </h1>
-          <p className="text-slate-500 text-sm mt-1 font-medium">
-            You&apos;ve helped save up to <span className="text-red-600 font-bold">{(stats?.donations?.total || 0) * 3}</span> lives so far.
+          <p className="text-slate-500 text-sm mt-2 font-medium">
+            You&apos;ve helped save up to <span className="text-red-600 font-black">{(stats?.donations?.total || 0) * 3}</span> lives so far.
           </p>
-          <div className="flex gap-2 mt-5">
-            <Link to="/requests/donate" className="bg-primary text-white px-5 py-2.5 rounded-2xl font-bold text-sm shadow-lg shadow-red-200 hover:-translate-y-0.5 transition">Donate Now</Link>
-            <Link to="/appointments" className="bg-slate-50 text-slate-700 px-5 py-2.5 rounded-2xl font-bold text-sm border border-slate-200 hover:bg-slate-100 transition">My Appointments</Link>
+          <div className="flex flex-col xs:flex-row gap-3 mt-6">
+            <Link to="/requests/donate" className="bg-primary text-white px-6 py-3 rounded-2xl font-black text-sm shadow-lg shadow-red-200 hover:-translate-y-0.5 transition text-center">Donate Now</Link>
+            <Link to="/appointments" className="bg-slate-50 text-slate-700 px-6 py-3 rounded-2xl font-black text-sm border border-slate-200 hover:bg-slate-100 transition text-center">My Appointments</Link>
           </div>
         </div>
-        <div className="relative z-10 flex flex-col items-center gap-2">
+        <div className="relative z-10 flex flex-col items-center gap-2 shrink-0">
           {user?.bloodType ? (
              <div className="flex flex-col items-center">
                <div className="w-16 h-16 bg-red-50 rounded-2xl flex items-center justify-center shadow-inner mb-2 border border-red-100">
