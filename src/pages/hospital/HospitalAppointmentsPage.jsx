@@ -18,6 +18,8 @@ import {
   RiDropLine,
   RiHeartPulseLine,
   RiAlarmLine,
+  RiMailLine,
+  RiPhoneLine,
 } from "react-icons/ri";
 import toast from "react-hot-toast";
 import { formatDate, formatTime } from "../../utils/dateUtils";
