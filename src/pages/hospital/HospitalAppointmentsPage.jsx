@@ -200,118 +200,143 @@ const HospitalAppointmentsPage = () => {
           message="Schedule your first appointment above."
         />
       ) : (() => {
-        const now = new Date();
-        const upcoming = appointments.filter(
-          (a) => new Date(a.date) > now && a.status === "Scheduled"
-        );
-        const past = appointments.filter(
-          (a) => new Date(a.date) <= now || a.status !== "Scheduled"
-        );
+        const active = appointments.filter((a) => a.status === "Scheduled");
+        const finished = appointments.filter((a) => a.status !== "Scheduled");
+        
         return (
-          <div className="space-y-6">
-            {upcoming.length > 0 && (
-              <div className="space-y-3">
-                <h2 className="text-sm font-black uppercase text-slate-500 tracking-wider flex items-center gap-2">
-                  <RiAlarmLine size={16} className="text-primary" /> Upcoming ({upcoming.length})
-                </h2>
-                {upcoming.map((apt) => (
-                  <div
-                    key={apt._id}
-                    className="bg-white rounded-xl p-5 shadow-sm border border-slate-100"
-                  >
-                    <div className="flex items-start justify-between gap-4">
-                      <div className="flex items-start gap-4 flex-1">
-                        <div className="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center flex-shrink-0">
-                          <RiCalendarLine size={20} className="text-[#0060a8]" />
-                        </div>
-                        <div className="flex-1">
-                          <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-                            <p className="font-bold text-slate-800 text-sm">
-                              {formatDate(apt.date)}
-                              <span className="text-slate-400 font-normal ml-2">
-                                {formatTime(apt.date)}
-                              </span>
-                            </p>
-                            {apt.donationType && <DonationTypeBadge type={apt.donationType} />}
-                            <StatusBadge status={apt.status} />
-                          </div>
-                          {/* Donor info */}
-                          {apt.userId && (
-                            <div className="bg-slate-50 rounded-lg p-2.5 space-y-1 mt-2">
-                              <p className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Donor</p>
-                              <p className="text-sm font-bold text-slate-800">
-                                {apt.userId.firstName} {apt.userId.lastName}
-                              </p>
-                              {apt.userId.email && (
-                                <p className="text-xs text-slate-500">{apt.userId.email}</p>
+          <div className="space-y-8">
+            {/* ACTIVE APPOINTMENTS */}
+            {active.length > 0 && (
+              <div className="space-y-4">
+                <div className="flex items-center justify-between border-b border-slate-100 pb-2">
+                  <h2 className="text-sm font-black uppercase text-slate-500 tracking-wider flex items-center gap-2">
+                    <RiAlarmLine size={16} className="text-primary" /> Active Queue ({active.length})
+                  </h2>
+                </div>
+                
+                <div className="grid gap-4">
+                  {active.map((apt) => {
+                    const isPast = new Date(apt.date) < new Date();
+                    return (
+                      <div
+                        key={apt._id}
+                        className={`bg-white rounded-2xl p-5 shadow-sm border transition duration-300 ${
+                          isPast ? "border-amber-100 bg-amber-50/30" : "border-slate-100 hover:border-blue-100"
+                        }`}
+                      >
+                        <div className="flex items-start justify-between gap-4">
+                          <div className="flex items-start gap-4 flex-1">
+                            <div className={`w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 ${
+                              isPast ? "bg-amber-100 text-amber-600" : "bg-blue-50 text-[#0060a8]"
+                            }`}>
+                              <RiCalendarLine size={22} />
+                            </div>
+                            <div className="flex-1">
+                              <div className="flex items-center gap-2 mb-2 flex-wrap">
+                                <p className="font-black text-slate-800 text-sm">
+                                  {formatDate(apt.date)}
+                                  <span className="text-slate-400 font-bold ml-2">
+                                    {formatTime(apt.date)}
+                                  </span>
+                                </p>
+                                {apt.donationType && <DonationTypeBadge type={apt.donationType} />}
+                                {isPast && (
+                                  <span className="text-[10px] font-black px-2 py-0.5 bg-amber-100 text-amber-700 rounded uppercase tracking-tighter">
+                                    Overdue
+                                  </span>
+                                )}
+                              </div>
+                              
+                              {/* Donor Details Card */}
+                              {apt.userId && (
+                                <div className="bg-white/60 border border-slate-100 rounded-xl p-3 space-y-2">
+                                  <div className="flex items-center justify-between">
+                                    <p className="text-sm font-black text-slate-800">
+                                      {apt.userId.firstName} {apt.userId.lastName}
+                                    </p>
+                                    <StatusBadge status={apt.status} />
+                                  </div>
+                                  <div className="flex flex-wrap gap-x-4 gap-y-1">
+                                    {apt.userId.email && (
+                                      <p className="text-xs text-slate-500 flex items-center gap-1 font-medium">
+                                        <RiMailLine size={12} /> {apt.userId.email}
+                                      </p>
+                                    )}
+                                    {apt.userId.phone && (
+                                      <p className="text-xs text-slate-500 flex items-center gap-1 font-medium">
+                                        <RiPhoneLine size={12} /> {apt.userId.phone}
+                                      </p>
+                                    )}
+                                  </div>
+                                </div>
                               )}
-                              {apt.userId.phone && (
-                                <p className="text-xs text-slate-500">{apt.userId.phone}</p>
+
+                              {apt.notes && (
+                                <p className="text-xs italic text-slate-400 mt-3 pl-2 border-l-2 border-slate-100">
+                                  &quot;{apt.notes}&quot;
+                                </p>
                               )}
                             </div>
-                          )}
-                          {apt.notes && (
-                            <p className="text-xs text-slate-400 mt-2 bg-slate-50 rounded-lg p-2">{apt.notes}</p>
-                          )}
+                          </div>
+
+                          <div className="flex flex-col gap-2 shrink-0">
+                            <button
+                              onClick={() => setCompleteDialog({ id: apt._id })}
+                              className="w-full flex items-center justify-center gap-1.5 px-4 py-2 bg-emerald-600 text-white text-xs font-black rounded-xl hover:bg-emerald-700 transition shadow-sm shadow-emerald-100"
+                            >
+                              <RiCheckLine size={16} /> Mark Completed
+                            </button>
+                            <button
+                              onClick={() => setRescheduleDialog({ id: apt._id, date: apt.date })}
+                              className="w-full flex items-center justify-center gap-1.5 px-4 py-2 border border-slate-200 text-slate-600 text-xs font-black rounded-xl hover:bg-slate-50 transition"
+                            >
+                              <RiCalendarLine size={14} /> Reschedule
+                            </button>
+                          </div>
                         </div>
                       </div>
-                      <div className="flex flex-col gap-2 items-end">
-                        <button
-                          onClick={() => setCompleteDialog({ id: apt._id })}
-                          className="flex items-center gap-1 text-xs text-green-600 font-bold hover:underline"
-                        >
-                          <RiCheckLine size={14} /> Complete
-                        </button>
-                        <button
-                          onClick={() => setRescheduleDialog({ id: apt._id, date: apt.date })}
-                          className="flex items-center gap-1 text-xs text-[#0060a8] font-bold hover:underline"
-                        >
-                          <RiCalendarLine size={14} /> Reschedule
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                ))}
+                    );
+                  })}
+                </div>
               </div>
             )}
 
-            {past.length > 0 && (
-              <div className="space-y-3">
-                <h2 className="text-sm font-black uppercase text-slate-500 tracking-wider">
-                  Past Appointments ({past.length})
+            {/* FINISHED APPOINTMENTS */}
+            {finished.length > 0 && (
+              <div className="space-y-4 pt-4">
+                <h2 className="text-sm font-black uppercase text-slate-400 tracking-wider">
+                  History Archive ({finished.length})
                 </h2>
-                {past.map((apt) => (
-                  <div
-                    key={apt._id}
-                    className="bg-slate-50 rounded-xl p-5 border border-slate-200"
-                  >
-                    <div className="flex items-center justify-between gap-4">
-                      <div className="flex items-center gap-4">
-                        <div className="w-12 h-12 bg-slate-100 rounded-xl flex items-center justify-center flex-shrink-0">
-                          <RiCalendarLine size={20} className="text-slate-400" />
-                        </div>
-                        <div>
-                          <div className="flex items-center gap-2 mb-1 flex-wrap">
-                            <p className="font-bold text-slate-600 text-sm">
-                              {formatDate(apt.date, { year: undefined })}
-                              <span className="text-slate-400 font-normal ml-2">
-                                {formatTime(apt.date)}
-                              </span>
-                            </p>
-                            {apt.donationType && <DonationTypeBadge type={apt.donationType} />}
+                <div className="grid gap-3">
+                  {finished.map((apt) => (
+                    <div
+                      key={apt._id}
+                      className="bg-slate-50/50 rounded-xl p-4 border border-slate-100 opacity-75 grayscale-[0.5]"
+                    >
+                      <div className="flex items-center justify-between gap-4">
+                        <div className="flex items-center gap-4 flex-1">
+                          <div className="w-10 h-10 bg-slate-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                            <RiCalendarLine size={18} className="text-slate-400" />
                           </div>
-                          {apt.userId && (
-                            <p className="text-xs text-slate-500">
-                              {apt.userId.firstName} {apt.userId.lastName}
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-2 mb-0.5">
+                              <p className="font-bold text-slate-600 text-sm truncate">
+                                {apt.userId?.firstName} {apt.userId?.lastName || "Donor"}
+                              </p>
+                              <StatusBadge status={apt.status} />
+                            </div>
+                            <p className="text-xs text-slate-400 font-medium">
+                              {formatDate(apt.date)} • {formatTime(apt.date)}
                             </p>
-                          )}
-                          {apt.notes && <p className="text-xs text-slate-400 mt-0.5">{apt.notes}</p>}
+                          </div>
+                        </div>
+                        <div className="shrink-0">
+                          {apt.donationType && <DonationTypeBadge type={apt.donationType} />}
                         </div>
                       </div>
-                      <StatusBadge status={apt.status} />
                     </div>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
             )}
           </div>
