@@ -139,11 +139,10 @@ const RequestDetailPage = () => {
   };
 
   const handleApproveToInventory = () => {
-    reviewMut.mutate({ 
-      decision: "Approved", 
-      fulfillmentMethod: "inventory",
-      appointmentDate: request.date 
-    });
+    setFulfillmentMethod("inventory");
+    const dateStr = request.date ? new Date(request.date).toISOString().slice(0, 10) : "";
+    if (dateStr) setAppointmentDate(`${dateStr}T09:00`);
+    setShowAppointmentModal(true);
   };
 
   const handleScheduleAppointment = () => {
@@ -152,21 +151,31 @@ const RequestDetailPage = () => {
       return;
     }
     
+    // Convert local datetime string to ISO to prevent timezone shifts
+    const isoAppointmentDate = new Date(appointmentDate).toISOString();
+
     if (fulfillmentMethod === "patient") {
       reviewMut.mutate({
         decision: "Approved",
         fulfillmentMethod: "patient",
         receiveRequestId: selectedPatient._id,
-        appointmentDate,
+        appointmentDate: isoAppointmentDate,
       });
       setShowPatientModal(false);
       setShowAppointmentModal(false);
       setSelectedPatient(null);
+    } else if (fulfillmentMethod === "inventory") {
+      reviewMut.mutate({ 
+        decision: "Approved", 
+        fulfillmentMethod: "inventory",
+        appointmentDate: isoAppointmentDate 
+      });
+      setShowAppointmentModal(false);
     } else {
       assignDonorMut.mutate({
         donorId: selectedDonor._id,
         requestId: id,
-        appointmentDate,
+        appointmentDate: isoAppointmentDate,
       });
     }
   };
@@ -598,15 +607,17 @@ const RequestDetailPage = () => {
       )}
 
       {/* Appointment Scheduling Modal */}
-      {showAppointmentModal && selectedDonor && (
+      {showAppointmentModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-xl max-w-md w-full">
             <div className="p-6 border-b border-slate-200">
               <h3 className="font-black text-lg text-slate-800">Schedule Appointment</h3>
               <p className="text-sm text-slate-500 mt-1">
                 For {fulfillmentMethod === "patient" 
-                  ? (selectedPatient.userId?.firstName || selectedPatient.patientName)
-                  : (selectedDonor.firstName)}
+                  ? (selectedPatient?.userId?.firstName || selectedPatient?.patientName)
+                  : fulfillmentMethod === "inventory"
+                  ? (request?.userId?.firstName || "Donor")
+                  : (selectedDonor?.firstName)}
               </p>
             </div>
             <div className="p-6 space-y-4">
@@ -624,10 +635,10 @@ const RequestDetailPage = () => {
               <div className="flex gap-3">
                 <button
                   onClick={handleScheduleAppointment}
-                  disabled={assignDonorMut.isPending}
+                  disabled={assignDonorMut.isPending || reviewMut.isPending}
                   className="flex-1 bg-primary text-white font-bold py-3 rounded-lg hover:bg-primary/90 transition disabled:opacity-50"
                 >
-                  {assignDonorMut.isPending ? "Scheduling..." : "Confirm"}
+                  {(assignDonorMut.isPending || reviewMut.isPending) ? "Scheduling..." : "Confirm"}
                 </button>
                 <button
                   onClick={() => {

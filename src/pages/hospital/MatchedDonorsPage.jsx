@@ -60,16 +60,18 @@ const MatchedDonorsPage = () => {
       return
     }
 
+    const isoAppointmentDate = new Date(appointmentDate).toISOString()
+
     if (assignModal.request) {
       assignMut.mutate({
         donorId: assignModal.donor._id,
         requestId: assignModal.request._id,
-        appointmentDate,
+        appointmentDate: isoAppointmentDate,
       })
     } else {
       scheduleMut.mutate({
         userId: assignModal.donor._id,
-        date: appointmentDate,
+        date: isoAppointmentDate,
         donationType: 'blood'
       });
     }
