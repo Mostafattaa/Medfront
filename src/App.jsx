@@ -62,6 +62,9 @@ import NotFoundPage from "./pages/NotFoundPage.jsx";
 import HowItWorksPage from "./pages/HowItWorksPage.jsx";
 import BloodFinderPage from "./pages/BloodFinderPage.jsx";
 
+// Shared
+import ChangePasswordPage from "./pages/shared/ChangePasswordPage.jsx";
+
 const ROLE_HOME = {
   User: "/dashboard",
   Hospital: "/hospital/dashboard",
@@ -332,6 +335,16 @@ export default function App() {
               </PrivateRoute>
             }
           />
+          <Route
+            path="/change-password"
+            element={
+              <PrivateRoute allowedRoles={["User"]}>
+                <DashboardLayout>
+                  <ChangePasswordPage />
+                </DashboardLayout>
+              </PrivateRoute>
+            }
+          />
 
           {/* Hospital routes */}
           <Route
@@ -434,6 +447,16 @@ export default function App() {
               </PrivateRoute>
             }
           />
+          <Route
+            path="/hospital/change-password"
+            element={
+              <PrivateRoute allowedRoles={["Hospital"]}>
+                <DashboardLayout>
+                  <ChangePasswordPage />
+                </DashboardLayout>
+              </PrivateRoute>
+            }
+          />
 
           {/* Admin routes */}
           <Route
@@ -512,6 +535,16 @@ export default function App() {
               <PrivateRoute allowedRoles={["Admin"]}>
                 <DashboardLayout>
                   <AdminProfilePage />
+                </DashboardLayout>
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/admin/change-password"
+            element={
+              <PrivateRoute allowedRoles={["Admin"]}>
+                <DashboardLayout>
+                  <ChangePasswordPage />
                 </DashboardLayout>
               </PrivateRoute>
             }

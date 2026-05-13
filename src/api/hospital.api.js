@@ -5,12 +5,14 @@ const logErr = (label, err) => { console.error(`[API] ${label} error`, err.respo
 
 export const getHospitalProfile = () => client.get("/api/hospital/me").then(r => log('getHospitalProfile', r)).catch(e => logErr('getHospitalProfile', e));
 export const updateHospitalProfile = (data) => client.put("/api/hospital/profile", data).then(r => log('updateHospitalProfile', r)).catch(e => logErr('updateHospitalProfile', e));
+export const changePasswordHospital = (data) => client.patch("/api/hospital/change-password", data).then(r => log('changePasswordHospital', r)).catch(e => logErr('changePasswordHospital', e));
 export const getHospitalDashboard = () => client.get("/api/hospital/dashboard-stats").then(r => log('getHospitalDashboard', r)).catch(e => logErr('getHospitalDashboard', e));
 
 export const getRequests = (type) => client.get(`/api/hospital/requests${type ? `?type=${type}` : ""}`).then(r => log('getRequests', r)).catch(e => logErr('getRequests', e));
 export const getRequestById = (type, id) => client.get(`/api/hospital/requests/${type}/${id}`).then(r => log('getRequestById', r)).catch(e => logErr('getRequestById', e));
 export const getFulfillmentOptions = (id) => client.get(`/api/hospital/requests/receive/${id}/fulfillment-options`).then(r => log('getFulfillmentOptions', r)).catch(e => logErr('getFulfillmentOptions', e));
 export const reviewRequest = (type, id, data) => client.patch(`/api/hospital/review-request/${type}/${id}`, data).then(r => log('reviewRequest', r)).catch(e => logErr('reviewRequest', e));
+export const getEligiblePatientsForDonation = (id) => client.get(`/api/hospital/donation/${id}/eligible-patients`).then(r => log('getEligiblePatientsForDonation', r)).catch(e => logErr('getEligiblePatientsForDonation', e));
 
 export const getMatchedDonors = (params) => client.get("/api/hospital/matched-donors", { params }).then(r => log('getMatchedDonors', r)).catch(e => logErr('getMatchedDonors', e));
 export const getEligibleRequestsForDonor = (donorId) => client.get(`/api/hospital/donor/${donorId}/eligible-requests`).then(r => log('getEligibleRequestsForDonor', r)).catch(e => logErr('getEligibleRequestsForDonor', e));

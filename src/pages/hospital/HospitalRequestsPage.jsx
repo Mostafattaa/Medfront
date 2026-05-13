@@ -1,15 +1,19 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
-import { getRequests } from "../../api/hospital.api";
+import { getRequests, reviewRequest } from "../../api/hospital.api";
 import LoadingSpinner from "../../components/shared/LoadingSpinner.jsx";
 import BloodTypeBadge from "../../components/shared/BloodTypeBadge.jsx";
 import StatusBadge from "../../components/shared/StatusBadge.jsx";
 import EmptyState from "../../components/shared/EmptyState.jsx";
+import ConfirmDialog from "../../components/shared/ConfirmDialog.jsx";
+import toast from "react-hot-toast";
 import {
   RiFileList3Line,
   RiAlertLine,
   RiArrowRightLine,
+  RiCalendarCheckLine,
+  RiLinksLine,
   RiRefreshLine,
 } from "react-icons/ri";
 import { formatDate } from "../../utils/dateUtils";
@@ -27,11 +31,25 @@ const HospitalRequestsPage = () => {
   const [tab, setTab] = useState("donation");
   const [statusFilter, setStatusFilter] = useState("All");
 
-  const { data, isLoading, dataUpdatedAt } = useQuery({
+  const { data, isLoading, dataUpdatedAt, refetch } = useQuery({
     queryKey: ["hospital-requests", tab],
     queryFn: () => getRequests(tab),
     refetchInterval: 15000,
     refetchIntervalInBackground: false,
+  });
+
+  const [confirmAction, setConfirmAction] = useState(null);
+
+  const { mutate: handleReview, isLoading: isReviewing } = useMutation({
+    mutationFn: ({ id, status }) => reviewRequest("donation", id, { status }),
+    onSuccess: () => {
+      toast.success("Donation approved and appointment scheduled!");
+      refetch();
+      setConfirmAction(null);
+    },
+    onError: (err) => {
+      toast.error(err.response?.data?.message || "Action failed");
+    },
   });
 
   const all =
@@ -157,13 +175,33 @@ const HospitalRequestsPage = () => {
                     <StatusBadge status={r.status} />
                   </td>
                   <td className="table-cell-nowrap">
-                    <Link
-                      to={`/hospital/requests/${tab}/${r._id}`}
-                      className="text-primary hover:underline flex items-center gap-1 text-xs font-black uppercase tracking-wider"
-                    >
-                      {r.status === "Pending" ? "Review" : "View"}
-                      <RiArrowRightLine size={14} />
-                    </Link>
+                    <div className="flex items-center gap-2">
+                      {tab === "donation" && r.status === "Pending" && (
+                        <div className="flex items-center gap-1">
+                          <button
+                            onClick={() => setConfirmAction({ id: r._id, type: "Approved" })}
+                            className="p-2 bg-green-50 text-green-600 rounded-lg hover:bg-green-100 transition shadow-sm border border-green-200"
+                            title="Approve & Schedule for Inventory"
+                          >
+                            <RiCalendarCheckLine size={16} />
+                          </button>
+                          <Link
+                            to={`/hospital/requests/donation/${r._id}`}
+                            className="p-2 bg-blue-50 text-blue-600 rounded-lg hover:bg-blue-100 transition shadow-sm border border-blue-200"
+                            title="Match with Patient"
+                          >
+                            <RiLinksLine size={16} />
+                          </Link>
+                        </div>
+                      )}
+                      <Link
+                        to={`/hospital/requests/${tab}/${r._id}`}
+                        className="p-2 bg-slate-50 text-slate-500 rounded-lg hover:bg-slate-100 transition border border-slate-200"
+                        title="View Details"
+                      >
+                        <RiArrowRightLine size={16} />
+                      </Link>
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -171,6 +209,16 @@ const HospitalRequestsPage = () => {
           </table>
         </div>
       )}
+      {/* Confirmation Dialog */}
+      <ConfirmDialog
+        open={!!confirmAction}
+        title="Confirm Approval"
+        message="This will automatically approve the request and schedule an appointment for the donor. An email will be sent to the donor. Continue?"
+        onConfirm={() => handleReview({ id: confirmAction.id, status: confirmAction.type })}
+        onCancel={() => setConfirmAction(null)}
+        confirmLabel="Approve & Schedule"
+        isLoading={isReviewing}
+      />
     </div>
   );
 };

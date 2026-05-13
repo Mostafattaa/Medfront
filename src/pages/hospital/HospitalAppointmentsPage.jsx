@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useForm, useWatch } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import {
   getHospitalAppointments,
   scheduleAppointment,
@@ -10,7 +10,6 @@ import {
 } from "../../api/hospital.api";
 import LoadingSpinner from "../../components/shared/LoadingSpinner.jsx";
 import StatusBadge from "../../components/shared/StatusBadge.jsx";
-import EmptyState from "../../components/shared/EmptyState.jsx";
 import BloodTypeBadge from "../../components/shared/BloodTypeBadge.jsx";
 import DonationTypeBadge from "../../components/shared/DonationTypeBadge.jsx";
 import {
@@ -22,7 +21,6 @@ import {
   RiAlarmLine,
   RiMailLine,
   RiPhoneLine,
-  RiCloseLine,
 } from "react-icons/ri";
 import toast from "react-hot-toast";
 import { formatDate, formatTime } from "../../utils/dateUtils";
@@ -35,11 +33,9 @@ const HospitalAppointmentsPage = () => {
   const [newDate, setNewDate] = useState("");
   const [donationType, setDonationType] = useState("blood");
   const qc = useQueryClient();
-  const { register, handleSubmit, reset, control } = useForm({
+  const { register, handleSubmit, reset } = useForm({
     defaultValues: { donationType: "blood" },
   });
-
-  const selectedType = useWatch({ control, name: "donationType" });
 
   const { data, isLoading } = useQuery({
     queryKey: ["hospital-appointments"],

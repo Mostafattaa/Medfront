@@ -1,4 +1,4 @@
-﻿import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { 
   getRequestById, 
@@ -6,6 +6,8 @@ import {
   getFulfillmentOptions,
   assignDonorToRequest,
   getMatchedDonors,
+  getEligiblePatientsForDonation,
+  getInventory,
 } from "../../api/hospital.api";
 import LoadingSpinner from "../../components/shared/LoadingSpinner.jsx";
 import BloodTypeBadge from "../../components/shared/BloodTypeBadge.jsx";
@@ -40,6 +42,9 @@ const RequestDetailPage = () => {
   const [selectedDonor, setSelectedDonor] = useState(null);
   const [showAppointmentModal, setShowAppointmentModal] = useState(false);
   const [appointmentDate, setAppointmentDate] = useState("");
+  const [selectedPatient, setSelectedPatient] = useState(null);
+  const [showPatientModal, setShowPatientModal] = useState(false);
+  const [fulfillmentMethod, setFulfillmentMethod] = useState("");
 
   const { data, isLoading } = useQuery({
     queryKey: ["request-detail", type, id],
@@ -57,17 +62,37 @@ const RequestDetailPage = () => {
   });
   const options = optionsData?.data?.options || {};
 
+  // Fetch hospital inventory status
+  const { data: inventoryData } = useQuery({
+    queryKey: ["hospital-inventory"],
+    queryFn: getInventory,
+  });
+  const hasInventory = (inventoryData?.data?.inventory?.length || 0) > 0;
+
+  // Fetch eligible patients for donation requests
+  const { data: patientsData, isLoading: patientsLoading } = useQuery({
+    queryKey: ["eligible-patients-for-donation", id],
+    queryFn: () => getEligiblePatientsForDonation(id),
+    enabled: type === "donation" && isPending && showPatientModal,
+  });
+  const eligiblePatients = patientsData?.data?.requests || [];
+
   // Fetch matched donors when modal opens
-  const { data: donorsData, isLoading: donorsLoading } = useQuery({
+  useQuery({
     queryKey: ["matched-donors-for-request", request?.bloodType],
     queryFn: () => getMatchedDonors({ bloodType: request?.bloodType }),
     enabled: showDonorModal && !!request?.bloodType,
   });
-  const donors = donorsData?.data?.donors || [];
 
   const reviewMut = useMutation({
-    mutationFn: ({ decision, fulfillmentMethod, alertRadius }) => 
-      reviewRequest(type, id, { status: decision, fulfillmentMethod, alertRadius }),
+    mutationFn: ({ decision, fulfillmentMethod, alertRadius, receiveRequestId, appointmentDate }) => 
+      reviewRequest(type, id, { 
+        status: decision, 
+        fulfillmentMethod, 
+        alertRadius, 
+        receiveRequestId, 
+        appointmentDate 
+      }),
     onSuccess: () => {
       qc.invalidateQueries(["hospital-requests"]);
       qc.invalidateQueries(["request-detail", type, id]);
@@ -107,9 +132,18 @@ const RequestDetailPage = () => {
     reviewMut.mutate({ decision: "Approved", fulfillmentMethod: "alert", alertRadius: 20 });
   };
 
-  const handleDonorSelect = (donor) => {
-    setSelectedDonor(donor);
+  const handlePatientSelect = (patient) => {
+    setSelectedPatient(patient);
+    setFulfillmentMethod("patient");
     setShowAppointmentModal(true);
+  };
+
+  const handleApproveToInventory = () => {
+    reviewMut.mutate({ 
+      decision: "Approved", 
+      fulfillmentMethod: "inventory",
+      appointmentDate: request.date 
+    });
   };
 
   const handleScheduleAppointment = () => {
@@ -117,11 +151,24 @@ const RequestDetailPage = () => {
       toast.error("Please select appointment date and time");
       return;
     }
-    assignDonorMut.mutate({
-      donorId: selectedDonor._id,
-      requestId: id,
-      appointmentDate,
-    });
+    
+    if (fulfillmentMethod === "patient") {
+      reviewMut.mutate({
+        decision: "Approved",
+        fulfillmentMethod: "patient",
+        receiveRequestId: selectedPatient._id,
+        appointmentDate,
+      });
+      setShowPatientModal(false);
+      setShowAppointmentModal(false);
+      setSelectedPatient(null);
+    } else {
+      assignDonorMut.mutate({
+        donorId: selectedDonor._id,
+        requestId: id,
+        appointmentDate,
+      });
+    }
   };
 
   if (isLoading) return <LoadingSpinner fullPage />;
@@ -357,21 +404,43 @@ const RequestDetailPage = () => {
               </div>
             )}
 
-            {/* Standard Actions for Donation Requests */}
+            {/* Smart Approval Options for Donation Requests */}
             {isPending && type === "donation" && (
-              <div className="flex gap-3 pt-2">
-                <button
-                  onClick={() => setConfirm("Approved")}
-                  className="flex-1 flex items-center justify-center gap-2 bg-green-600 text-white font-bold py-3 rounded-xl hover:bg-green-700 transition text-sm"
-                >
-                  <RiCheckLine size={16} /> Approve
-                </button>
-                <button
-                  onClick={() => setConfirm("Rejected")}
-                  className="flex-1 flex items-center justify-center gap-2 bg-red-50 text-red-600 font-bold py-3 rounded-xl hover:bg-red-100 transition text-sm border border-red-200"
-                >
-                  <RiCloseLine size={16} /> Reject
-                </button>
+              <div className="pt-4 border-t border-slate-100 space-y-3">
+                <h3 className="font-bold text-slate-700 text-sm">Review Donation Request:</h3>
+                
+                <div className="grid sm:grid-cols-2 gap-3">
+                  {/* Option 1: Assign to Patient */}
+                  <button
+                    onClick={() => setShowPatientModal(true)}
+                    className="p-4 rounded-xl border-2 border-blue-200 bg-blue-50 text-left hover:bg-blue-100 transition group"
+                  >
+                    <RiLinksLine className="text-blue-600 mb-2 group-hover:scale-110 transition" size={24} />
+                    <p className="font-bold text-slate-800 text-sm">Assign to Patient</p>
+                    <p className="text-xs text-slate-500 mt-1">Match this donor with a patient who needs this blood type.</p>
+                  </button>
+
+                  {/* Option 2: Add to Inventory (Stock) */}
+                  {hasInventory && (
+                    <button
+                      onClick={handleApproveToInventory}
+                      className="p-4 rounded-xl border-2 border-green-200 bg-green-50 text-left hover:bg-green-100 transition group"
+                    >
+                      <RiDropLine className="text-green-600 mb-2 group-hover:scale-110 transition" size={24} />
+                      <p className="font-bold text-slate-800 text-sm">Add to Hospital Stock</p>
+                      <p className="text-xs text-slate-500 mt-1">Accept donation for general hospital inventory use.</p>
+                    </button>
+                  )}
+                </div>
+
+                <div className="flex gap-3">
+                  <button
+                    onClick={() => setConfirm("Rejected")}
+                    className="flex-1 py-3 rounded-xl border border-red-200 text-red-600 font-bold hover:bg-red-50 transition text-sm flex items-center justify-center gap-2"
+                  >
+                    <RiCloseLine size={16} /> Reject
+                  </button>
+                </div>
               </div>
             )}
           </div>
@@ -471,43 +540,53 @@ const RequestDetailPage = () => {
         </div>
       </div>
 
-      {/* Donor Selection Modal */}
-      {showDonorModal && (
+      {/* Patient Selection Modal */}
+      {showPatientModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-xl max-w-3xl w-full max-h-[80vh] overflow-y-auto">
             <div className="p-6 border-b border-slate-200 flex items-center justify-between sticky top-0 bg-white">
-              <h3 className="font-black text-lg text-slate-800">Select Donor</h3>
+              <div>
+                <h3 className="font-black text-lg text-slate-800">Select Patient</h3>
+                <p className="text-xs text-slate-500">Matching {request.bloodType} donor to pending requests</p>
+              </div>
               <button
-                onClick={() => setShowDonorModal(false)}
+                onClick={() => setShowPatientModal(false)}
                 className="text-slate-400 hover:text-slate-600"
               >
                 <RiCloseIcon size={24} />
               </button>
             </div>
             <div className="p-6">
-              {donorsLoading ? (
+              {patientsLoading ? (
                 <LoadingSpinner />
-              ) : donors.length === 0 ? (
-                <p className="text-center text-slate-400 py-8">No eligible donors found</p>
+              ) : eligiblePatients.length === 0 ? (
+                <div className="text-center py-8 space-y-3">
+                  <RiUserLine size={48} className="mx-auto text-slate-200" />
+                  <p className="text-slate-400">No compatible patient requests found</p>
+                </div>
               ) : (
                 <div className="space-y-3">
-                  {donors.map((donor) => (
+                  {eligiblePatients.map((patient) => (
                     <div
-                      key={donor._id}
-                      className="border border-slate-200 rounded-lg p-4 hover:border-primary transition cursor-pointer"
-                      onClick={() => handleDonorSelect(donor)}
+                      key={patient._id}
+                      className="border border-slate-200 rounded-xl p-4 hover:border-primary hover:bg-slate-50 transition cursor-pointer"
+                      onClick={() => handlePatientSelect(patient)}
                     >
-                      <div className="flex items-center justify-between">
-                        <div>
+                      <div className="flex items-start justify-between">
+                        <div className="space-y-1">
                           <p className="font-bold text-slate-800">
-                            {donor.firstName} {donor.lastName}
+                            {patient.userId?.firstName} {patient.userId?.lastName || patient.patientName}
                           </p>
-                          <p className="text-sm text-slate-500">{donor.email}</p>
-                          {donor.phone && (
-                            <p className="text-sm text-slate-500">{donor.phone}</p>
+                          <div className="flex items-center gap-2 text-xs text-slate-500 font-medium">
+                            <RiMapPinLine size={12} /> {patient.location?.address?.substring(0, 40)}...
+                          </div>
+                          {patient.isUrgent && (
+                            <span className="inline-flex items-center gap-1 text-[10px] font-black text-red-600 bg-red-50 px-2 py-0.5 rounded-full uppercase tracking-widest">
+                              <RiAlertLine size={10} /> Urgent
+                            </span>
                           )}
                         </div>
-                        <BloodTypeBadge type={donor.bloodType} />
+                        <BloodTypeBadge type={patient.bloodType} />
                       </div>
                     </div>
                   ))}
@@ -525,7 +604,9 @@ const RequestDetailPage = () => {
             <div className="p-6 border-b border-slate-200">
               <h3 className="font-black text-lg text-slate-800">Schedule Appointment</h3>
               <p className="text-sm text-slate-500 mt-1">
-                For {selectedDonor.firstName} {selectedDonor.lastName}
+                For {fulfillmentMethod === "patient" 
+                  ? (selectedPatient.userId?.firstName || selectedPatient.patientName)
+                  : (selectedDonor.firstName)}
               </p>
             </div>
             <div className="p-6 space-y-4">
@@ -566,13 +647,25 @@ const RequestDetailPage = () => {
 
       <ConfirmDialog
         open={!!confirm}
-        message={`Are you sure you want to ${confirm === "Approved" ? "approve" : "reject"} this request?`}
+        message={`Are you sure you want to ${
+          confirm === "Approved" 
+            ? "approve" 
+            : confirm === "Completed" 
+              ? "complete and add this donation to your inventory" 
+              : "reject"
+        } this request?`}
         onConfirm={() => {
           reviewMut.mutate({ decision: confirm });
           setConfirm(null);
         }}
         onCancel={() => setConfirm(null)}
-        confirmLabel={confirm === "Approved" ? "Approve" : "Reject"}
+        confirmLabel={
+          confirm === "Approved" 
+            ? "Approve" 
+            : confirm === "Completed" 
+              ? "Complete Donation" 
+              : "Reject"
+        }
         danger={confirm === "Rejected"}
       />
     </div>

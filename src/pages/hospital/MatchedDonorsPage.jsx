@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { getMatchedDonors, setUserAvailability, getEligibleRequestsForDonor, assignDonorToRequest } from '../../api/hospital.api'
+import { getMatchedDonors, setUserAvailability, getEligibleRequestsForDonor, assignDonorToRequest, scheduleAppointment } from '../../api/hospital.api'
 import BloodTypeBadge from '../../components/shared/BloodTypeBadge.jsx'
 import LoadingSpinner from '../../components/shared/LoadingSpinner.jsx'
 import EmptyState from '../../components/shared/EmptyState.jsx'
 import StatusBadge from '../../components/shared/StatusBadge.jsx'
-import { RiUserSearchLine, RiMapPinLine, RiMailLine, RiPhoneLine, RiCloseLine, RiCalendarLine, RiCheckLine, RiAlertLine } from 'react-icons/ri'
+import { RiUserSearchLine, RiMapPinLine, RiMailLine, RiPhoneLine, RiCloseLine, RiCalendarLine, RiCheckLine, RiAlertLine, RiDropLine } from 'react-icons/ri'
 import toast from 'react-hot-toast'
 
 const BLOOD_TYPES = ['O-','O+','A-','A+','B-','B+','AB-','AB+']
@@ -59,12 +59,33 @@ const MatchedDonorsPage = () => {
       toast.error('Please select an appointment date')
       return
     }
-    assignMut.mutate({
-      donorId: assignModal.donor._id,
-      requestId: assignModal.request._id,
-      appointmentDate,
-    })
+
+    if (assignModal.request) {
+      assignMut.mutate({
+        donorId: assignModal.donor._id,
+        requestId: assignModal.request._id,
+        appointmentDate,
+      })
+    } else {
+      scheduleMut.mutate({
+        userId: assignModal.donor._id,
+        date: appointmentDate,
+        donationType: 'blood'
+      });
+    }
   }
+
+  const scheduleMut = useMutation({
+    mutationFn: (data) => scheduleAppointment(data),
+    onSuccess: () => {
+      qc.invalidateQueries(['matched-donors']);
+      qc.invalidateQueries(['hospital-appointments']);
+      toast.success('Appointment scheduled for general donation!');
+      setAssignModal({ open: false, donor: null, request: null });
+      setAppointmentDate('');
+    },
+    onError: (e) => toast.error(e.response?.data?.message || 'Scheduling failed'),
+  });
 
   return (
     <div className="space-y-6">
@@ -158,11 +179,25 @@ const MatchedDonorsPage = () => {
                         </button>
                       </td>
                       <td className="table-cell-nowrap">
-                        <button
-                          onClick={() => setSelectedDonor(d._id)}
-                          className="flex items-center gap-1 bg-primary text-white text-xs font-black px-4 py-2 rounded-xl hover:opacity-90 transition shadow-sm">
-                          <RiUserSearchLine size={15} /> Assign
-                        </button>
+                        <div className="flex gap-2">
+                          <button
+                            onClick={() => setSelectedDonor(d._id)}
+                            className="flex items-center gap-1 bg-primary text-white text-[10px] font-black px-3 py-1.5 rounded-lg hover:opacity-90 transition shadow-sm"
+                            title="Assign to a specific receive request"
+                          >
+                            <RiUserSearchLine size={14} /> Assign
+                          </button>
+                          <button
+                            onClick={() => {
+                              setSelectedDonor(null); // Ensure no request is selected
+                              setAssignModal({ open: true, donor: d, request: null }); // request: null means general donation
+                            }}
+                            className="flex items-center gap-1 bg-green-600 text-white text-[10px] font-black px-3 py-1.5 rounded-lg hover:bg-green-700 transition shadow-sm"
+                            title="Schedule for general inventory donation"
+                          >
+                            <RiDropLine size={14} /> Add to Stock
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))}
@@ -273,13 +308,19 @@ const MatchedDonorsPage = () => {
               </div>
 
               <div className="bg-slate-50 rounded-lg p-3">
-                <span className="text-xs text-slate-400 font-semibold uppercase block mb-1">Patient</span>
+                <span className="text-xs text-slate-400 font-semibold uppercase block mb-1">
+                  {assignModal.request ? 'Patient' : 'Fulfillment'}
+                </span>
                 <span className="font-bold text-slate-700">
-                  {assignModal.request?.userId?.firstName} {assignModal.request?.userId?.lastName}
+                  {assignModal.request 
+                    ? `${assignModal.request?.userId?.firstName} ${assignModal.request?.userId?.lastName}`
+                    : 'General Inventory Donation'}
                 </span>
-                <span className="ml-2">
-                  <BloodTypeBadge type={assignModal.request?.bloodType} />
-                </span>
+                {assignModal.request && (
+                  <span className="ml-2">
+                    <BloodTypeBadge type={assignModal.request?.bloodType} />
+                  </span>
+                )}
               </div>
 
               <div>

@@ -19,6 +19,7 @@ import {
   RiUserLine,
   RiHistoryLine,
   RiAddCircleLine,
+  RiLockPasswordLine,
 } from "react-icons/ri";
 import { useQuery } from "@tanstack/react-query";
 import { getNotifications } from "../../api/user.api";
@@ -102,6 +103,13 @@ const USER_LINKS = [
     color: "text-indigo-600",
     bg: "bg-indigo-50",
   },
+  {
+    to: "/change-password",
+    icon: RiLockPasswordLine,
+    label: "Change Password",
+    color: "text-slate-600",
+    bg: "bg-slate-100",
+  },
 ];
 
 const HOSPITAL_LINKS = [
@@ -160,6 +168,13 @@ const HOSPITAL_LINKS = [
     label: "Submit Blood Request",
     color: "text-red-600",
     bg: "bg-red-50",
+  },
+  {
+    to: "/hospital/change-password",
+    icon: RiLockPasswordLine,
+    label: "Change Password",
+    color: "text-slate-600",
+    bg: "bg-slate-100",
   },
 ];
 
@@ -224,6 +239,13 @@ const ADMIN_LINKS = [
     to: "/blockchain",
     icon: RiLinksLine,
     label: "Blockchain",
+    color: "text-slate-600",
+    bg: "bg-slate-100",
+  },
+  {
+    to: "/admin/change-password",
+    icon: RiLockPasswordLine,
+    label: "Change Password",
     color: "text-slate-600",
     bg: "bg-slate-100",
   },

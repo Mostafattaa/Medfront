@@ -19,6 +19,11 @@ export const updateProfile = (data) =>
     .put("/api/user/profile", data)
     .then((r) => log("updateProfile", r))
     .catch((e) => logErr("updateProfile", e));
+export const changePassword = (data) =>
+  client
+    .patch("/api/user/change-password", data)
+    .then((r) => log("changePassword", r))
+    .catch((e) => logErr("changePassword", e));
 export const uploadAvatar = (formData) =>
   client
     .post("/api/user/upload-avatar", formData, {
