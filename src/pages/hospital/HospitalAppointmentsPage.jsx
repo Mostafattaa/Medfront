@@ -23,7 +23,7 @@ import {
   RiPhoneLine,
 } from "react-icons/ri";
 import toast from "react-hot-toast";
-import { formatDate, formatTime } from "../../utils/dateUtils";
+import { formatDate, formatTime, toLocalISOString } from "../../utils/dateUtils";
 
 const HospitalAppointmentsPage = () => {
   const [showForm, setShowForm] = useState(false);
@@ -194,17 +194,27 @@ const HospitalAppointmentsPage = () => {
       {finished.length > 0 && (
         <div className="space-y-4 pt-10 border-t border-slate-100">
            <h2 className="text-xs font-black uppercase text-slate-400 tracking-widest px-2">History Archive ({finished.length})</h2>
-           <div className="grid sm:grid-cols-2 gap-3">
+           <div className="grid md:grid-cols-2 gap-4">
               {finished.map(apt => (
-                <div key={apt._id} className="bg-slate-50/50 rounded-2xl p-4 flex items-center justify-between gap-4 border border-slate-100 opacity-60">
-                   <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center text-slate-400 shadow-sm"><RiCalendarLine size={20} /></div>
-                      <div>
-                         <p className="text-sm font-black text-slate-700">{apt.userId?.firstName} {apt.userId?.lastName}</p>
-                         <p className="text-[10px] font-bold text-slate-400 uppercase tracking-tighter">{formatDate(apt.date)} • {formatTime(apt.date)}</p>
+                <div key={apt._id} className="bg-white rounded-2xl p-4 flex items-center justify-between gap-4 border border-slate-100 opacity-80 hover:opacity-100 transition shadow-sm">
+                   <div className="flex items-center gap-4 min-w-0">
+                      <div className="w-12 h-12 bg-slate-50 rounded-xl flex items-center justify-center text-slate-400 shrink-0"><RiCalendarLine size={24} /></div>
+                      <div className="min-w-0">
+                         <div className="flex items-center gap-2 mb-1">
+                           <p className="text-sm font-black text-slate-700 truncate">{apt.userId?.firstName} {apt.userId?.lastName}</p>
+                           {apt.userId?.bloodType && <BloodTypeBadge type={apt.userId.bloodType} />}
+                         </div>
+                         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                           <p className="text-[10px] font-bold text-slate-400 uppercase tracking-tighter">{formatDate(apt.date)} • {formatTime(apt.date)}</p>
+                           {apt.donationType && <DonationTypeBadge type={apt.donationType} />}
+                           <div className="flex items-center gap-1 text-[10px] text-slate-400"><RiMailLine size={10}/> {apt.userId?.email}</div>
+                         </div>
                       </div>
                    </div>
-                   <StatusBadge status={apt.status} />
+                   <div className="shrink-0 flex flex-col items-end gap-1">
+                     <StatusBadge status={apt.status} />
+                     {apt.blockchainTxHash && <span className="text-[9px] font-mono text-slate-300">#BC-RECORDED</span>}
+                   </div>
                 </div>
               ))}
            </div>
@@ -254,7 +264,7 @@ const HospitalAppointmentsPage = () => {
             <h3 className="text-xl font-black text-slate-800 tracking-tight text-center">Reschedule Donor</h3>
             <input 
               type="datetime-local" 
-              defaultValue={new Date(rescheduleDialog.date).toISOString().slice(0, 16)} 
+              defaultValue={toLocalISOString(rescheduleDialog.date)} 
               onChange={(e) => setNewDate(e.target.value)} 
               className="w-full px-4 py-3 rounded-2xl border-2 border-slate-100 focus:border-red-500 outline-none text-sm font-bold transition" 
             />

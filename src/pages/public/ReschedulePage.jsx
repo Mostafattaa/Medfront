@@ -10,6 +10,7 @@ import {
   RiAlertLine,
   RiDropLine,
 } from 'react-icons/ri'
+import { toLocalISOString } from '../../utils/dateUtils'
 
 const getRescheduleDetails = (token) =>
   client.get(`/api/reschedule/${token}`).then((r) => r.data)
@@ -159,7 +160,7 @@ const ReschedulePage = () => {
           </label>
           <input
             type="datetime-local"
-            min={new Date().toISOString().slice(0, 16)}
+            min={toLocalISOString(new Date())}
             value={newDate}
             onChange={(e) => setNewDate(e.target.value)}
             className="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-red-300"

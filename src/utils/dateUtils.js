@@ -37,3 +37,18 @@ export const formatDateTime = (dateValue) => {
 
   return `${formatDate(dateValue)} ${formatTime(dateValue)}`;
 };
+
+/**
+ * Returns a date string in YYYY-MM-DDTHH:MM format in local time.
+ * Perfect for <input type="datetime-local" /> default values.
+ */
+export const toLocalISOString = (dateValue) => {
+  if (!dateValue) return "";
+  const date = new Date(dateValue);
+  if (isNaN(date.getTime())) return "";
+
+  const offset = date.getTimezoneOffset();
+  const localDate = new Date(date.getTime() - offset * 60 * 1000);
+  return localDate.toISOString().slice(0, 16);
+};
+

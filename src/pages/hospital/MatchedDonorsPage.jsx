@@ -7,6 +7,7 @@ import EmptyState from '../../components/shared/EmptyState.jsx'
 import StatusBadge from '../../components/shared/StatusBadge.jsx'
 import { RiUserSearchLine, RiMapPinLine, RiMailLine, RiPhoneLine, RiCloseLine, RiCalendarLine, RiCheckLine, RiAlertLine, RiDropLine } from 'react-icons/ri'
 import toast from 'react-hot-toast'
+import { toLocalISOString } from '../../utils/dateUtils'
 
 const BLOOD_TYPES = ['O-','O+','A-','A+','B-','B+','AB-','AB+']
 
@@ -334,7 +335,7 @@ const MatchedDonorsPage = () => {
                   type="datetime-local"
                   value={appointmentDate}
                   onChange={e => setAppointmentDate(e.target.value)}
-                  min={new Date().toISOString().slice(0, 16)}
+                  min={toLocalISOString(new Date())}
                   className="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:border-primary outline-none text-sm"
                 />
               </div>

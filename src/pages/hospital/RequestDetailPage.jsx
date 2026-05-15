@@ -484,66 +484,101 @@ const RequestDetailPage = () => {
               </h3>
               <div className="space-y-3">
                 <div className="bg-slate-50 rounded-lg p-3">
-                  <span className="text-xs text-slate-400 font-semibold uppercase block mb-1">
-                    Full Name
-                  </span>
+                  <span className="text-xs text-slate-400 font-semibold uppercase block mb-1">Full Name</span>
                   <span className="text-sm font-bold text-slate-700">
                     {requester.firstName} {requester.lastName}
                   </span>
                 </div>
-                
+
+                {/* Blood Type – most important field */}
+                {(requester.bloodType || request.bloodType) && (
+                  <div className="bg-red-50 rounded-lg p-3 border border-red-100">
+                    <span className="text-xs text-red-400 font-semibold uppercase block mb-1.5">Blood Type</span>
+                    <BloodTypeBadge type={requester.bloodType || request.bloodType} />
+                  </div>
+                )}
+
                 {requester.email && (
                   <div className="bg-slate-50 rounded-lg p-3">
-                    <span className="text-xs text-slate-400 font-semibold uppercase block mb-1">
-                      Email
-                    </span>
-                    <a 
-                      href={`mailto:${requester.email}`}
-                      className="text-sm font-semibold text-primary hover:underline break-all"
-                    >
+                    <span className="text-xs text-slate-400 font-semibold uppercase block mb-1">Email</span>
+                    <a href={`mailto:${requester.email}`}
+                      className="text-sm font-semibold text-primary hover:underline break-all">
                       {requester.email}
                     </a>
                   </div>
                 )}
-                
+
                 {requester.phone && (
                   <div className="bg-slate-50 rounded-lg p-3">
-                    <span className="text-xs text-slate-400 font-semibold uppercase block mb-1">
-                      Phone Number
-                    </span>
-                    <a 
-                      href={`tel:${requester.phone}`}
-                      className="text-sm font-bold text-primary hover:underline"
-                    >
+                    <span className="text-xs text-slate-400 font-semibold uppercase block mb-1">Phone Number</span>
+                    <a href={`tel:${requester.phone}`}
+                      className="text-sm font-bold text-primary hover:underline">
                       {requester.phone}
                     </a>
                   </div>
                 )}
-                
+
                 <div className="grid grid-cols-2 gap-3">
                   {requester.age && (
                     <div className="bg-slate-50 rounded-lg p-3">
-                      <span className="text-xs text-slate-400 font-semibold uppercase block mb-1">
-                        Age
-                      </span>
-                      <span className="text-sm font-semibold text-slate-700">
-                        {requester.age} years
-                      </span>
+                      <span className="text-xs text-slate-400 font-semibold uppercase block mb-1">Age</span>
+                      <span className="text-sm font-semibold text-slate-700">{requester.age} years</span>
                     </div>
                   )}
-                  
                   {requester.gender && (
                     <div className="bg-slate-50 rounded-lg p-3">
-                      <span className="text-xs text-slate-400 font-semibold uppercase block mb-1">
-                        Gender
-                      </span>
-                      <span className="text-sm font-semibold text-slate-700">
-                        {requester.gender}
-                      </span>
+                      <span className="text-xs text-slate-400 font-semibold uppercase block mb-1">Gender</span>
+                      <span className="text-sm font-semibold text-slate-700">{requester.gender}</span>
                     </div>
                   )}
                 </div>
               </div>
+            </div>
+          )}
+
+          {/* Matched Donor info (for receive requests) */}
+          {request.donorId && (
+            <div className="bg-white rounded-xl p-5 shadow-sm border border-blue-100 space-y-3">
+              <h3 className="font-black text-slate-800 flex items-center gap-2 text-base">
+                <RiDropLine size={18} className="text-blue-500" /> Assigned Donor
+              </h3>
+              <div className="bg-blue-50 rounded-lg p-3">
+                <span className="text-xs text-blue-400 font-semibold uppercase block mb-1">Donor Name</span>
+                <span className="text-sm font-bold text-slate-700">
+                  {request.donorId.firstName} {request.donorId.lastName}
+                </span>
+              </div>
+              {request.donorId.bloodType && (
+                <div className="bg-red-50 rounded-lg p-3 border border-red-100">
+                  <span className="text-xs text-red-400 font-semibold uppercase block mb-1.5">Blood Type</span>
+                  <BloodTypeBadge type={request.donorId.bloodType} />
+                </div>
+              )}
+              {request.donorId.email && (
+                <div className="bg-slate-50 rounded-lg p-3">
+                  <span className="text-xs text-slate-400 font-semibold uppercase block mb-1">Email</span>
+                  <a href={`mailto:${request.donorId.email}`}
+                    className="text-sm font-semibold text-primary hover:underline break-all">
+                    {request.donorId.email}
+                  </a>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Reviewed By */}
+          {request.reviewedBy && (
+            <div className="bg-white rounded-xl p-4 shadow-sm border border-slate-100">
+              <span className="text-xs text-slate-400 font-semibold uppercase block mb-2">Reviewed By</span>
+              <p className="text-sm font-bold text-slate-700">{request.reviewedBy.name}</p>
+              {request.reviewedBy.email && (
+                <p className="text-xs text-slate-400">{request.reviewedBy.email}</p>
+              )}
+              {request.fulfillmentMethod && (
+                <span className="inline-block mt-2 text-[10px] font-black px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 uppercase tracking-widest">
+                  via {request.fulfillmentMethod}
+                </span>
+              )}
             </div>
           )}
         </div>
