@@ -114,6 +114,13 @@ const HospitalAppointmentsPage = () => {
                 <input type="datetime-local" {...register("date", { required: true })} className="w-full px-4 py-3 rounded-2xl border border-slate-200 focus:border-red-500 outline-none text-sm transition" />
               </div>
             </div>
+            <div>
+              <label className="block text-xs font-black text-slate-400 uppercase tracking-widest mb-2">Donation Type</label>
+              <select {...register("donationType", { required: true })} className="w-full px-4 py-3 rounded-2xl border border-slate-200 focus:border-red-500 outline-none text-sm bg-white transition">
+                <option value="blood">Whole Blood (450ml)</option>
+                <option value="plasma">Plasma (600ml)</option>
+              </select>
+            </div>
             <div className="flex gap-4">
               <button type="submit" className="bg-slate-800 text-white font-black px-8 py-3 rounded-2xl hover:bg-slate-900 transition">Schedule Now</button>
               <button type="button" onClick={() => setShowForm(false)} className="bg-slate-100 text-slate-600 font-black px-8 py-3 rounded-2xl hover:bg-slate-200 transition">Cancel</button>
