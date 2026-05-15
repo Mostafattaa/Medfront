@@ -23,17 +23,26 @@ import {
 } from "react-icons/ri";
 import { formatDate, formatTime } from "../../utils/dateUtils";
 
-const STATUSES = ["All", "Pending", "Matched", "Approved", "Completed", "Rejected"];
+const STATUSES = ["All", "Pending", "Matched", "Approved", "Completed", "Rejected", "Cancelled"];
+
+const STATUS_CONFIG = {
+  All: { icon: RiFileList3Line, color: "text-slate-600", bg: "bg-slate-50", border: "border-slate-200" },
+  Pending: { icon: RiTimeLine, color: "text-yellow-600", bg: "bg-yellow-50", border: "border-yellow-200" },
+  Matched: { icon: RiLinksLine, color: "text-blue-600", bg: "bg-blue-50", border: "border-blue-200" },
+  Approved: { icon: RiCheckboxCircleLine, color: "text-green-600", bg: "bg-green-50", border: "border-green-200" },
+  Completed: { icon: RiCalendarCheckLine, color: "text-emerald-600", bg: "bg-emerald-50", border: "border-emerald-200" },
+  Rejected: { icon: RiAlertLine, color: "text-red-600", bg: "bg-red-50", border: "border-red-200" },
+  Cancelled: { icon: RiRefreshLine, color: "text-gray-400", bg: "bg-gray-50", border: "border-gray-200" },
+};
 
 const HospitalRequestsPage = () => {
-  const [tab, setTab] = useState("donation");
+  const [tab, setTab] = useState("all");
   const [statusFilter, setStatusFilter] = useState("All");
 
   const { data, isLoading, dataUpdatedAt, refetch } = useQuery({
     queryKey: ["hospital-requests", tab],
-    queryFn: () => getRequests(tab),
+    queryFn: () => getRequests(tab === "all" ? "" : tab),
     refetchInterval: 15000,
-    refetchIntervalInBackground: false,
   });
 
   const [confirmAction, setConfirmAction] = useState(null);
@@ -50,23 +59,19 @@ const HospitalRequestsPage = () => {
     },
   });
 
-  const all =
-    data?.data?.donation || data?.data?.receive
-      ? (tab === "donation" ? data?.data?.donation : data?.data?.receive) || []
-      : [];
+  const allDonations = data?.data?.donation || [];
+  const allReceives = data?.data?.receive || [];
+  
+  const all = tab === "all" 
+    ? [...allDonations, ...allReceives].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+    : (tab === "donation" ? allDonations : allReceives);
+
   const requests =
     statusFilter === "All" ? all : all.filter((r) => r.status === statusFilter);
 
   const urgentCount = all.filter((r) => r.isUrgent && r.status === "Pending").length;
   const lastUpdated = dataUpdatedAt ? new Date(dataUpdatedAt).toLocaleTimeString() : null;
 
-  const statusColor = {
-    Pending: "bg-yellow-50 text-yellow-700 border-yellow-200",
-    Approved: "bg-green-50 text-green-700 border-green-200",
-    Matched: "bg-blue-50 text-blue-700 border-blue-200",
-    Completed: "bg-emerald-50 text-emerald-700 border-emerald-200",
-    Rejected: "bg-red-50 text-red-600 border-red-200",
-  };
 
   return (
     <div className="space-y-5 animate-fadeIn">
@@ -92,19 +97,26 @@ const HospitalRequestsPage = () => {
 
       {/* Stats bar */}
       {!isLoading && (
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          {["Pending", "Approved", "Matched", "Completed"].map((s) => {
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+          {["Pending", "Approved", "Matched", "Completed", "Cancelled"].map((s) => {
             const count = all.filter((r) => r.status === s).length;
+            const config = STATUS_CONFIG[s];
+            const Icon = config.icon;
             return (
               <button
                 key={s}
                 onClick={() => setStatusFilter(s === statusFilter ? "All" : s)}
-                className={`text-center p-3 rounded-xl border transition ${
-                  statusFilter === s ? statusColor[s] + " font-black shadow-sm" : "bg-white border-slate-100 hover:bg-slate-50"
+                className={`flex flex-col items-center justify-center p-3 rounded-2xl border-2 transition-all ${
+                  statusFilter === s 
+                    ? `${config.bg} ${config.border} shadow-sm scale-[1.02]` 
+                    : "bg-white border-slate-50 hover:border-slate-100 shadow-sm hover:shadow"
                 }`}
               >
-                <p className="text-xl font-black text-slate-800">{count}</p>
-                <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">{s}</p>
+                <div className={`p-2 rounded-xl mb-1 ${statusFilter === s ? "bg-white/50" : config.bg}`}>
+                  <Icon size={18} className={config.color} />
+                </div>
+                <p className={`text-lg font-black ${statusFilter === s ? config.color : "text-slate-700"}`}>{count}</p>
+                <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">{s}</p>
               </button>
             );
           })}
@@ -114,6 +126,7 @@ const HospitalRequestsPage = () => {
       {/* Tabs */}
       <div className="flex border-b border-slate-100 overflow-x-auto no-scrollbar">
         {[
+          ["all", "📋 All"],
           ["donation", "🩸 Donation"],
           ["receive", "💉 Receive"],
         ].map(([val, label]) => (
@@ -130,23 +143,33 @@ const HospitalRequestsPage = () => {
       </div>
 
       {/* Status filter pills */}
-      <div className="flex flex-wrap gap-2">
-        {STATUSES.map((s) => (
-          <button
-            key={s}
-            onClick={() => setStatusFilter(s)}
-            className={`px-4 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition ${
-              statusFilter === s
-                ? "bg-slate-800 text-white shadow-md"
-                : "bg-white border border-slate-200 text-slate-500 hover:bg-slate-50"
-            }`}
-          >
-            {s}
-            {s !== "All" && (
-              <span className="ml-1.5 opacity-60">{all.filter((r) => r.status === s).length}</span>
-            )}
-          </button>
-        ))}
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest mr-1">Filter Status:</span>
+        {STATUSES.map((s) => {
+          const config = STATUS_CONFIG[s];
+          const Icon = config.icon;
+          const count = all.filter((r) => r.status === s).length;
+          
+          return (
+            <button
+              key={s}
+              onClick={() => setStatusFilter(s)}
+              className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${
+                statusFilter === s
+                  ? "bg-slate-800 text-white shadow-lg scale-105"
+                  : "bg-white border border-slate-200 text-slate-500 hover:border-slate-400"
+              }`}
+            >
+              <Icon size={12} className={statusFilter === s ? "text-white" : config.color} />
+              {s}
+              {s !== "All" && (
+                <span className={`ml-1 px-1.5 py-0.5 rounded-md text-[9px] ${statusFilter === s ? "bg-white/20 text-white" : "bg-slate-100 text-slate-500"}`}>
+                  {count}
+                </span>
+              )}
+            </button>
+          );
+        })}
       </div>
 
       {isLoading ? (
@@ -173,9 +196,9 @@ const HospitalRequestsPage = () => {
                 <div className="flex items-start gap-4 flex-1 min-w-0">
                   {/* Icon */}
                   <div className={`w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0 ${
-                    tab === "donation" ? "bg-red-50" : "bg-blue-50"
+                    (r.requestId || tab === "donation") ? "bg-red-50" : "bg-blue-50"
                   }`}>
-                    {tab === "donation"
+                    {(r.requestId || tab === "donation")
                       ? <RiDropLine size={22} className="text-red-500" />
                       : <RiUserLine size={22} className="text-blue-500" />
                     }
@@ -229,7 +252,7 @@ const HospitalRequestsPage = () => {
 
                 {/* Right: Actions */}
                 <div className="flex items-center gap-2 flex-shrink-0">
-                  {tab === "donation" && r.status === "Pending" && (
+                  {(r.requestId || tab === "donation") && r.status === "Pending" && (
                     <>
                       <button
                         onClick={() => setConfirmAction({ id: r._id, type: "Approved" })}
@@ -247,7 +270,7 @@ const HospitalRequestsPage = () => {
                       </Link>
                     </>
                   )}
-                  {tab === "receive" && r.status === "Pending" && (
+                  {(r.receiveId || tab === "receive") && r.status === "Pending" && (
                     <Link
                       to={`/hospital/requests/receive/${r._id}`}
                       className="flex items-center gap-1.5 px-3 py-2 bg-purple-50 text-purple-600 border border-purple-200 rounded-xl hover:bg-purple-100 transition text-xs font-bold"
@@ -256,7 +279,7 @@ const HospitalRequestsPage = () => {
                     </Link>
                   )}
                   <Link
-                    to={`/hospital/requests/${tab}/${r._id}`}
+                    to={`/hospital/requests/${r.requestId ? 'donation' : 'receive'}/${r._id}`}
                     className="flex items-center gap-1.5 px-3 py-2 bg-slate-50 text-slate-500 border border-slate-200 rounded-xl hover:bg-slate-100 transition text-xs font-bold"
                     title="View Full Details"
                   >
