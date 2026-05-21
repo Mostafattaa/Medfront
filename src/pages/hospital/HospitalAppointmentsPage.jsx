@@ -21,6 +21,7 @@ import {
   RiAlarmLine,
   RiMailLine,
   RiPhoneLine,
+  RiCloseCircleLine,
 } from "react-icons/ri";
 import toast from "react-hot-toast";
 import { formatDate, formatTime, toLocalISOString } from "../../utils/dateUtils";
@@ -237,14 +238,18 @@ const HospitalAppointmentsPage = () => {
               <p className="text-sm text-slate-500 font-medium">Select the donation type to update the donor&apos;s records.</p>
             </div>
             
-            <div className="grid grid-cols-2 gap-4">
-              <button onClick={() => setDonationType("blood")} className={`p-6 rounded-3xl border-4 transition-all flex flex-col items-center gap-3 ${donationType === "blood" ? 'border-red-500 bg-red-50 text-red-600' : 'border-slate-100 bg-white text-slate-400 hover:border-slate-200'}`}>
-                <RiDropLine size={32} />
-                <span className="font-black text-sm uppercase tracking-tighter">Whole Blood</span>
+            <div className="grid grid-cols-3 gap-3">
+              <button type="button" onClick={() => setDonationType("blood")} className={`p-4 rounded-2xl border-2 transition-all flex flex-col items-center gap-2 text-center ${donationType === "blood" ? 'border-red-500 bg-red-50 text-red-600' : 'border-slate-100 bg-white text-slate-400 hover:border-slate-200'}`}>
+                <RiDropLine size={28} />
+                <span className="font-black text-xs uppercase tracking-tighter">Whole Blood</span>
               </button>
-              <button onClick={() => setDonationType("plasma")} className={`p-6 rounded-3xl border-4 transition-all flex flex-col items-center gap-3 ${donationType === "plasma" ? 'border-purple-500 bg-purple-50 text-purple-600' : 'border-slate-100 bg-white text-slate-400 hover:border-slate-200'}`}>
-                <RiHeartPulseLine size={32} />
-                <span className="font-black text-sm uppercase tracking-tighter">Plasma</span>
+              <button type="button" onClick={() => setDonationType("plasma")} className={`p-4 rounded-2xl border-2 transition-all flex flex-col items-center gap-2 text-center ${donationType === "plasma" ? 'border-purple-500 bg-purple-50 text-purple-600' : 'border-slate-100 bg-white text-slate-400 hover:border-slate-200'}`}>
+                <RiHeartPulseLine size={28} />
+                <span className="font-black text-xs uppercase tracking-tighter">Plasma</span>
+              </button>
+              <button type="button" onClick={() => setDonationType("none")} className={`p-4 rounded-2xl border-2 transition-all flex flex-col items-center gap-2 text-center ${donationType === "none" ? 'border-slate-500 bg-slate-50 text-slate-700' : 'border-slate-100 bg-white text-slate-400 hover:border-slate-200'}`}>
+                <RiCloseCircleLine size={28} />
+                <span className="font-black text-xs uppercase tracking-tighter">Not Done</span>
               </button>
             </div>
 

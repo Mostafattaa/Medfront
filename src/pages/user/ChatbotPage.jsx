@@ -1,8 +1,7 @@
-﻿import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { analyzeMessage } from "../../api/chatbot.api";
-import { RiSendPlaneLine, RiUserLine } from "react-icons/ri";
-import { MdBloodtype } from "react-icons/md";
+import { RiSendPlaneLine, RiUserLine, RiChatHeartFill } from "react-icons/ri";
 
 const SUGGESTIONS = [
   "Am I eligible to donate blood?",
@@ -10,6 +9,42 @@ const SUGGESTIONS = [
   "How often can I donate plasma?",
   "What happens on donation day?",
 ];
+
+const SUGGESTION_ANSWERS = {
+  "Am I eligible to donate blood?": `To be eligible to donate blood, you generally need to:
+• Be in good general health and feel well.
+• Be at least 17 years old (16 with parental consent in some areas).
+• Weigh at least 110 pounds (50 kg).
+• Not have donated blood in the last 56 days.
+• Not have recent tattoos or piercings (within the last 3 months depending on local regulations).
+
+You can also take our interactive Eligibility Test on the platform to check your eligibility status!`,
+
+  "What is my blood type compatible with?": `Blood type compatibility depends on your antigen type:
+• **O-Negative (O-)**: The universal donor; can donate to all blood types but can only receive from O-.
+• **O-Positive (O+)**: Can donate to O+, A+, B+, AB+; can receive from O+ and O-.
+• **A-Negative (A-)**: Can donate to A-, A+, AB-, AB+; can receive from A- and O-.
+• **A-Positive (A+)**: Can donate to A+ and AB+; can receive from A+, A-, O+, O-.
+• **B-Negative (B-)**: Can donate to B-, B+, AB-, AB+; can receive from B- and O-.
+• **B-Positive (B+)**: Can donate to B+ and AB+; can receive from B+, B-, O+, O-.
+• **AB-Negative (AB-)**: Can donate to AB- and AB+; can receive from AB-, A-, B-, O-.
+• **AB-Positive (AB+)**: The universal recipient; can donate to AB+ only, but can receive from all types.
+
+Check our Compatibility Page for a full visual chart!`,
+
+  "How often can I donate plasma?": `You can donate plasma:
+• Once every 28 days (up to 13 times a year) for standard plasma donations.
+• If you are participating in a source plasma donation (plasmapheresis), you may donate up to twice a week, with at least 48 hours between donations.
+• It is crucial to stay hydrated and eat a protein-rich meal before your donation to help your body replenish plasma quickly.`,
+
+  "What happens on donation day?": `On the day of your donation, the process typically involves:
+1. **Registration**: Verify your ID and contact details.
+2. **Health Screening**: A brief check of your temperature, blood pressure, pulse, and hemoglobin levels.
+3. **The Donation**: The actual blood draw takes about 8 to 10 minutes.
+4. **Refreshment & Recovery**: Resting for 15 minutes with a snack and juice/water to restore fluids.
+
+Be sure to drink plenty of water, eat a healthy meal beforehand, and bring a valid ID!`
+};
 
 const ChatbotPage = () => {
   const [messages, setMessages] = useState([
@@ -19,6 +54,7 @@ const ChatbotPage = () => {
     },
   ]);
   const [input, setInput] = useState("");
+  const [localIsTyping, setLocalIsTyping] = useState(false);
   const bottomRef = useRef(null);
 
   const mut = useMutation({
@@ -26,8 +62,9 @@ const ChatbotPage = () => {
     onSuccess: (res) => {
       const reply =
         res.data?.reply ||
-        res.data?.message ||
-        "I received your message. Our team will follow up shortly.";
+        res.data?.recommendations ||
+        (typeof res.data?.message === "string" ? res.data.message : null) ||
+        "The AI clinical assistant is currently under development. Please check back later.";
       setMessages((prev) => [...prev, { role: "bot", text: reply }]);
     },
     onError: () =>
@@ -45,19 +82,38 @@ const ChatbotPage = () => {
     if (!msg) return;
     setMessages((prev) => [...prev, { role: "user", text: msg }]);
     setInput("");
-    mut.mutate(msg);
+
+    // Check if user query matches any predefined questions
+    const matchedQuestion = Object.keys(SUGGESTION_ANSWERS).find(
+      (q) => q.toLowerCase() === msg.toLowerCase().trim()
+    );
+
+    if (matchedQuestion) {
+      setLocalIsTyping(true);
+      setTimeout(() => {
+        setMessages((prev) => [
+          ...prev,
+          { role: "bot", text: SUGGESTION_ANSWERS[matchedQuestion] },
+        ]);
+        setLocalIsTyping(false);
+      }, 1000);
+    } else {
+      mut.mutate(msg);
+    }
   };
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, mut.isPending]);
+  }, [messages, mut.isPending, localIsTyping]);
+
+  const showLoading = mut.isPending || localIsTyping;
 
   return (
     <div className="flex flex-col h-[calc(100vh-8rem)] max-w-2xl mx-auto">
       {/* Header */}
       <div className="bg-white rounded-t-xl border border-slate-100 px-5 py-4 flex items-center gap-3 shadow-sm">
         <div className="w-10 h-10 bg-primary rounded-full flex items-center justify-center">
-          <MdBloodtype size={20} className="text-white" />
+          <RiChatHeartFill size={20} className="text-white" />
         </div>
         <div>
           <p className="font-black text-slate-800">MedBridge Assistant</p>
@@ -94,23 +150,23 @@ const ChatbotPage = () => {
               className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${m.role === "bot" ? "bg-primary" : "bg-slate-200"}`}
             >
               {m.role === "bot" ? (
-                <MdBloodtype size={16} className="text-white" />
+                <RiChatHeartFill size={16} className="text-white" />
               ) : (
                 <RiUserLine size={16} className="text-slate-500" />
               )}
             </div>
             <div
-              className={`max-w-[80%] px-4 py-3 rounded-2xl text-sm leading-relaxed ${m.role === "bot" ? "bg-white shadow-sm border border-slate-100 text-slate-700 rounded-tl-none" : "bg-primary text-white rounded-tr-none"}`}
+              className={`max-w-[80%] px-4 py-3 rounded-2xl text-sm leading-relaxed whitespace-pre-line ${m.role === "bot" ? "bg-white shadow-sm border border-slate-100 text-slate-700 rounded-tl-none" : "bg-primary text-white rounded-tr-none"}`}
             >
               {m.text}
             </div>
           </div>
         ))}
 
-        {mut.isPending && (
+        {showLoading && (
           <div className="flex gap-3">
             <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center flex-shrink-0">
-              <MdBloodtype size={16} className="text-white" />
+              <RiChatHeartFill size={16} className="text-white" />
             </div>
             <div className="bg-white shadow-sm border border-slate-100 rounded-2xl rounded-tl-none px-4 py-3 flex items-center gap-1">
               {[0, 1, 2].map((i) => (
@@ -138,7 +194,7 @@ const ChatbotPage = () => {
           />
           <button
             onClick={() => send()}
-            disabled={!input.trim() || mut.isPending}
+            disabled={!input.trim() || showLoading}
             className="w-9 h-9 bg-primary rounded-xl flex items-center justify-center text-white hover:opacity-90 transition disabled:opacity-40"
           >
             <RiSendPlaneLine size={16} />

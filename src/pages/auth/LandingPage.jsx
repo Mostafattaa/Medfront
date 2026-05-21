@@ -15,7 +15,7 @@ import {
   RiTestTubeLine,
   RiAlertLine,
   RiPhoneLine,
-  RiRobot2Line,
+  RiChatHeartFill,
 } from "react-icons/ri";
 import { MdBloodtype } from "react-icons/md";
 import UrgentBanner from "../../components/shared/UrgentBanner.jsx";
@@ -107,7 +107,7 @@ const WHY_DONATE = [
     desc: "Patients or families can submit a blood request and get matched with compatible nearby donors within minutes.",
   },
   {
-    Icon: RiRobot2Line,
+    Icon: RiChatHeartFill,
     color: "text-[#8a30b0]",
     bg: "bg-purple-50",
     title: "AI Clinical Assistant",
@@ -286,7 +286,7 @@ const LandingPage = () => {
                       color: "border-white/20 text-white/60",
                     },
                     {
-                      icon: RiRobot2Line,
+                      icon: RiChatHeartFill,
                       label: "AI Medical Assistant",
                       color: "border-purple-500/40 text-[#c084fc]",
                     },

@@ -8,7 +8,7 @@ import {
   RiShieldCheckLine,
   RiFileList3Line,
   RiBellLine,
-  RiRobot2Line,
+  RiChatHeartFill,
   RiUserSearchLine,
   RiCalendarCheckLine,
   RiAlertLine,
@@ -98,7 +98,7 @@ const USER_LINKS = [
   },
   {
     to: "/chatbot",
-    icon: RiRobot2Line,
+    icon: RiChatHeartFill,
     label: "AI Assistant",
     color: "text-indigo-600",
     bg: "bg-indigo-50",
