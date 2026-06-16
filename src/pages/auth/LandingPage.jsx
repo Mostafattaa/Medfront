@@ -209,7 +209,7 @@ const LandingPage = () => {
   };
 
   return (
-    <div className="min-h-screen font-sans bg-[#f8f9fa] overflow-x-hidden">
+    <div className="min-h-screen font-sans bg-[#f8f9fa]">
       {modal === "blood" && (
         <Modal
           info={bloodModal}

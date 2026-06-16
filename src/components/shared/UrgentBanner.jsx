@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { Link } from 'react-router-dom'
 import { getBloodBoard } from '../../api/user.api'
 import { RiAlertLine, RiArrowRightLine, RiMapPinLine } from 'react-icons/ri'
 import BloodTypeBadge from './BloodTypeBadge.jsx'
@@ -49,12 +50,12 @@ const UrgentBanner = () => {
             )}
           </div>
 
-          <a
-            href="/blood-board"
+          <Link
+            to="/blood-board"
             className="flex items-center gap-1 text-xs font-bold text-red-600 hover:text-red-700 flex-shrink-0"
           >
             View <RiArrowRightLine size={13} />
-          </a>
+          </Link>
         </div>
       ))}
     </div>
