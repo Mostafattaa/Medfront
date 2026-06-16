@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { getAllUsers, deleteUser, toggleUserBan } from '../../api/admin.api'
 import LoadingSpinner from '../../components/shared/LoadingSpinner.jsx'
 import ConfirmDialog from '../../components/shared/ConfirmDialog.jsx'
+import Pagination from '../../components/shared/Pagination.jsx'
 import { RiSearchLine, RiDeleteBinLine, RiUserForbidLine, RiUserLine } from 'react-icons/ri'
 import toast from 'react-hot-toast'
 
@@ -10,6 +11,8 @@ const AdminUsersPage = () => {
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState('all')
   const [confirm, setConfirm] = useState(null)
+  const [page, setPage] = useState(1)
+  const PER_PAGE = 10
   const qc = useQueryClient()
 
   const { data, isLoading } = useQuery({ queryKey: ['admin-users'], queryFn: getAllUsers })
@@ -20,6 +23,13 @@ const AdminUsersPage = () => {
     const matchFilter = filter === 'all' || (filter === 'banned' && u.isBanned) || (filter === 'active' && !u.isBanned)
     return matchSearch && matchFilter
   })
+
+  useEffect(() => {
+    setPage(1)
+  }, [search, filter])
+
+  const totalPages = Math.ceil(filtered.length / PER_PAGE)
+  const paginated = filtered.slice((page - 1) * PER_PAGE, page * PER_PAGE)
 
   const banMut = useMutation({
     mutationFn: ({ id, isBanned }) => toggleUserBan(id, { isBanned }),
@@ -65,7 +75,7 @@ const AdminUsersPage = () => {
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100">
-            {filtered.map(u => (
+            {paginated.map(u => (
               <tr key={u._id} className="hover:bg-gray-50 transition">
                 <td className="table-cell-nowrap font-semibold text-gray-900">{u.firstName} {u.lastName}</td>
                 <td className="table-cell-nowrap text-gray-500 text-xs">{u.email}</td>
@@ -96,6 +106,8 @@ const AdminUsersPage = () => {
         </table>
         {filtered.length === 0 && <p className="text-center text-gray-300 text-sm py-12">No users found</p>}
       </div>
+
+      <Pagination page={page} totalPages={totalPages} onPageChange={setPage} theme="admin" />
 
       <ConfirmDialog
         open={!!confirm}

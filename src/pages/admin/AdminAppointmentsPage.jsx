@@ -1,14 +1,25 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { getAllAppointments } from '../../api/admin.api'
 import LoadingSpinner from '../../components/shared/LoadingSpinner.jsx'
 import StatusBadge from '../../components/shared/StatusBadge.jsx'
+import Pagination from '../../components/shared/Pagination.jsx'
 
 const AdminAppointmentsPage = () => {
   const [statusFilter, setStatusFilter] = useState('')
+  const [page, setPage] = useState(1)
+  const PER_PAGE = 10
+
   const { data, isLoading } = useQuery({ queryKey: ['admin-appointments'], queryFn: getAllAppointments })
   const all = data?.data?.data?.appointments || []
   const appointments = statusFilter ? all.filter(a => a.status === statusFilter) : all
+
+  useEffect(() => {
+    setPage(1)
+  }, [statusFilter])
+
+  const totalPages = Math.ceil(appointments.length / PER_PAGE)
+  const paginated = appointments.slice((page - 1) * PER_PAGE, page * PER_PAGE)
 
   if (isLoading) return <LoadingSpinner fullPage />
 
@@ -35,13 +46,13 @@ const AdminAppointmentsPage = () => {
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100">
-            {appointments.map(a => (
+            {paginated.map(a => (
               <tr key={a._id} className="hover:bg-gray-50 transition">
                 <td className="table-cell-nowrap text-xs text-gray-400 font-mono">#{a.appointmentId}</td>
                 <td className="table-cell-nowrap text-gray-700 text-xs font-semibold">
                     <div className="flex flex-col">
-                        <span>{new Date(a.date).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
-                        <span className="text-[10px] text-gray-400 uppercase">{new Date(a.date).toLocaleDateString('en-US', { weekday: 'short' })}</span>
+                        <span>{new Date(a.date).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Africa/Cairo' })}</span>
+                        <span className="text-[10px] text-gray-400 uppercase">{new Date(a.date).toLocaleDateString('en-US', { weekday: 'short', timeZone: 'Africa/Cairo' })}</span>
                     </div>
                 </td>
                 <td className="table-cell-nowrap text-gray-500 text-xs max-w-[200px] truncate">{a.notes || '—'}</td>
@@ -52,8 +63,11 @@ const AdminAppointmentsPage = () => {
         </table>
         {appointments.length === 0 && <p className="text-center text-gray-300 text-sm py-12">No appointments found</p>}
       </div>
+
+      <Pagination page={page} totalPages={totalPages} onPageChange={setPage} theme="admin" />
     </div>
   )
 }
 
 export default AdminAppointmentsPage
+

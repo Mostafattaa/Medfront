@@ -20,6 +20,7 @@ import {
   RiHeartLine,
 } from 'react-icons/ri'
 import toast from 'react-hot-toast'
+import { formatDate, formatTime } from '../../utils/dateUtils'
 
 // Determine the "type" of appointment from context
 const getAppointmentType = (apt) => {
@@ -155,7 +156,7 @@ const AppointmentsPage = () => {
                       {/* Date, status, type badges */}
                       <div className="flex items-center gap-2 mb-2 flex-wrap">
                         <p className="font-bold text-slate-800">
-                          {new Date(apt.date).toLocaleDateString('en-EG', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}
+                          {formatDate(apt.date)}
                         </p>
                         <StatusBadge status={apt.status} />
                         {apt.donationType && (
@@ -178,7 +179,7 @@ const AppointmentsPage = () => {
                       <div className="flex items-center gap-2 mb-1">
                         <RiTimeLine size={14} className="text-slate-400" />
                         <span className="text-sm text-slate-600 font-semibold">
-                          {new Date(apt.date).toLocaleTimeString('en-EG', { hour: '2-digit', minute: '2-digit' })}
+                          {formatTime(apt.date)}
                         </span>
                       </div>
 
@@ -256,7 +257,7 @@ const AppointmentsPage = () => {
                     <div>
                       <div className="flex items-center gap-2 mb-1 flex-wrap">
                         <p className="font-bold text-slate-600 text-sm">
-                          {new Date(apt.date).toLocaleDateString('en-EG', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}
+                          {formatDate(apt.date)}
                         </p>
                         {apt.donationType && (
                           <DonationTypeBadge type={apt.donationType} />
@@ -272,7 +273,7 @@ const AppointmentsPage = () => {
                       <div className="flex items-center gap-2">
                         <RiTimeLine size={12} className="text-slate-400" />
                         <span className="text-xs text-slate-400">
-                          {new Date(apt.date).toLocaleTimeString('en-EG', { hour: '2-digit', minute: '2-digit' })}
+                          {formatTime(apt.date)}
                         </span>
                       </div>
                       {apt.scheduledBy && (

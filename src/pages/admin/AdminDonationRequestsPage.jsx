@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { getAllDonationRequests, updateDonationRequest } from '../../api/admin.api'
 import LoadingSpinner from '../../components/shared/LoadingSpinner.jsx'
 import BloodTypeBadge from '../../components/shared/BloodTypeBadge.jsx'
 import StatusBadge from '../../components/shared/StatusBadge.jsx'
+import Pagination from '../../components/shared/Pagination.jsx'
 import { RiAlertLine, RiGlobalLine, RiSearchLine } from 'react-icons/ri'
 import toast from 'react-hot-toast'
 import { formatDate } from '../../utils/dateUtils'
@@ -12,6 +13,8 @@ const STATUSES = ['Pending','Matched','Approved','Completed','Cancelled','Reject
 
 const AdminDonationRequestsPage = () => {
   const [statusFilter, setStatusFilter] = useState('')
+  const [page, setPage] = useState(1)
+  const PER_PAGE = 10
   const qc = useQueryClient()
 
   const { data, isLoading } = useQuery({ 
@@ -21,6 +24,13 @@ const AdminDonationRequestsPage = () => {
   
   const all = data?.data?.data?.requests || []
   const filtered = statusFilter ? all.filter(r => r.status === statusFilter) : all
+
+  useEffect(() => {
+    setPage(1)
+  }, [statusFilter])
+
+  const totalPages = Math.ceil(filtered.length / PER_PAGE)
+  const paginated = filtered.slice((page - 1) * PER_PAGE, page * PER_PAGE)
 
   const updateMut = useMutation({
     mutationFn: ({ id, status }) => updateDonationRequest(id, { status }),
@@ -77,7 +87,7 @@ const AdminDonationRequestsPage = () => {
                 </tr>
             </thead>
             <tbody className="divide-y divide-slate-50">
-                {filtered.map(r => (
+                {paginated.map(r => (
                 <tr key={r._id} className="hover:bg-slate-50/50 transition group">
                     <td className="table-cell-nowrap text-xs text-slate-400 font-mono font-medium tracking-tighter">#{r.requestId}</td>
                     <td className="table-cell-nowrap">
@@ -124,8 +134,11 @@ const AdminDonationRequestsPage = () => {
             </div>
         )}
       </div>
+
+      <Pagination page={page} totalPages={totalPages} onPageChange={setPage} theme="admin" />
     </div>
   )
 }
 
 export default AdminDonationRequestsPage
+

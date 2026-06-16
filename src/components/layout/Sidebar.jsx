@@ -121,6 +121,13 @@ const HOSPITAL_LINKS = [
     bg: "bg-blue-50",
   },
   {
+    to: "/hospital/blood-board",
+    icon: RiDropLine,
+    label: "Blood Board",
+    color: "text-red-600",
+    bg: "bg-red-50",
+  },
+  {
     to: "/hospital/requests",
     icon: RiFileList3Line,
     label: "Requests",

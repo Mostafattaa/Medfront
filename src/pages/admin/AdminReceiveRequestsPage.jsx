@@ -1,14 +1,17 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { getAllReceiveRequests } from '../../api/admin.api'
 import LoadingSpinner from '../../components/shared/LoadingSpinner.jsx'
 import BloodTypeBadge from '../../components/shared/BloodTypeBadge.jsx'
 import StatusBadge from '../../components/shared/StatusBadge.jsx'
+import Pagination from '../../components/shared/Pagination.jsx'
 import { RiAlertLine, RiGlobalLine, RiSearchLine } from 'react-icons/ri'
 import { formatDate } from '../../utils/dateUtils'
 
 const AdminReceiveRequestsPage = () => {
   const [statusFilter, setStatusFilter] = useState('')
+  const [page, setPage] = useState(1)
+  const PER_PAGE = 10
 
   const { data, isLoading } = useQuery({ 
     queryKey: ['admin-receive-requests'], 
@@ -17,6 +20,13 @@ const AdminReceiveRequestsPage = () => {
 
   const all = data?.data?.data?.requests || []
   const filtered = statusFilter ? all.filter(r => r.status === statusFilter) : all
+
+  useEffect(() => {
+    setPage(1)
+  }, [statusFilter])
+
+  const totalPages = Math.ceil(filtered.length / PER_PAGE)
+  const paginated = filtered.slice((page - 1) * PER_PAGE, page * PER_PAGE)
 
   if (isLoading) return <LoadingSpinner fullPage />
 
@@ -58,7 +68,7 @@ const AdminReceiveRequestsPage = () => {
                 </tr>
             </thead>
             <tbody className="divide-y divide-slate-50">
-                {filtered.map(r => (
+                {paginated.map(r => (
                 <tr key={r._id} className="hover:bg-slate-50/50 transition">
                     <td className="px-6 py-5 text-xs text-slate-400 font-mono font-medium tracking-tighter">#{r.receiveId}</td>
                     <td className="px-6 py-5">
@@ -95,8 +105,11 @@ const AdminReceiveRequestsPage = () => {
             </div>
         )}
       </div>
+
+      <Pagination page={page} totalPages={totalPages} onPageChange={setPage} theme="admin" />
     </div>
   )
 }
 
 export default AdminReceiveRequestsPage
+

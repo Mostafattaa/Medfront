@@ -1,19 +1,29 @@
-﻿import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { getAllAlerts } from '../../api/admin.api'
 import LoadingSpinner from '../../components/shared/LoadingSpinner.jsx'
 import StatusBadge from '../../components/shared/StatusBadge.jsx'
 import BloodTypeBadge from '../../components/shared/BloodTypeBadge.jsx'
 import MapDisplay from '../../components/shared/MapDisplay.jsx'
+import Pagination from '../../components/shared/Pagination.jsx'
 import { RiMapPinLine } from 'react-icons/ri'
 
 const AdminAlertsPage = () => {
   const [statusFilter, setStatusFilter] = useState('')
   const [expanded, setExpanded] = useState(null)
+  const [page, setPage] = useState(1)
+  const PER_PAGE = 10
 
   const { data, isLoading } = useQuery({ queryKey: ['admin-alerts'], queryFn: getAllAlerts })
   const all = Array.isArray(data?.data) ? data.data : []
   const alerts = statusFilter ? all.filter(a => a.status === statusFilter) : all
+
+  useEffect(() => {
+    setPage(1)
+  }, [statusFilter])
+
+  const totalPages = Math.ceil(alerts.length / PER_PAGE)
+  const paginated = alerts.slice((page - 1) * PER_PAGE, page * PER_PAGE)
 
   if (isLoading) return <LoadingSpinner fullPage />
 
@@ -31,7 +41,7 @@ const AdminAlertsPage = () => {
       </div>
 
       <div className="space-y-3">
-        {alerts.map(a => (
+        {paginated.map(a => (
           <div key={a._id} className="bg-gray-100 rounded-xl overflow-hidden">
             <div className="px-5 py-4 flex items-center justify-between cursor-pointer" onClick={() => setExpanded(expanded === a._id ? null : a._id)}>
               <div className="flex items-center gap-4">
@@ -54,8 +64,11 @@ const AdminAlertsPage = () => {
         ))}
         {alerts.length === 0 && <p className="text-center text-gray-300 text-sm py-8">No alerts found</p>}
       </div>
+
+      <Pagination page={page} totalPages={totalPages} onPageChange={setPage} theme="admin" />
     </div>
   )
 }
 
 export default AdminAlertsPage
+

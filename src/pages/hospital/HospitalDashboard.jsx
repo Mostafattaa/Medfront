@@ -173,29 +173,36 @@ const HospitalDashboard = () => {
                 .sort((a, b) => a.availableBags - b.availableBags)
                 .slice(0, 5)
                 .map((item) => {
-                  const isCritical = item.availableBags === 0;
                   const threshold = item.lowStockThreshold ?? item.requiredBags ?? 5;
+                  const pct = threshold > 0 ? Math.min(100, Math.round((item.availableBags / threshold) * 100)) : 100;
+                  const tier = pct === 0 ? "Critical" : pct <= 25 ? "Critical" : pct <= 50 ? "Low" : pct <= 75 ? "Moderate" : "Healthy";
+                  const tierColors = {
+                    Critical: { bg: "bg-red-50 border-red-100", dot: "bg-red-500 text-white", bar: "bg-red-500", text: "text-red-600", badge: "bg-red-100 text-red-700" },
+                    Low:      { bg: "bg-orange-50 border-orange-100", dot: "bg-white text-slate-400 border border-slate-100", bar: "bg-orange-500", text: "text-orange-600", badge: "bg-orange-100 text-orange-700" },
+                    Moderate: { bg: "bg-yellow-50 border-yellow-100", dot: "bg-white text-slate-400 border border-slate-100", bar: "bg-yellow-400", text: "text-yellow-700", badge: "bg-yellow-100 text-yellow-700" },
+                    Healthy:  { bg: "bg-slate-50 border-slate-100",  dot: "bg-white text-slate-400 border border-slate-100", bar: "bg-green-500",  text: "text-slate-700",   badge: "bg-green-100 text-green-700" },
+                  };
+                  const tc = tierColors[tier];
                   const alerted = alertedItems[item._id];
                   return (
                     <div
                       key={item._id}
-                      className={`group flex items-center gap-4 p-4 rounded-2xl transition-all border ${
-                        isCritical ? "bg-red-50 border-red-100" : "bg-slate-50 border-slate-100"
-                      }`}
+                      className={`group flex items-center gap-4 p-4 rounded-2xl transition-all border ${tc.bg}`}
                     >
-                      <div className={`w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-sm ${
-                        isCritical ? "bg-red-500 text-white" : "bg-white text-slate-400 border border-slate-100"
-                      }`}>
+                      <div className={`w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-sm ${tc.dot}`}>
                         <span className="font-black text-sm tracking-tighter">{item.bloodType}</span>
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className={`text-xl font-black tracking-tighter ${isCritical ? 'text-red-600' : 'text-slate-700'}`}>
-                          {item.availableBags} <span className="text-[10px] text-slate-400 uppercase tracking-widest ml-1">Bags</span>
-                        </p>
-                        <div className="w-full bg-slate-200 h-1 rounded-full mt-2 overflow-hidden">
-                           <div 
-                             className={`h-full rounded-full transition-all duration-1000 ${isCritical ? 'bg-red-500' : 'bg-orange-400'}`}
-                             style={{ width: `${Math.min(100, (item.availableBags / threshold) * 100)}%` }}
+                        <div className="flex items-center gap-2 mb-1">
+                          <p className={`text-xl font-black tracking-tighter ${tc.text}`}>
+                            {item.availableBags} <span className="text-[10px] text-slate-400 uppercase tracking-widest ml-1">Bags</span>
+                          </p>
+                          <span className={`text-[10px] font-black px-2 py-0.5 rounded-full ${tc.badge}`}>{tier}</span>
+                        </div>
+                        <div className="w-full bg-slate-200 h-1 rounded-full overflow-hidden">
+                           <div
+                             className={`h-full rounded-full transition-all duration-1000 ${tc.bar}`}
+                             style={{ width: `${pct}%` }}
                            ></div>
                         </div>
                       </div>

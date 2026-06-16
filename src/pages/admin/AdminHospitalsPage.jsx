@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { getAllHospitals, deleteHospital, verifyHospital, rejectHospital } from '../../api/admin.api'
 import LoadingSpinner from '../../components/shared/LoadingSpinner.jsx'
 import ConfirmDialog from '../../components/shared/ConfirmDialog.jsx'
+import Pagination from '../../components/shared/Pagination.jsx'
 import { RiSearchLine, RiDeleteBinLine, RiShieldCheckLine, RiCloseCircleLine } from 'react-icons/ri'
 import toast from 'react-hot-toast'
 
@@ -12,6 +13,8 @@ const AdminHospitalsPage = () => {
   const [confirm, setConfirm] = useState(null)
   const [rejectReason, setRejectReason] = useState(null)
   const [reasonText, setReasonText] = useState('')
+  const [page, setPage] = useState(1)
+  const PER_PAGE = 10
   const qc = useQueryClient()
 
   const { data, isLoading } = useQuery({ queryKey: ['admin-hospitals'], queryFn: getAllHospitals })
@@ -22,6 +25,13 @@ const AdminHospitalsPage = () => {
     const matchFilter = filter === 'all' || (filter === 'verified' && h.isVerified) || (filter === 'unverified' && !h.isVerified)
     return matchSearch && matchFilter
   })
+
+  useEffect(() => {
+    setPage(1)
+  }, [search, filter])
+
+  const totalPages = Math.ceil(filtered.length / PER_PAGE)
+  const paginated = filtered.slice((page - 1) * PER_PAGE, page * PER_PAGE)
 
   const verifyMut = useMutation({
     mutationFn: verifyHospital,
@@ -77,7 +87,7 @@ const AdminHospitalsPage = () => {
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100">
-            {filtered.map(h => (
+            {paginated.map(h => (
               <tr key={h._id} className="hover:bg-gray-50 transition">
                 <td className="table-cell-nowrap font-semibold text-gray-900">{h.name}</td>
                 <td className="table-cell-nowrap text-gray-500 text-xs">{h.email}</td>
@@ -118,6 +128,8 @@ const AdminHospitalsPage = () => {
         </table>
         {filtered.length === 0 && <p className="text-center text-gray-300 text-sm py-12">No hospitals found</p>}
       </div>
+
+      <Pagination page={page} totalPages={totalPages} onPageChange={setPage} theme="admin" />
 
       <ConfirmDialog
         open={!!confirm}

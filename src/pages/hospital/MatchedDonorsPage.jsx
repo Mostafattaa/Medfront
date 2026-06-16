@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { getMatchedDonors, setUserAvailability, getEligibleRequestsForDonor, assignDonorToRequest, scheduleAppointment } from '../../api/hospital.api'
 import BloodTypeBadge from '../../components/shared/BloodTypeBadge.jsx'
 import LoadingSpinner from '../../components/shared/LoadingSpinner.jsx'
 import EmptyState from '../../components/shared/EmptyState.jsx'
 import StatusBadge from '../../components/shared/StatusBadge.jsx'
+import Pagination from '../../components/shared/Pagination.jsx'
 import { RiUserSearchLine, RiMapPinLine, RiMailLine, RiPhoneLine, RiCloseLine, RiCalendarLine, RiCheckLine, RiAlertLine, RiDropLine } from 'react-icons/ri'
 import toast from 'react-hot-toast'
 import { toLocalISOString } from '../../utils/dateUtils'
@@ -17,6 +18,8 @@ const MatchedDonorsPage = () => {
   const [selectedDonor, setSelectedDonor] = useState(null)
   const [assignModal, setAssignModal] = useState({ open: false, donor: null, request: null })
   const [appointmentDate, setAppointmentDate] = useState('')
+  const [page, setPage] = useState(1)
+  const PER_PAGE = 10
   const qc = useQueryClient()
 
   const { data, isLoading, refetch } = useQuery({
@@ -33,6 +36,13 @@ const MatchedDonorsPage = () => {
     enabled: !!selectedDonor,
   })
   const eligibleRequests = requestsData?.data?.requests || []
+
+  useEffect(() => {
+    setPage(1)
+  }, [filters, searched])
+
+  const totalPages = Math.ceil(donors.length / PER_PAGE)
+  const paginated = donors.slice((page - 1) * PER_PAGE, page * PER_PAGE)
 
   const availMut = useMutation({
     mutationFn: ({ userId, isAvailable }) => setUserAvailability(userId, { isAvailable }),
@@ -117,7 +127,7 @@ const MatchedDonorsPage = () => {
                 setSearched(true)
                 refetch()
               }}
-              className="w-full flex items-center justify-center gap-2 bg-primary text-white font-bold py-2.5 rounded-xl hover:opacity-90 transition text-sm">
+              className="w-full flex items-center justify-center gap-2 bg-[#0060a8] text-white font-bold py-2.5 rounded-xl hover:opacity-90 transition text-sm">
               <RiUserSearchLine size={16} /> Find Donors
             </button>
           </div>
@@ -134,79 +144,82 @@ const MatchedDonorsPage = () => {
         donors.length === 0
           ? <EmptyState icon={RiUserSearchLine} title="No donors found" message="Try adjusting the blood type or distance filter." />
           : (
-            <div className="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden table-scroll">
-              <table className="table-compact text-sm">
-                <thead>
-                  <tr className="bg-slate-50 border-b border-slate-100">
-                    <th className="table-cell-nowrap text-left text-xs font-black text-slate-400 uppercase">Donor</th>
-                    <th className="table-cell-nowrap text-left text-xs font-black text-slate-400 uppercase">Blood Type</th>
-                    <th className="table-cell-nowrap text-left text-xs font-black text-slate-400 uppercase">Email</th>
-                    <th className="table-cell-nowrap text-left text-xs font-black text-slate-400 uppercase">Phone</th>
-                    <th className="table-cell-nowrap text-left text-xs font-black text-slate-400 uppercase">Distance</th>
-                    <th className="table-cell-nowrap text-left text-xs font-black text-slate-400 uppercase">Eligible</th>
-                    <th className="table-cell-nowrap text-left text-xs font-black text-slate-400 uppercase">Availability</th>
-                    <th className="table-cell-nowrap text-left text-xs font-black text-slate-400 uppercase">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-50">
-                  {donors.map(d => (
-                    <tr key={d._id} className="hover:bg-slate-50 transition">
-                      <td className="table-cell-nowrap font-bold text-slate-800">{d.firstName} {d.lastName}</td>
-                      <td className="table-cell-nowrap"><BloodTypeBadge type={d.bloodType} /></td>
-                      <td className="table-cell-nowrap text-slate-500 text-xs">
-                        {d.email ? (
-                          <a href={`mailto:${d.email}`} className="flex items-center gap-1 hover:text-primary">
-                            <RiMailLine size={14} className="flex-shrink-0" /> {d.email}
-                          </a>
-                        ) : '—'}
-                      </td>
-                      <td className="table-cell-nowrap text-slate-500 text-xs">
-                        {d.phone ? (
-                          <a href={`tel:${d.phone}`} className="flex items-center gap-1 hover:text-primary">
-                            <RiPhoneLine size={14} className="flex-shrink-0" /> {d.phone}
-                          </a>
-                        ) : '—'}
-                      </td>
-                      <td className="table-cell-nowrap text-slate-500 flex items-center gap-1">
-                        <RiMapPinLine size={14} /> {d.distance ? `${(d.distance / 1000).toFixed(1)} km` : '—'}
-                      </td>
-                      <td className="table-cell-nowrap">
-                        <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${d.bloodEligible ? 'bg-green-50 text-green-600' : 'bg-slate-100 text-slate-400'}`}>
-                          {d.bloodEligible ? 'Eligible' : 'Resting'}
-                        </span>
-                      </td>
-                      <td className="table-cell-nowrap">
-                        <button onClick={() => availMut.mutate({ userId: d._id, isAvailable: !d.isAvailable })}
-                          className={`text-xs font-black px-3 py-1.5 rounded-full transition ${d.isAvailable ? 'bg-green-50 text-green-600 hover:bg-green-100' : 'bg-slate-100 text-slate-400 hover:bg-slate-200'}`}>
-                          {d.isAvailable ? 'Available' : 'Busy'}
-                        </button>
-                      </td>
-                      <td className="table-cell-nowrap">
-                        <div className="flex gap-2">
-                          <button
-                            onClick={() => setSelectedDonor(d._id)}
-                            className="flex items-center gap-1 bg-primary text-white text-[10px] font-black px-3 py-1.5 rounded-lg hover:opacity-90 transition shadow-sm"
-                            title="Assign to a specific receive request"
-                          >
-                            <RiUserSearchLine size={14} /> Assign
-                          </button>
-                          <button
-                            onClick={() => {
-                              setSelectedDonor(null); // Ensure no request is selected
-                              setAssignModal({ open: true, donor: d, request: null }); // request: null means general donation
-                            }}
-                            className="flex items-center gap-1 bg-green-600 text-white text-[10px] font-black px-3 py-1.5 rounded-lg hover:bg-green-700 transition shadow-sm"
-                            title="Schedule for general inventory donation"
-                          >
-                            <RiDropLine size={14} /> Add to Stock
-                          </button>
-                        </div>
-                      </td>
+            <>
+              <div className="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden table-scroll">
+                <table className="table-compact text-sm">
+                  <thead>
+                    <tr className="bg-slate-50 border-b border-slate-100">
+                      <th className="table-cell-nowrap text-left text-xs font-black text-slate-400 uppercase">Donor</th>
+                      <th className="table-cell-nowrap text-left text-xs font-black text-slate-400 uppercase">Blood Type</th>
+                      <th className="table-cell-nowrap text-left text-xs font-black text-slate-400 uppercase">Email</th>
+                      <th className="table-cell-nowrap text-left text-xs font-black text-slate-400 uppercase">Phone</th>
+                      <th className="table-cell-nowrap text-left text-xs font-black text-slate-400 uppercase">Distance</th>
+                      <th className="table-cell-nowrap text-left text-xs font-black text-slate-400 uppercase">Eligible</th>
+                      <th className="table-cell-nowrap text-left text-xs font-black text-slate-400 uppercase">Availability</th>
+                      <th className="table-cell-nowrap text-left text-xs font-black text-slate-400 uppercase">Actions</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody className="divide-y divide-slate-50">
+                    {paginated.map(d => (
+                      <tr key={d._id} className="hover:bg-slate-50 transition">
+                        <td className="table-cell-nowrap font-bold text-slate-800">{d.firstName} {d.lastName}</td>
+                        <td className="table-cell-nowrap"><BloodTypeBadge type={d.bloodType} /></td>
+                        <td className="table-cell-nowrap text-slate-500 text-xs">
+                          {d.email ? (
+                            <a href={`mailto:${d.email}`} className="flex items-center gap-1 hover:text-[#0060a8]">
+                              <RiMailLine size={14} className="flex-shrink-0" /> {d.email}
+                            </a>
+                          ) : '—'}
+                        </td>
+                        <td className="table-cell-nowrap text-slate-500 text-xs">
+                          {d.phone ? (
+                            <a href={`tel:${d.phone}`} className="flex items-center gap-1 hover:text-[#0060a8]">
+                              <RiPhoneLine size={14} className="flex-shrink-0" /> {d.phone}
+                            </a>
+                          ) : '—'}
+                        </td>
+                        <td className="table-cell-nowrap text-slate-500 flex items-center gap-1">
+                          <RiMapPinLine size={14} /> {d.distance ? `${(d.distance / 1000).toFixed(1)} km` : '—'}
+                        </td>
+                        <td className="table-cell-nowrap">
+                          <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${d.bloodEligible ? 'bg-green-50 text-green-600' : 'bg-slate-100 text-slate-400'}`}>
+                            {d.bloodEligible ? 'Eligible' : 'Resting'}
+                          </span>
+                        </td>
+                        <td className="table-cell-nowrap">
+                          <button onClick={() => availMut.mutate({ userId: d._id, isAvailable: !d.isAvailable })}
+                            className={`text-xs font-black px-3 py-1.5 rounded-full transition ${d.isAvailable ? 'bg-green-50 text-green-600 hover:bg-green-100' : 'bg-slate-100 text-slate-400 hover:bg-slate-200'}`}>
+                            {d.isAvailable ? 'Available' : 'Busy'}
+                          </button>
+                        </td>
+                        <td className="table-cell-nowrap">
+                          <div className="flex gap-2">
+                            <button
+                              onClick={() => setSelectedDonor(d._id)}
+                              className="flex items-center gap-1 bg-[#0060a8] text-white text-[10px] font-black px-3 py-1.5 rounded-lg hover:opacity-90 transition shadow-sm"
+                              title="Assign to a specific receive request"
+                            >
+                              <RiUserSearchLine size={14} /> Assign
+                            </button>
+                            <button
+                              onClick={() => {
+                                setSelectedDonor(null); // Ensure no request is selected
+                                setAssignModal({ open: true, donor: d, request: null }); // request: null means general donation
+                              }}
+                              className="flex items-center gap-1 bg-green-600 text-white text-[10px] font-black px-3 py-1.5 rounded-lg hover:bg-green-700 transition shadow-sm"
+                              title="Schedule for general inventory donation"
+                            >
+                              <RiDropLine size={14} /> Add to Stock
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <Pagination page={page} totalPages={totalPages} onPageChange={setPage} theme="hospital" />
+            </>
           )
       )}
 

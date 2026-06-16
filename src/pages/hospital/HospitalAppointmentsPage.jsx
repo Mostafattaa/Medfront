@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import {
@@ -12,6 +12,7 @@ import LoadingSpinner from "../../components/shared/LoadingSpinner.jsx";
 import StatusBadge from "../../components/shared/StatusBadge.jsx";
 import BloodTypeBadge from "../../components/shared/BloodTypeBadge.jsx";
 import DonationTypeBadge from "../../components/shared/DonationTypeBadge.jsx";
+import Pagination from "../../components/shared/Pagination.jsx";
 import {
   RiCalendarLine,
   RiAddLine,
@@ -22,6 +23,7 @@ import {
   RiMailLine,
   RiPhoneLine,
   RiCloseCircleLine,
+  RiSearchLine,
 } from "react-icons/ri";
 import toast from "react-hot-toast";
 import { formatDate, formatTime, toLocalISOString } from "../../utils/dateUtils";
@@ -33,6 +35,11 @@ const HospitalAppointmentsPage = () => {
   const [cancelDialog, setCancelDialog] = useState(null);
   const [newDate, setNewDate] = useState("");
   const [donationType, setDonationType] = useState("blood");
+  const [search, setSearch] = useState("");
+  const [activePage, setActivePage] = useState(1);
+  const [finishedPage, setFinishedPage] = useState(1);
+  const PER_PAGE_ACTIVE = 5;
+  const PER_PAGE_FINISHED = 10;
   const qc = useQueryClient();
   const { register, handleSubmit, reset } = useForm({
     defaultValues: { donationType: "blood" },
@@ -43,6 +50,23 @@ const HospitalAppointmentsPage = () => {
     queryFn: getHospitalAppointments,
   });
   const appointments = Array.isArray(data?.data) ? data.data : [];
+
+  const filteredAppointments = appointments.filter(a => {
+    if (!search) return true;
+    const name = `${a.userId?.firstName || ''} ${a.userId?.lastName || ''}`.toLowerCase();
+    const email = (a.userId?.email || '').toLowerCase();
+    const phone = (a.userId?.phone || '').toLowerCase();
+    const notes = (a.notes || '').toLowerCase();
+    const bloodType = (a.userId?.bloodType || '').toLowerCase();
+    const id = (a.appointmentId || '').toLowerCase();
+    const sTerm = search.toLowerCase();
+    return name.includes(sTerm) || email.includes(sTerm) || phone.includes(sTerm) || notes.includes(sTerm) || bloodType.includes(sTerm) || id.includes(sTerm);
+  });
+
+  useEffect(() => {
+    setActivePage(1);
+    setFinishedPage(1);
+  }, [search]);
 
   const scheduleMut = useMutation({
     mutationFn: scheduleAppointment,
@@ -86,19 +110,38 @@ const HospitalAppointmentsPage = () => {
 
   if (isLoading) return <LoadingSpinner fullPage />;
 
-  const active = appointments.filter((a) => a.status === "Scheduled");
-  const finished = appointments.filter((a) => a.status !== "Scheduled");
+  const activeAll = filteredAppointments.filter((a) => a.status === "Scheduled");
+  const finishedAll = filteredAppointments.filter((a) => a.status !== "Scheduled");
+
+  const totalActivePages = Math.ceil(activeAll.length / PER_PAGE_ACTIVE);
+  const paginatedActive = activeAll.slice((activePage - 1) * PER_PAGE_ACTIVE, activePage * PER_PAGE_ACTIVE);
+
+  const totalFinishedPages = Math.ceil(finishedAll.length / PER_PAGE_FINISHED);
+  const paginatedFinished = finishedAll.slice((finishedPage - 1) * PER_PAGE_FINISHED, finishedPage * PER_PAGE_FINISHED);
 
   return (
     <div className="max-w-6xl mx-auto space-y-6 pb-20">
-      <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-black text-slate-800 tracking-tight">Appointments</h1>
-        <button
-          onClick={() => setShowForm(!showForm)}
-          className="flex items-center gap-2 bg-red-600 text-white font-black px-6 py-3 rounded-2xl hover:bg-red-700 transition shadow-lg shadow-red-100"
-        >
-          <RiAddLine size={20} /> New Appointment
-        </button>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <h1 className="text-3xl font-black text-slate-800 tracking-tight">Appointments Hub</h1>
+        <div className="flex items-center gap-3">
+          {/* Search bar */}
+          <div className="relative w-64">
+            <RiSearchLine className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search donor or ID..."
+              className="w-full pl-9 pr-4 py-2 bg-white border border-slate-200 rounded-xl text-slate-850 placeholder:text-slate-400 outline-none text-xs focus:border-[#0060a8] transition shadow-sm"
+            />
+          </div>
+          <button
+            onClick={() => setShowForm(!showForm)}
+            className="flex items-center gap-2 bg-[#0060a8] text-white font-black px-5 py-2.5 rounded-xl hover:bg-[#004e8c] transition text-xs shadow-md shadow-blue-100"
+          >
+            <RiAddLine size={16} /> New Appointment
+          </button>
+        </div>
       </div>
 
       {showForm && (
@@ -123,27 +166,27 @@ const HospitalAppointmentsPage = () => {
               </select>
             </div>
             <div className="flex gap-4">
-              <button type="submit" className="bg-slate-800 text-white font-black px-8 py-3 rounded-2xl hover:bg-slate-900 transition">Schedule Now</button>
+              <button type="submit" className="bg-[#0060a8] text-white font-black px-8 py-3 rounded-2xl hover:bg-[#004e8c] transition">Schedule Now</button>
               <button type="button" onClick={() => setShowForm(false)} className="bg-slate-100 text-slate-600 font-black px-8 py-3 rounded-2xl hover:bg-slate-200 transition">Cancel</button>
             </div>
           </form>
         </div>
       )}
 
-      {active.length > 0 && (
+      {activeAll.length > 0 ? (
         <div className="space-y-4">
           <div className="flex items-center gap-2 px-2">
-             <RiAlarmLine size={18} className="text-red-600" />
-             <h2 className="text-sm font-black uppercase text-slate-500 tracking-widest">Active Queue ({active.length})</h2>
+             <RiAlarmLine size={18} className="text-[#0060a8]" />
+             <h2 className="text-xs font-black uppercase text-slate-500 tracking-widest">Active Queue ({activeAll.length})</h2>
           </div>
           <div className="grid gap-4">
-            {active.map((apt) => {
+            {paginatedActive.map((apt) => {
               const isOverdue = new Date(apt.date) < new Date();
               return (
-                <div key={apt._id} className={`bg-white rounded-3xl p-6 shadow-sm border-2 transition-all ${isOverdue ? 'border-amber-100 bg-amber-50/20' : 'border-slate-50 hover:border-red-100'}`}>
+                <div key={apt._id} className={`bg-white rounded-3xl p-6 shadow-sm border-2 transition-all ${isOverdue ? 'border-amber-100 bg-amber-50/10' : 'border-slate-50 hover:border-blue-100'}`}>
                   <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
                     <div className="flex items-start gap-5 flex-1 min-w-0">
-                      <div className={`w-14 h-14 rounded-2xl flex items-center justify-center shrink-0 shadow-inner ${isOverdue ? 'bg-amber-100 text-amber-600' : 'bg-red-50 text-red-600'}`}>
+                      <div className={`w-14 h-14 rounded-2xl flex items-center justify-center shrink-0 shadow-inner ${isOverdue ? 'bg-amber-100 text-amber-600' : 'bg-blue-50 text-[#0060a8]'}`}>
                         <RiCalendarLine size={28} />
                       </div>
                       <div className="flex-1 min-w-0 space-y-3">
@@ -151,7 +194,7 @@ const HospitalAppointmentsPage = () => {
                           <span className="text-lg font-black text-slate-800">{formatDate(apt.date)}</span>
                           <span className="text-lg font-bold text-slate-400">@ {formatTime(apt.date)}</span>
                           {apt.donationType && <DonationTypeBadge type={apt.donationType} />}
-                          {isOverdue && <span className="px-2 py-0.5 bg-amber-500 text-white text-[10px] font-black rounded-lg uppercase tracking-tighter">Overdue</span>}
+                          {isOverdue && <span className="px-2.5 py-1 bg-amber-500 text-white text-[10px] font-black rounded-lg uppercase tracking-wider">Overdue</span>}
                         </div>
                         
                         <div className="flex flex-col sm:flex-row sm:items-center gap-4 bg-slate-50/50 p-4 rounded-2xl border border-slate-100">
@@ -196,15 +239,20 @@ const HospitalAppointmentsPage = () => {
               );
             })}
           </div>
+          <Pagination page={activePage} totalPages={totalActivePages} onPageChange={setActivePage} theme="hospital" />
+        </div>
+      ) : (
+        <div className="bg-white rounded-3xl p-10 border border-slate-100 text-center text-slate-400 font-semibold shadow-sm">
+          No active scheduled appointments matching filters.
         </div>
       )}
 
-      {finished.length > 0 && (
+      {finishedAll.length > 0 && (
         <div className="space-y-4 pt-10 border-t border-slate-100">
-           <h2 className="text-xs font-black uppercase text-slate-400 tracking-widest px-2">History Archive ({finished.length})</h2>
+           <h2 className="text-xs font-black uppercase text-slate-400 tracking-widest px-2">History Archive ({finishedAll.length})</h2>
            <div className="grid md:grid-cols-2 gap-4">
-              {finished.map(apt => (
-                <div key={apt._id} className="bg-white rounded-2xl p-4 flex items-center justify-between gap-4 border border-slate-100 opacity-80 hover:opacity-100 transition shadow-sm">
+              {paginatedFinished.map(apt => (
+                <div key={apt._id} className="bg-white rounded-2xl p-4 flex items-center justify-between gap-4 border border-slate-100 opacity-90 hover:opacity-100 transition shadow-sm">
                    <div className="flex items-center gap-4 min-w-0">
                       <div className="w-12 h-12 bg-slate-50 rounded-xl flex items-center justify-center text-slate-400 shrink-0"><RiCalendarLine size={24} /></div>
                       <div className="min-w-0">
@@ -226,8 +274,10 @@ const HospitalAppointmentsPage = () => {
                 </div>
               ))}
            </div>
+           <Pagination page={finishedPage} totalPages={totalFinishedPages} onPageChange={setFinishedPage} theme="hospital" />
         </div>
       )}
+
 
       {/* DIALOGS */}
       {completeDialog && (

@@ -809,24 +809,24 @@ const LandingPage = () => {
             {
               title: "Platform",
               links: [
-                ["How it Works", "#how"],
+                ["How it Works", "/how-it-works"],
                 ["About Us", "/about"],
-                ["Privacy Policy", "#"],
+                ["Privacy Policy", "/privacy-policy"],
               ],
             },
             {
               title: "Donors",
               links: [
                 ["Register", "/register"],
-                ["Eligibility Info", "#"],
-                ["Compatibility", "#"],
+                ["Eligibility Info", "/eligibility-info"],
+                ["Compatibility", "/compatibility-info"],
               ],
             },
             {
               title: "Hospitals",
               links: [
                 ["Join Network", "/register/hospital"],
-                ["Support", "#"],
+                ["Support", "/support"],
               ],
             },
           ].map(({ title, links }) => (

@@ -10,7 +10,7 @@ import {
   RiAlertLine,
   RiDropLine,
 } from 'react-icons/ri'
-import { toLocalISOString } from '../../utils/dateUtils'
+import { formatDate, formatTime, toLocalISOString } from '../../utils/dateUtils'
 
 const getRescheduleDetails = (token) =>
   client.get(`/api/reschedule/${token}`).then((r) => r.data)
@@ -77,10 +77,7 @@ const ReschedulePage = () => {
 
   // Confirmation screen
   if (confirmed) {
-    const newDateFormatted = new Date(confirmed.appointment?.newDate).toLocaleDateString(
-      undefined,
-      { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }
-    )
+    const newDateFormatted = formatDate(confirmed.appointment?.newDate, { weekday: 'long' })
     return (
       <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
         <div className="bg-white rounded-2xl shadow-md max-w-md w-full p-8 text-center space-y-4">
@@ -109,13 +106,8 @@ const ReschedulePage = () => {
 
   if (!appointment) return null
 
-  const currentDate = new Date(appointment.date)
-  const formattedDate = currentDate.toLocaleDateString(undefined, {
-    weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
-  })
-  const formattedTime = currentDate.toLocaleTimeString(undefined, {
-    hour: 'numeric', minute: '2-digit', hour12: true,
-  })
+  const formattedDate = formatDate(appointment.date, { weekday: 'long' })
+  const formattedTime = formatTime(appointment.date, { hour: 'numeric', hour12: true })
 
   return (
     <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">

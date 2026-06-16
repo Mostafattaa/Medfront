@@ -1,4 +1,4 @@
-﻿import { useState } from "react";
+import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import {
@@ -41,33 +41,43 @@ const mergeInventory = (fetched, types, donationType = "blood") => {
   });
 };
 
+// 4-tier inventory status
+const getInventoryStatus = (available, required) => {
+  if (required <= 0) return { label: "Unconfigured", color: "slate", pct: 0 };
+  const pct = Math.min(100, Math.round((available / required) * 100));
+  if (pct === 0) return { label: "Critical", color: "red", pct };
+  if (pct <= 25) return { label: "Critical", color: "red", pct };
+  if (pct <= 50) return { label: "Low", color: "orange", pct };
+  if (pct <= 75) return { label: "Moderate", color: "yellow", pct };
+  return { label: "Healthy", color: "green", pct };
+};
+
+const STATUS_STYLES = {
+  red:    { badge: "bg-red-100 text-red-700",     bar: "bg-red-500",    border: "border-red-200",    icon: "text-red-500"    },
+  orange: { badge: "bg-orange-100 text-orange-700", bar: "bg-orange-500", border: "border-orange-200", icon: "text-orange-500" },
+  yellow: { badge: "bg-yellow-100 text-yellow-700", bar: "bg-yellow-400", border: "border-yellow-200", icon: "text-yellow-500" },
+  green:  { badge: "bg-green-100 text-green-700",  bar: "bg-green-500",  border: "border-slate-100",  icon: "text-green-500"  },
+  slate:  { badge: "bg-slate-100 text-slate-500",  bar: "bg-slate-300",  border: "border-slate-100",  icon: "text-slate-400"  },
+};
+
 const InventoryCard = ({ item, onEdit }) => {
-  const pct =
-    item.requiredBags > 0
-      ? Math.min(
-          100,
-          Math.round((item.availableBags / item.requiredBags) * 100),
-        )
-      : 100;
-  const isLow = item.requiredBags > 0 && item.availableBags < item.requiredBags;
+  const { label, color, pct } = getInventoryStatus(item.availableBags, item.requiredBags);
+  const styles = STATUS_STYLES[color];
   const isEmpty = item.isDefault;
+  const showAlert = !isEmpty && color !== "green" && color !== "slate";
 
   return (
-    <div
-      className={`bg-white rounded-xl p-4 shadow-sm border-2 transition ${isLow ? "border-red-200" : "border-slate-100"}`}
-    >
+    <div className={`bg-white rounded-xl p-4 shadow-sm border-2 transition hover:shadow-md ${styles.border}`}>
       <div className="flex items-start justify-between mb-3">
         <div>
-          <div
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-black ${isLow ? "bg-red-50 text-red-700" : "bg-slate-50 text-slate-700"}`}
-          >
+          <div className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-black ${showAlert ? `bg-red-50 text-red-700` : "bg-slate-50 text-slate-700"}`}>
             <RiDropLine size={12} />
             {item.bloodType}
           </div>
-          {isLow && !isEmpty && (
-            <div className="flex items-center gap-1 mt-1.5">
-              <RiAlertLine size={11} className="text-red-500" />
-              <span className="text-xs font-bold text-red-500">Low Stock</span>
+          {!isEmpty && (
+            <div className={`inline-flex items-center gap-1 mt-1.5 px-2 py-0.5 rounded-full text-[10px] font-black ${styles.badge}`}>
+              {showAlert && <RiAlertLine size={10} className={styles.icon} />}
+              {label}
             </div>
           )}
         </div>
@@ -82,22 +92,21 @@ const InventoryCard = ({ item, onEdit }) => {
       <div className="space-y-2">
         <div className="flex justify-between text-xs">
           <span className="text-slate-400 font-semibold">Available</span>
-          <span
-            className={`font-black ${isLow ? "text-red-600" : "text-slate-700"}`}
-          >
+          <span className={`font-black ${showAlert ? "text-red-600" : "text-slate-700"}`}>
             {item.availableBags}{" "}
-            <span className="font-normal text-slate-400">
-              / {item.requiredBags} bags
-            </span>
+            <span className="font-normal text-slate-400">/ {item.requiredBags} bags</span>
           </span>
         </div>
         {item.requiredBags > 0 ? (
-          <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
-            <div
-              className={`h-full rounded-full transition-all ${pct < 50 ? "bg-red-500" : pct < 80 ? "bg-yellow-400" : "bg-green-500"}`}
-              style={{ width: `${pct}%` }}
-            />
-          </div>
+          <>
+            <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+              <div
+                className={`h-full rounded-full transition-all duration-500 ${styles.bar}`}
+                style={{ width: `${pct}%` }}
+              />
+            </div>
+            <p className="text-[10px] text-slate-400 text-right font-semibold">{pct}% of required</p>
+          </>
         ) : (
           <div className="w-full h-2 bg-slate-100 rounded-full">
             <div className="h-full w-0 rounded-full bg-slate-300" />
@@ -185,9 +194,10 @@ const InventoryPage = () => {
     }
   };
 
-  const lowCount = inventory.filter(
-    (i) => i.requiredBags > 0 && i.availableBags < i.requiredBags,
-  ).length;
+  const lowCount = inventory.filter((i) => {
+    const { color } = getInventoryStatus(i.availableBags, i.requiredBags);
+    return color === "red" || color === "orange" || color === "yellow";
+  }).length;
 
   if (isLoading) return <LoadingSpinner fullPage />;
 
@@ -202,8 +212,7 @@ const InventoryPage = () => {
             <div className="flex items-center gap-1.5 mt-1">
               <RiAlertLine size={14} className="text-red-500" />
               <p className="text-sm font-bold text-red-500">
-                {lowCount} blood type{lowCount > 1 ? "s" : ""} below required
-                level
+                {lowCount} blood type{lowCount > 1 ? "s" : ""} need attention (Critical / Low / Moderate)
               </p>
             </div>
           )}

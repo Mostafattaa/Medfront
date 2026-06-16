@@ -43,6 +43,7 @@ import InventoryPage from "./pages/hospital/InventoryPage.jsx";
 import SendAlertPage from "./pages/hospital/SendAlertPage.jsx";
 import HospitalNotificationsPage from "./pages/hospital/HospitalNotificationsPage.jsx";
 import HospitalReceiveRequestPage from "./pages/hospital/HospitalReceiveRequestPage.jsx";
+import HospitalBloodBoardPage from "./pages/hospital/HospitalBloodBoardPage.jsx";
 
 // Admin
 import AdminDashboard from "./pages/admin/AdminDashboard.jsx";
@@ -61,6 +62,10 @@ import BlockDetailPage from "./pages/blockchain/BlockDetailPage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
 import HowItWorksPage from "./pages/HowItWorksPage.jsx";
 import BloodFinderPage from "./pages/BloodFinderPage.jsx";
+import PrivacyPolicyPage from "./pages/auth/PrivacyPolicyPage.jsx";
+import EligibilityInfoPage from "./pages/auth/EligibilityInfoPage.jsx";
+import CompatibilityInfoPage from "./pages/auth/CompatibilityInfoPage.jsx";
+import SupportPage from "./pages/auth/SupportPage.jsx";
 
 // Shared
 import ChangePasswordPage from "./pages/shared/ChangePasswordPage.jsx";
@@ -140,6 +145,10 @@ export default function App() {
           <Route path="/about" element={<AboutPage />} />
           <Route path="/how-it-works" element={<HowItWorksPage />} />
           <Route path="/blood-finder" element={<BloodFinderPage />} />
+          <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
+          <Route path="/eligibility-info" element={<EligibilityInfoPage />} />
+          <Route path="/compatibility-info" element={<CompatibilityInfoPage />} />
+          <Route path="/support" element={<SupportPage />} />
           <Route
             path="/login"
             element={
@@ -443,6 +452,16 @@ export default function App() {
               <PrivateRoute allowedRoles={["Hospital"]}>
                 <DashboardLayout>
                   <HospitalReceiveRequestPage />
+                </DashboardLayout>
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/hospital/blood-board"
+            element={
+              <PrivateRoute allowedRoles={["Hospital"]}>
+                <DashboardLayout>
+                  <HospitalBloodBoardPage />
                 </DashboardLayout>
               </PrivateRoute>
             }

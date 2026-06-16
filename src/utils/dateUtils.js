@@ -13,20 +13,23 @@ export const formatDate = (dateValue, options = {}) => {
     day: "numeric",
     month: "short",
     year: "numeric",
+    timeZone: "Africa/Cairo",
     ...options
   };
 
   return date.toLocaleDateString("en-EG", defaultOptions);
 };
 
-export const formatTime = (dateValue) => {
+export const formatTime = (dateValue, options = {}) => {
   if (!dateValue) return "";
   const date = new Date(dateValue);
   if (isNaN(date.getTime())) return "";
 
-  return date.toLocaleTimeString([], {
+  return date.toLocaleTimeString("en-EG", {
     hour: "2-digit",
     minute: "2-digit",
+    timeZone: "Africa/Cairo",
+    ...options
   });
 };
 

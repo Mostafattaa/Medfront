@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import { Link, NavLink, useNavigate, useLocation } from "react-router-dom";
 import {
   RiBellLine,
   RiUserLine,
@@ -22,15 +22,29 @@ const NAV_LINKS = [
   { label: "Blood Finder", to: "/blood-finder" },
 ];
 
+// Pages with their own full-screen layout — hide the global Navbar here
+const HIDE_NAV_PATHS = new Set([
+  "/login",
+  "/register",
+  "/register/hospital",
+  "/forgot-password",
+  "/reset-password",
+  "/verify-email",
+]);
+
 const Navbar = () => {
   const { user, role, clearAuth, accessToken } = useAuthStore();
   const { unreadCount } = useNotificationStore();
-  // const { toggleSidebar } = useUIStore(); // Unused in this component
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
 
   useNotifications();
+
+  // Hide global navbar on auth pages that have their own branded layout
+  if (HIDE_NAV_PATHS.has(location.pathname)) return null;
+
 
   const handleLogout = async () => {
     try {
