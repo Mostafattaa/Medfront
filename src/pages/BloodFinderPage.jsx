@@ -398,7 +398,7 @@ const BloodFinderFulfillModal = ({ request, inventory, onClose, onSuccess }) => 
 };
 
 /* ── Donor Modal (for Users) ─────────────────────────────────────────── */
-const DonateModal = ({ request, onClose, onSuccess }) => {
+const BloodFinderDonateModal = ({ request, onClose, onSuccess }) => {
   const qc = useQueryClient();
   const [date, setDate] = useState("");
   const [donationType, setDonationType] = useState("blood");
@@ -882,7 +882,7 @@ export default function BloodFinderPage() {
 
       {/* User Donate modal */}
       {donateTarget && (
-        <DonateModal
+        <BloodFinderDonateModal
           request={donateTarget}
           onClose={() => setDonateTarget(null)}
           onSuccess={() => setDonateTarget(null)}
