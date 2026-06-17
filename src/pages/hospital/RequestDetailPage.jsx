@@ -28,7 +28,6 @@ import {
   RiAlarmWarningLine,
   RiMapPinLine,
   RiTimeLine,
-  RiCloseLine as RiCloseIcon,
 } from "react-icons/ri";
 import { useState } from "react";
 import toast from "react-hot-toast";
@@ -573,7 +572,7 @@ const RequestDetailPage = () => {
                 onClick={() => setShowPatientModal(false)}
                 className="text-slate-400 hover:text-slate-600"
               >
-                <RiCloseIcon size={24} />
+                <RiCloseLine size={24} />
               </button>
             </div>
             <div className="p-6">
