@@ -310,107 +310,72 @@ const RequestDetailPage = () => {
             {isPending && type === "receive" && (
               <div className="pt-4 border-t border-slate-100 space-y-3">
                 <h3 className="font-bold text-slate-700 text-sm">Choose Fulfillment Method:</h3>
-                
-                {/* Option 1: Approve with Inventory */}
-                {options.inventory?.available && (
-                  <button
-                    onClick={handleApproveWithInventory}
-                    className={`w-full p-4 rounded-xl border-2 text-left transition ${
-                      options.inventory.recommended 
-                        ? "border-green-500 bg-green-50 hover:bg-green-100" 
-                        : "border-slate-200 hover:border-green-300 hover:bg-slate-50"
-                    }`}
-                  >
-                    <div className="flex items-start gap-3">
-                      <div className="text-2xl flex-shrink-0">
-                        <RiCheckboxCircleLine className="text-green-600" size={24} />
-                      </div>
-                      <div className="flex-1">
-                        <p className="font-bold text-slate-800 flex items-center gap-2">
-                          Approve with Inventory
-                        </p>
-                        <p className="text-sm text-slate-600 mt-1 flex items-center gap-1">
-                          <RiDropLine size={14} /> {options.inventory.bags} bags available
-                        </p>
-                        <p className="text-sm text-slate-600 flex items-center gap-1">
-                          <RiTimeLine size={14} /> Instant fulfillment
-                        </p>
-                        {options.inventory.recommended && (
-                          <p className="text-xs text-green-600 font-bold mt-1 flex items-center gap-1">
-                            <RiCheckLine size={12} /> Recommended for urgent requests
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                  </button>
-                )}
-                
-                {/* Option 2: Approve with Donor */}
-                {options.donor?.available && (
-                  <button
-                    onClick={handleApproveWithDonor}
-                    className={`w-full p-4 rounded-xl border-2 text-left transition ${
-                      options.donor.recommended 
-                        ? "border-blue-500 bg-blue-50 hover:bg-blue-100" 
-                        : "border-slate-200 hover:border-blue-300 hover:bg-slate-50"
-                    }`}
-                  >
-                    <div className="flex items-start gap-3">
-                      <div className="text-2xl flex-shrink-0">
-                        <RiTeamLine className="text-blue-600" size={24} />
-                      </div>
-                      <div className="flex-1">
-                        <p className="font-bold text-slate-800">Approve with Donor Assignment</p>
-                        <p className="text-sm text-slate-600 mt-1 flex items-center gap-1">
-                          <RiCheckLine size={14} /> {options.donor.count} eligible donors found
-                        </p>
-                        <p className="text-sm text-slate-600 flex items-center gap-1">
-                          <RiMapPinLine size={14} /> {options.donor.nearby} within 15km
-                        </p>
-                        <p className="text-sm text-slate-600 flex items-center gap-1">
-                          <RiTimeLine size={14} /> Estimated 2-3 days
-                        </p>
-                      </div>
-                    </div>
-                  </button>
-                )}
-                
-                {/* Option 3: Approve with Alert */}
+
+                {/* Option 1: Approve with Inventory — always show if hospital has any inventory */}
                 <button
-                  onClick={handleApproveWithAlert}
-                  className={`w-full p-4 rounded-xl border-2 text-left transition ${
-                    options.alert?.recommended 
-                      ? "border-amber-500 bg-amber-50 hover:bg-amber-100" 
-                      : "border-slate-200 hover:border-amber-300 hover:bg-slate-50"
-                  }`}
+                  onClick={handleApproveWithInventory}
+                  className="w-full p-4 rounded-xl border-2 border-green-300 bg-green-50 hover:bg-green-100 text-left transition"
                 >
                   <div className="flex items-start gap-3">
-                    <div className="text-2xl flex-shrink-0">
-                      <RiAlarmWarningLine className="text-amber-600" size={24} />
-                    </div>
+                    <RiCheckboxCircleLine className="text-green-600 flex-shrink-0 mt-0.5" size={24} />
                     <div className="flex-1">
-                      <p className="font-bold text-slate-800">Approve & Send Emergency Alert</p>
-                      {!options.inventory?.available && (
-                        <p className="text-sm text-amber-600 mt-1 flex items-center gap-1">
-                          <RiAlertLine size={14} /> No inventory available
-                        </p>
-                      )}
-                      {!options.donor?.available && (
-                        <p className="text-sm text-amber-600 flex items-center gap-1">
-                          <RiAlertLine size={14} /> No eligible donors nearby
-                        </p>
-                      )}
-                      <p className="text-sm text-slate-600 flex items-center gap-1">
-                        <RiAlarmWarningLine size={14} /> Will notify ~{options.alert?.potentialCount || 50} donors in 20km
+                      <p className="font-bold text-slate-800">Approve with Inventory</p>
+                      <p className="text-sm text-slate-600 mt-1 flex items-center gap-1">
+                        <RiDropLine size={14} />
+                        {options.inventory?.bags != null
+                          ? `${options.inventory.bags} bags available`
+                          : "Use existing hospital blood stock"}
                       </p>
                       <p className="text-sm text-slate-600 flex items-center gap-1">
-                        <RiTimeLine size={14} /> Estimated 3-5 days
+                        <RiTimeLine size={14} /> Schedule a transfusion appointment
                       </p>
                     </div>
                   </div>
                 </button>
-                
-                {/* Reject Option */}
+
+                {/* Option 2: Approve with Donor */}
+                <button
+                  onClick={handleApproveWithDonor}
+                  className="w-full p-4 rounded-xl border-2 border-blue-200 bg-blue-50 hover:bg-blue-100 text-left transition"
+                >
+                  <div className="flex items-start gap-3">
+                    <RiTeamLine className="text-blue-600 flex-shrink-0 mt-0.5" size={24} />
+                    <div className="flex-1">
+                      <p className="font-bold text-slate-800">Approve with Donor Assignment</p>
+                      <p className="text-sm text-slate-600 mt-1 flex items-center gap-1">
+                        <RiCheckLine size={14} />
+                        {options.donor?.count != null
+                          ? `${options.donor.count} eligible donors found`
+                          : "Assign a compatible nearby donor"}
+                      </p>
+                      <p className="text-sm text-slate-600 flex items-center gap-1">
+                        <RiTimeLine size={14} /> Estimated 2–3 days
+                      </p>
+                    </div>
+                  </div>
+                </button>
+
+                {/* Option 3: Approve with Alert */}
+                <button
+                  onClick={handleApproveWithAlert}
+                  className="w-full p-4 rounded-xl border-2 border-amber-200 bg-amber-50 hover:bg-amber-100 text-left transition"
+                >
+                  <div className="flex items-start gap-3">
+                    <RiAlarmWarningLine className="text-amber-600 flex-shrink-0 mt-0.5" size={24} />
+                    <div className="flex-1">
+                      <p className="font-bold text-slate-800">Approve & Send Emergency Alert</p>
+                      <p className="text-sm text-slate-600 mt-1 flex items-center gap-1">
+                        <RiAlarmWarningLine size={14} />
+                        Notify ~{options.alert?.potentialCount || "nearby"} donors within 20 km
+                      </p>
+                      <p className="text-sm text-slate-600 flex items-center gap-1">
+                        <RiTimeLine size={14} /> Estimated 3–5 days
+                      </p>
+                    </div>
+                  </div>
+                </button>
+
+                {/* Reject */}
                 <button
                   onClick={() => setConfirm("Rejected")}
                   className="w-full p-3 rounded-xl border-2 border-red-200 bg-red-50 text-red-600 font-bold hover:bg-red-100 transition text-sm flex items-center justify-center gap-2"
