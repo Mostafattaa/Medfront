@@ -100,6 +100,9 @@ const AdminDonationRequestsPage = () => {
         ))}
       </div>
 
+      {/* Pagination — above table */}
+      <Pagination page={page} totalPages={totalPages} onPageChange={setPage} theme="admin" />
+
       <div className="bg-white rounded-[2rem] border border-slate-100 shadow-[0_8px_30px_rgb(0,0,0,0.02)] overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
@@ -159,7 +162,6 @@ const AdminDonationRequestsPage = () => {
         )}
       </div>
 
-      <Pagination page={page} totalPages={totalPages} onPageChange={setPage} theme="admin" />
     </div>
   )
 }

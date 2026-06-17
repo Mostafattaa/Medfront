@@ -190,6 +190,11 @@ const HospitalRequestsPage = () => {
         ))}
       </div>
 
+      {/* ── Pagination — above table ── */}
+      {!isLoading && (
+        <Pagination page={page} totalPages={totalPages} onPageChange={setPage} theme="hospital" />
+      )}
+
       {/* ── Table ── */}
       {isLoading ? (
         <LoadingSpinner />
@@ -354,8 +359,6 @@ const HospitalRequestsPage = () => {
           )}
         </div>
       )}
-
-      <Pagination page={page} totalPages={totalPages} onPageChange={setPage} theme="hospital" />
 
       <ConfirmDialog
         open={!!confirmAction}

@@ -93,6 +93,9 @@ const AdminUsersPage = () => {
         </div>
       </div>
 
+      {/* Pagination — above table */}
+      <Pagination page={page} totalPages={totalPages} onPageChange={setPage} theme="admin" />
+
       {/* Table */}
       <div className="bg-white rounded-2xl overflow-hidden border border-slate-100 shadow-sm">
         <div className="overflow-x-auto">
@@ -137,8 +140,6 @@ const AdminUsersPage = () => {
         </div>
         {filtered.length === 0 && <p className="text-center text-gray-300 text-sm py-12">No users found</p>}
       </div>
-
-      <Pagination page={page} totalPages={totalPages} onPageChange={setPage} theme="admin" />
 
       <ConfirmDialog
         open={!!confirm}
