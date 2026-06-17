@@ -155,7 +155,12 @@ const HospitalAppointmentsPage = () => {
               </div>
               <div>
                 <label className="block text-xs font-black text-slate-400 uppercase tracking-widest mb-2">Date & Time</label>
-                <input type="datetime-local" {...register("date", { required: true })} className="w-full px-4 py-3 rounded-2xl border border-slate-200 focus:border-red-500 outline-none text-sm transition" />
+                <input 
+                  type="datetime-local" 
+                  {...register("date", { required: true })} 
+                  min={new Date().toISOString().slice(0, 16)}
+                  className="w-full px-4 py-3 rounded-2xl border border-slate-200 focus:border-red-500 outline-none text-sm transition" 
+                />
               </div>
             </div>
             <div>
@@ -328,6 +333,7 @@ const HospitalAppointmentsPage = () => {
               type="datetime-local" 
               defaultValue={toLocalISOString(rescheduleDialog.date)} 
               onChange={(e) => setNewDate(e.target.value)} 
+              min={new Date().toISOString().slice(0, 16)}
               className="w-full px-4 py-3 rounded-2xl border-2 border-slate-100 focus:border-red-500 outline-none text-sm font-bold transition" 
             />
             <div className="flex gap-3">
