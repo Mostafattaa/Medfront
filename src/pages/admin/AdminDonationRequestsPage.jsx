@@ -44,6 +44,12 @@ const AdminDonationRequestsPage = () => {
 
   if (isLoading) return <LoadingSpinner fullPage />
 
+  const totalCount    = all.length
+  const pendingCount  = all.filter(r => r.status === 'Pending').length
+  const approvedCount = all.filter(r => r.status === 'Approved').length
+  const completedCount= all.filter(r => r.status === 'Completed').length
+  const urgentCount   = all.filter(r => r.isUrgent).length
+
   return (
     <div className="space-y-8 pb-20 max-w-[1400px] mx-auto animate-fadeIn">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
@@ -55,6 +61,22 @@ const AdminDonationRequestsPage = () => {
           <RiGlobalLine size={18} />
           <span className="text-[10px] font-black uppercase tracking-widest">Platform Wide</span>
         </div>
+      </div>
+
+      {/* Stats Summary */}
+      <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
+        {[
+          { label: 'Total',     value: totalCount,     color: 'text-slate-700',  bg: 'bg-slate-50',   border: 'border-slate-100' },
+          { label: 'Pending',   value: pendingCount,   color: 'text-yellow-600', bg: 'bg-yellow-50',  border: 'border-yellow-100' },
+          { label: 'Approved',  value: approvedCount,  color: 'text-green-600',  bg: 'bg-green-50',   border: 'border-green-100' },
+          { label: 'Completed', value: completedCount, color: 'text-teal-600',   bg: 'bg-teal-50',    border: 'border-teal-100' },
+          { label: 'Urgent',    value: urgentCount,    color: 'text-red-600',    bg: 'bg-red-50',     border: 'border-red-100' },
+        ].map(({ label, value, color, bg, border }) => (
+          <div key={label} className={`${bg} border ${border} rounded-2xl p-4 text-center`}>
+            <p className={`text-3xl font-black ${color} tracking-tight`}>{value}</p>
+            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mt-1">{label}</p>
+          </div>
+        ))}
       </div>
 
       {/* Filter Bar */}
