@@ -121,14 +121,11 @@ const RequestDetailPage = () => {
   });
 
   const handleApproveWithInventory = () => {
+    console.log("[DEBUG] handleApproveWithInventory called");
     setFulfillmentMethod("inventory");
-    // Pre-fill with request's receivedDate if available, fallback to tomorrow 09:00
-    const base = request.receivedDate || request.date;
-    const dateStr = base
-      ? new Date(base).toISOString().slice(0, 10)
-      : new Date(Date.now() + 86400000).toISOString().slice(0, 10);
-    setAppointmentDate(`${dateStr}T09:00`);
+    setAppointmentDate(""); // Clear appointment date so user can select
     setShowAppointmentModal(true);
+    console.log("[DEBUG] Modal state set to true, fulfillmentMethod set to inventory");
   };
 
   const handleApproveWithDonor = () => {
@@ -153,6 +150,12 @@ const RequestDetailPage = () => {
   };
 
   const handleScheduleAppointment = () => {
+    console.log("[DEBUG] handleScheduleAppointment called");
+    console.log("[DEBUG] fulfillmentMethod:", fulfillmentMethod);
+    console.log("[DEBUG] appointmentDate:", appointmentDate);
+    console.log("[DEBUG] selectedPatient:", selectedPatient);
+    console.log("[DEBUG] selectedDonor:", selectedDonor);
+    
     if (!appointmentDate) {
       toast.error("Please select appointment date and time");
       return;
@@ -172,6 +175,7 @@ const RequestDetailPage = () => {
       setShowAppointmentModal(false);
       setSelectedPatient(null);
     } else if (fulfillmentMethod === "inventory") {
+      console.log("[DEBUG] Calling reviewMut for inventory with appointmentDate:", isoAppointmentDate);
       reviewMut.mutate({ 
         decision: "Approved", 
         fulfillmentMethod: "inventory",
@@ -628,17 +632,25 @@ const RequestDetailPage = () => {
                   ? `Donation appointment for: ${request?.userId?.firstName || "Donor"}`
                   : `Appointment for: ${selectedDonor?.firstName || "Donor"}`}
               </p>
+              {/* Debug indicator */}
+              <p className="text-xs text-blue-500 mt-2 font-mono">
+                Mode: {fulfillmentMethod || "none"} | Type: {type || "none"}
+              </p>
             </div>
             <div className="p-6 space-y-4">
               <div>
                 <label className="block text-sm font-semibold text-slate-700 mb-2">
-                  Appointment Date & Time
+                  Appointment Date & Time <span className="text-red-500">*</span>
                 </label>
                 <input
                   type="datetime-local"
                   value={appointmentDate}
-                  onChange={(e) => setAppointmentDate(e.target.value)}
+                  onChange={(e) => {
+                    console.log("[DEBUG] Appointment date changed to:", e.target.value);
+                    setAppointmentDate(e.target.value);
+                  }}
                   className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                  required
                 />
               </div>
               <div className="flex gap-3">
@@ -651,6 +663,7 @@ const RequestDetailPage = () => {
                 </button>
                 <button
                   onClick={() => {
+                    console.log("[DEBUG] Modal cancelled");
                     setShowAppointmentModal(false);
                     setSelectedDonor(null);
                     setAppointmentDate("");

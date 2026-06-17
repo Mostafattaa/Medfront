@@ -149,11 +149,11 @@ const PrivacyPolicyPage = () => {
           <div className="bg-slate-50 rounded-xl p-4 border border-slate-100 mt-3 flex flex-col sm:flex-row gap-4">
             <div>
               <p className="text-xs font-bold text-slate-500 uppercase tracking-wide mb-1">Email</p>
-              <p className="font-semibold text-[#db322f]">privacy@medbridge.eg</p>
+              <p className="font-semibold text-[#db322f]">medbridge044@gmail.com</p>
             </div>
             <div>
               <p className="text-xs font-bold text-slate-500 uppercase tracking-wide mb-1">Address</p>
-              <p className="font-semibold text-slate-700">MedBridge Technologies, Cairo, Egypt</p>
+              <p className="font-semibold text-slate-700">MedBridge , Cairo, Egypt</p>
             </div>
           </div>
         </Section>

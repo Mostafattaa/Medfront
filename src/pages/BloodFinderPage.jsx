@@ -32,6 +32,7 @@ import {
   getHospitalProfile,
   reviewRequest,
   getInventory,
+  getMatchedDonors,
 } from "../api/hospital.api";
 import useAuthStore from "../store/authStore";
 import toast from "react-hot-toast";
@@ -95,9 +96,16 @@ const ELIGIBILITY_RULES = [
 const HospitalFulfillModal = ({ request, inventory, onClose, onSuccess }) => {
   const [method, setMethod] = useState(null);
   const [alertRadius, setAlertRadius] = useState(20);
-  const [donorId, setDonorId] = useState("");
+  const [selectedDonor, setSelectedDonor] = useState(null);
   const [appointmentDate, setAppointmentDate] = useState("");
-  const navigate = useNavigate();
+
+  // Fetch matched donors when donor method is selected
+  const { data: matchedDonorsData, isLoading: donorsLoading } = useQuery({
+    queryKey: ["matched-donors-for-blood-finder", request.bloodType],
+    queryFn: () => getMatchedDonors({ bloodType: request.bloodType }),
+    enabled: method === "donor",
+  });
+  const matchedDonors = matchedDonorsData?.data?.donors || [];
 
   const reviewMut = useMutation({
     mutationFn: ({ type, id, data }) => reviewRequest(type, id, data),
@@ -121,18 +129,30 @@ const HospitalFulfillModal = ({ request, inventory, onClose, onSuccess }) => {
   const handleSubmit = () => {
     if (!method) return toast.error("Choose a fulfillment method first");
     if (method === "inventory") {
+      if (!appointmentDate) {
+        return toast.error("Please select appointment date and time");
+      }
       reviewMut.mutate({
         type: "receive",
         id: request._id,
-        data: { status: "Approved", fulfillmentMethod: "inventory" },
+        data: { 
+          status: "Approved", 
+          fulfillmentMethod: "inventory",
+          appointmentDate: new Date(appointmentDate).toISOString()
+        },
       });
     } else if (method === "donor") {
-      if (!donorId || !appointmentDate)
-        return toast.error("Donor ID and appointment date are required");
+      if (!selectedDonor || !appointmentDate)
+        return toast.error("Please select a donor and appointment date");
       reviewMut.mutate({
         type: "receive",
         id: request._id,
-        data: { status: "Approved", fulfillmentMethod: "donor", donorId, appointmentDate },
+        data: { 
+          status: "Approved", 
+          fulfillmentMethod: "donor", 
+          donorId: selectedDonor._id, 
+          appointmentDate: new Date(appointmentDate).toISOString()
+        },
       });
     } else if (method === "alert") {
       reviewMut.mutate({
@@ -219,23 +239,117 @@ const HospitalFulfillModal = ({ request, inventory, onClose, onSuccess }) => {
 
           {method === "donor" && (
             <div className="space-y-3 mb-4">
-              <div className="bg-green-50 border border-green-200 rounded-xl p-3 flex items-center justify-between">
-                <p className="text-xs text-green-700 font-semibold">Find a compatible donor first, then paste their ID below.</p>
-                <button
-                  onClick={() => { onClose(); navigate(`/hospital/matched-donors?bloodType=${request.bloodType}`); }}
-                  className="text-xs font-black text-green-700 flex items-center gap-1 hover:underline ml-2"
-                >
-                  Browse <RiArrowRightLine size={12} />
-                </button>
-              </div>
-              <div>
-                <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">Donor User ID *</label>
-                <input type="text" value={donorId} onChange={(e) => setDonorId(e.target.value)} placeholder="Paste donor _id here" className="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:border-green-400 outline-none text-sm font-mono" />
-              </div>
-              <div>
-                <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">Appointment Date & Time *</label>
-                <input type="datetime-local" value={appointmentDate} min={minDate} onChange={(e) => setAppointmentDate(e.target.value)} className="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:border-green-400 outline-none text-sm" />
-              </div>
+              {selectedDonor ? (
+                /* Show selected donor with appointment picker */
+                <div className="space-y-3">
+                  <div className="bg-green-50 border border-green-200 rounded-xl p-4">
+                    <div className="flex items-start justify-between mb-2">
+                      <div className="flex-1">
+                        <p className="text-sm font-bold text-slate-800 mb-1">
+                          {selectedDonor.firstName} {selectedDonor.lastName}
+                        </p>
+                        <div className="flex items-center gap-2 mb-1">
+                          <span className="bg-red-600 text-white text-xs font-black px-2 py-0.5 rounded-full">
+                            {selectedDonor.bloodType}
+                          </span>
+                          {selectedDonor.isAvailable && (
+                            <span className="bg-green-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full uppercase">
+                              Available
+                            </span>
+                          )}
+                        </div>
+                        {selectedDonor.email && (
+                          <p className="text-xs text-slate-600 flex items-center gap-1">
+                            <RiMailLine size={11} /> {selectedDonor.email}
+                          </p>
+                        )}
+                        {selectedDonor.phone && (
+                          <p className="text-xs text-slate-600 flex items-center gap-1">
+                            <RiPhoneLine size={11} /> {selectedDonor.phone}
+                          </p>
+                        )}
+                      </div>
+                      <button
+                        onClick={() => setSelectedDonor(null)}
+                        className="text-slate-400 hover:text-slate-600 ml-2"
+                      >
+                        <RiCloseLine size={20} />
+                      </button>
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">
+                      Appointment Date & Time *
+                    </label>
+                    <input
+                      type="datetime-local"
+                      value={appointmentDate}
+                      min={minDate}
+                      onChange={(e) => setAppointmentDate(e.target.value)}
+                      className="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:border-green-400 outline-none text-sm"
+                    />
+                  </div>
+                </div>
+              ) : (
+                /* Show donor selection list */
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between mb-2">
+                    <p className="text-xs font-bold text-slate-500 uppercase">
+                      Select Compatible Donor
+                    </p>
+                    {donorsLoading && (
+                      <span className="text-xs text-slate-400">Loading...</span>
+                    )}
+                  </div>
+                  
+                  {donorsLoading ? (
+                    <div className="flex items-center justify-center py-8">
+                      <LoadingSpinner />
+                    </div>
+                  ) : matchedDonors.length === 0 ? (
+                    <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-center">
+                      <RiUserSearchLine size={32} className="mx-auto text-amber-400 mb-2" />
+                      <p className="text-xs text-amber-700 font-bold">No compatible donors found</p>
+                      <p className="text-[10px] text-amber-600 mt-1">
+                        Try using the broadcast alert option instead
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="max-h-64 overflow-y-auto space-y-2 border border-slate-200 rounded-xl p-2">
+                      {matchedDonors.map((donor) => (
+                        <button
+                          key={donor._id}
+                          onClick={() => setSelectedDonor(donor)}
+                          className="w-full p-3 rounded-xl border border-slate-200 hover:border-green-400 hover:bg-green-50 transition text-left"
+                        >
+                          <div className="flex items-start justify-between">
+                            <div className="flex-1">
+                              <p className="text-sm font-bold text-slate-800">
+                                {donor.firstName} {donor.lastName}
+                              </p>
+                              {donor.location?.address && (
+                                <p className="text-xs text-slate-500 flex items-center gap-1 mt-0.5">
+                                  <RiMapPinLine size={11} />
+                                  {donor.location.address.substring(0, 40)}
+                                  {donor.location.address.length > 40 && "..."}
+                                </p>
+                              )}
+                              {donor.isAvailable && (
+                                <span className="inline-block mt-1 text-[10px] font-black text-green-600 bg-green-50 px-2 py-0.5 rounded-full uppercase">
+                                  Available
+                                </span>
+                              )}
+                            </div>
+                            <span className="bg-red-600 text-white text-xs font-black px-2 py-1 rounded-full ml-2">
+                              {donor.bloodType}
+                            </span>
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
           )}
 
@@ -250,6 +364,20 @@ const HospitalFulfillModal = ({ request, inventory, onClose, onSuccess }) => {
           {method === "inventory" && !hasInventory && (
             <div className="mb-4 bg-red-50 border border-red-200 rounded-xl p-3">
               <p className="text-xs text-red-700 font-bold">⚠️ No {request.bloodType} blood in your inventory. Choose a different method.</p>
+            </div>
+          )}
+
+          {method === "inventory" && hasInventory && (
+            <div className="mb-4">
+              <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">Transfusion Appointment Date & Time *</label>
+              <input 
+                type="datetime-local" 
+                value={appointmentDate} 
+                min={minDate} 
+                onChange={(e) => setAppointmentDate(e.target.value)} 
+                className="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:border-blue-400 outline-none text-sm" 
+              />
+              <p className="text-xs text-slate-500 mt-1.5">Schedule when the patient should come for the transfusion</p>
             </div>
           )}
         </div>
