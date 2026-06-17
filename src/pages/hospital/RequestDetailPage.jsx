@@ -121,7 +121,14 @@ const RequestDetailPage = () => {
   });
 
   const handleApproveWithInventory = () => {
-    reviewMut.mutate({ decision: "Approved", fulfillmentMethod: "inventory" });
+    setFulfillmentMethod("inventory");
+    // Pre-fill with request's receivedDate if available, fallback to tomorrow 09:00
+    const base = request.receivedDate || request.date;
+    const dateStr = base
+      ? new Date(base).toISOString().slice(0, 10)
+      : new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+    setAppointmentDate(`${dateStr}T09:00`);
+    setShowAppointmentModal(true);
   };
 
   const handleApproveWithDonor = () => {
@@ -648,11 +655,13 @@ const RequestDetailPage = () => {
             <div className="p-6 border-b border-slate-200">
               <h3 className="font-black text-lg text-slate-800">Schedule Appointment</h3>
               <p className="text-sm text-slate-500 mt-1">
-                For {fulfillmentMethod === "patient" 
-                  ? (selectedPatient?.userId?.firstName || selectedPatient?.patientName)
-                  : fulfillmentMethod === "inventory"
-                  ? (request?.userId?.firstName || "Donor")
-                  : (selectedDonor?.firstName)}
+                {fulfillmentMethod === "patient"
+                  ? `Matching donor to: ${selectedPatient?.userId?.firstName || selectedPatient?.patientName || "Patient"}`
+                  : fulfillmentMethod === "inventory" && type === "receive"
+                  ? `Transfusion appointment for: ${request?.userId?.firstName || request?.patientName || "Patient"}`
+                  : fulfillmentMethod === "inventory" && type === "donation"
+                  ? `Donation appointment for: ${request?.userId?.firstName || "Donor"}`
+                  : `Appointment for: ${selectedDonor?.firstName || "Donor"}`}
               </p>
             </div>
             <div className="p-6 space-y-4">
