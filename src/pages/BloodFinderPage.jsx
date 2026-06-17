@@ -93,7 +93,7 @@ const ELIGIBILITY_RULES = [
 ];
 
 /* ── Hospital Fulfillment Modal ──────────────────────────────────────── */
-const HospitalFulfillModal = ({ request, inventory, onClose, onSuccess }) => {
+const BloodFinderFulfillModal = ({ request, inventory, onClose, onSuccess }) => {
   const [method, setMethod] = useState(null);
   const [alertRadius, setAlertRadius] = useState(20);
   const [selectedDonor, setSelectedDonor] = useState(null);
@@ -891,7 +891,7 @@ export default function BloodFinderPage() {
 
       {/* Hospital Fulfill modal */}
       {manageTarget && (
-        <HospitalFulfillModal
+        <BloodFinderFulfillModal
           request={manageTarget}
           inventory={rawInventory}
           onClose={() => setManageTarget(null)}
