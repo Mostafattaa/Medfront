@@ -4,7 +4,7 @@ import { getAllUsers, deleteUser, toggleUserBan } from '../../api/admin.api'
 import LoadingSpinner from '../../components/shared/LoadingSpinner.jsx'
 import ConfirmDialog from '../../components/shared/ConfirmDialog.jsx'
 import Pagination from '../../components/shared/Pagination.jsx'
-import { RiSearchLine, RiDeleteBinLine, RiUserForbidLine, RiUserLine, RiTeamLine, RiShieldLine, RiVipCrownLine } from 'react-icons/ri'
+import { RiSearchLine, RiDeleteBinLine, RiUserForbidLine, RiUserLine, RiTeamLine, RiVipCrownLine } from 'react-icons/ri'
 import toast from 'react-hot-toast'
 
 const AdminUsersPage = () => {

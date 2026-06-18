@@ -1,6 +1,6 @@
 # Implementation Plan
 
-- [ ] 1. Write bug condition exploration test
+- [-] 1. Write bug condition exploration test
   - **Property 1: Bug Condition** - OTP Reset Flow Broken
   - **CRITICAL**: This test MUST FAIL on unfixed code — failure confirms the bug exists
   - **DO NOT attempt to fix the test or the code when it fails**
@@ -17,7 +17,7 @@
   - Mark task complete when tests are written, run, and failures are documented
   - _Requirements: 1.1, 1.2, 1.3, 1.4_
 
-- [ ] 2. Write preservation property tests (BEFORE implementing fix)
+- [~] 2. Write preservation property tests (BEFORE implementing fix)
   - **Property 2: Preservation** - Existing Auth Page Behaviors Unchanged
   - **IMPORTANT**: Follow observation-first methodology — observe behavior on UNFIXED code first
   - Observe: submitting mismatched passwords on ResetPasswordPage shows a validation error toast and does NOT call `resetPassword`
@@ -65,7 +65,7 @@
     - _Preservation: success toast and navigate("/login") on success must remain; error toast on failure must remain_
     - _Requirements: 2.2, 2.3, 2.4, 3.2_
 
-  - [ ] 3.4 Verify bug condition exploration test now passes
+  - [~] 3.4 Verify bug condition exploration test now passes
     - **Property 1: Expected Behavior** - OTP Reset Flow Completes Successfully
     - **IMPORTANT**: Re-run the SAME tests from task 1 — do NOT write new tests
     - The tests from task 1 encode the expected behavior; when they pass the fix is confirmed
@@ -73,7 +73,7 @@
     - **EXPECTED OUTCOME**: All four tests PASS (confirms bug is fixed)
     - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5_
 
-  - [ ] 3.5 Verify preservation tests still pass
+  - [~] 3.5 Verify preservation tests still pass
     - **Property 2: Preservation** - Existing Auth Page Behaviors Unchanged
     - **IMPORTANT**: Re-run the SAME tests from task 2 — do NOT write new tests
     - Run all preservation property tests from step 2 on the FIXED code
@@ -81,7 +81,7 @@
     - Confirm password mismatch validation, error toast, "Back to Login" links, and forgot-password API call all behave identically to unfixed code
     - _Requirements: 3.1, 3.2, 3.3, 3.4_
 
-- [ ] 4. Checkpoint — Ensure all tests pass
+- [~] 4. Checkpoint — Ensure all tests pass
   - Run the full test suite and confirm all tests pass
   - Manually verify the end-to-end flow: submit email on ForgotPasswordPage → land on ResetPasswordPage with email in state → enter OTP + new password → navigate to `/login`
   - Manually verify the guard: navigate directly to `/reset-password` with no state → redirected to `/forgot-password`
