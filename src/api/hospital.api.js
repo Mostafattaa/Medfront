@@ -43,3 +43,8 @@ export const triggerLowStockAlert = (inventoryId) => client.post(`/api/hospital/
 export const getDonorMedicalRecord = (userId) => client.get(`/api/hospital/medical-record/${userId}`).then(r => log('getDonorMedicalRecord', r)).catch(e => logErr('getDonorMedicalRecord', e));
 export const updateDeferralStatus = (userId, data) => client.patch(`/api/hospital/medical-record/${userId}/deferral`, data).then(r => log('updateDeferralStatus', r)).catch(e => logErr('updateDeferralStatus', e));
 export const markAllHospitalNotifsRead = () => client.patch("/api/hospital/notifications/read-all").then(r => log('markAllHospitalNotifsRead', r)).catch(e => logErr('markAllHospitalNotifsRead', e));
+
+// Reschedule review
+export const getPendingReschedules = () => client.get("/api/hospital/reschedule-requests").then(r => log('getPendingReschedules', r)).catch(e => logErr('getPendingReschedules', e));
+export const acceptRescheduleRequest = (appointmentId) => client.post(`/api/hospital/reschedule-requests/${appointmentId}/accept`).then(r => log('acceptRescheduleRequest', r)).catch(e => logErr('acceptRescheduleRequest', e));
+export const proposeRescheduleDate = (appointmentId, proposedDate) => client.post(`/api/hospital/reschedule-requests/${appointmentId}/propose`, { proposedDate }).then(r => log('proposeRescheduleDate', r)).catch(e => logErr('proposeRescheduleDate', e));

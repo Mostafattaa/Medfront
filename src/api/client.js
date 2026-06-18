@@ -34,8 +34,11 @@ client.interceptors.response.use(
                          original.url.includes("/register") || 
                          original.url.includes("/refresh-token");
 
-    // Only attempt refresh if it's a 401 and NOT an auth request
-    if (error.response?.status === 401 && !original._retry && !isAuthRequest) {
+    // Public token-based routes — never redirect to login
+    const isPublicTokenRoute = original.url.includes("/api/reschedule/");
+
+    // Only attempt refresh if it's a 401 and NOT an auth/public request
+    if (error.response?.status === 401 && !original._retry && !isAuthRequest && !isPublicTokenRoute) {
       if (isRefreshing) {
         return new Promise((resolve, reject) => {
           failedQueue.push({ resolve, reject });
