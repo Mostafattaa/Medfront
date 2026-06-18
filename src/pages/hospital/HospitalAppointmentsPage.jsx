@@ -7,6 +7,9 @@ import {
   completeAppointment,
   rescheduleAppointment,
   cancelAppointment,
+  getPendingReschedules,
+  acceptRescheduleRequest,
+  proposeRescheduleDate,
 } from "../../api/hospital.api";
 import LoadingSpinner from "../../components/shared/LoadingSpinner.jsx";
 import StatusBadge from "../../components/shared/StatusBadge.jsx";
@@ -24,6 +27,7 @@ import {
   RiPhoneLine,
   RiCloseCircleLine,
   RiSearchLine,
+  RiTimeLine,
 } from "react-icons/ri";
 import toast from "react-hot-toast";
 import { formatDate, formatTime, toLocalISOString } from "../../utils/dateUtils";
@@ -33,6 +37,8 @@ const HospitalAppointmentsPage = () => {
   const [completeDialog, setCompleteDialog] = useState(null);
   const [rescheduleDialog, setRescheduleDialog] = useState(null);
   const [cancelDialog, setCancelDialog] = useState(null);
+  const [proposeDialog, setProposeDialog] = useState(null);
+  const [proposedDate, setProposedDate] = useState("");
   const [newDate, setNewDate] = useState("");
   const [donationType, setDonationType] = useState("blood");
   const [search, setSearch] = useState("");
@@ -50,6 +56,12 @@ const HospitalAppointmentsPage = () => {
     queryFn: getHospitalAppointments,
   });
   const appointments = Array.isArray(data?.data) ? data.data : [];
+
+  const { data: rescheduleData } = useQuery({
+    queryKey: ["pending-reschedules"],
+    queryFn: getPendingReschedules,
+  });
+  const pendingReschedules = Array.isArray(rescheduleData?.data?.appointments) ? rescheduleData.data.appointments : [];
 
   const filteredAppointments = appointments.filter(a => {
     if (!search) return true;
@@ -106,6 +118,27 @@ const HospitalAppointmentsPage = () => {
       setCancelDialog(null);
     },
     onError: (e) => toast.error(e.response?.data?.message || "Failed"),
+  });
+
+  const acceptRescheduleMut = useMutation({
+    mutationFn: (appointmentId) => acceptRescheduleRequest(appointmentId),
+    onSuccess: () => {
+      qc.invalidateQueries(["hospital-appointments"]);
+      qc.invalidateQueries(["pending-reschedules"]);
+      toast.success("Reschedule request accepted!");
+    },
+    onError: (e) => toast.error(e.response?.data?.message || "Failed to accept"),
+  });
+
+  const proposeRescheduleMut = useMutation({
+    mutationFn: ({ appointmentId, proposedDate }) => proposeRescheduleDate(appointmentId, proposedDate),
+    onSuccess: () => {
+      qc.invalidateQueries(["hospital-appointments"]);
+      qc.invalidateQueries(["pending-reschedules"]);
+      toast.success("Alternative date proposed!");
+      setProposeDialog(null);
+    },
+    onError: (e) => toast.error(e.response?.data?.message || "Failed to propose"),
   });
 
   if (isLoading) return <LoadingSpinner fullPage />;
@@ -175,6 +208,67 @@ const HospitalAppointmentsPage = () => {
               <button type="button" onClick={() => setShowForm(false)} className="bg-slate-100 text-slate-600 font-black px-8 py-3 rounded-2xl hover:bg-slate-200 transition">Cancel</button>
             </div>
           </form>
+        </div>
+      )}
+
+      {/* PENDING RESCHEDULE REQUESTS */}
+      {pendingReschedules.length > 0 && (
+        <div className="space-y-4">
+          <div className="flex items-center gap-2 px-2">
+            <RiTimeLine size={18} className="text-amber-500" />
+            <h2 className="text-xs font-black uppercase text-slate-500 tracking-widest">Pending Reschedule Requests ({pendingReschedules.length})</h2>
+          </div>
+          <div className="grid gap-4">
+            {pendingReschedules.map((apt) => (
+              <div key={apt._id} className="bg-gradient-to-br from-amber-50 to-orange-50 rounded-3xl p-6 shadow-sm border-2 border-amber-200">
+                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                  <div className="flex items-start gap-5 flex-1 min-w-0">
+                    <div className="w-14 h-14 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0 shadow-inner">
+                      <RiTimeLine size={28} />
+                    </div>
+                    <div className="flex-1 min-w-0 space-y-3">
+                      <div className="flex flex-wrap items-center gap-3">
+                        <span className="text-lg font-black text-slate-800">{apt.userId?.firstName} {apt.userId?.lastName}</span>
+                        {apt.userId?.bloodType && <BloodTypeBadge type={apt.userId.bloodType} />}
+                        <span className="px-3 py-1 bg-amber-500 text-white text-[10px] font-black rounded-lg uppercase tracking-wider">Reschedule Request</span>
+                      </div>
+                      
+                      <div className="bg-white/70 p-4 rounded-2xl border border-amber-100 space-y-2">
+                        <div className="flex items-center gap-3">
+                          <span className="text-xs font-black text-slate-500 uppercase tracking-wider">Original:</span>
+                          <span className="text-sm font-bold text-slate-600">{formatDate(apt.originalDate || apt.date)} @ {formatTime(apt.originalDate || apt.date)}</span>
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <span className="text-xs font-black text-amber-600 uppercase tracking-wider">Requested:</span>
+                          <span className="text-sm font-bold text-amber-700">{formatDate(apt.requestedDate)} @ {formatTime(apt.requestedDate)}</span>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-4 text-xs font-bold text-slate-500">
+                        <div className="flex items-center gap-1.5"><RiMailLine size={14} className="text-slate-400" /> {apt.userId?.email}</div>
+                        <div className="flex items-center gap-1.5"><RiPhoneLine size={14} className="text-slate-400" /> {apt.userId?.phone}</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col gap-3 shrink-0 lg:w-52">
+                    <button 
+                      onClick={() => acceptRescheduleMut.mutate(apt._id)}
+                      className="w-full flex items-center justify-center gap-2 py-3.5 bg-green-600 text-white font-black text-sm rounded-2xl hover:bg-green-700 transition shadow-lg shadow-green-100"
+                    >
+                      <RiCheckLine size={20} /> Accept Request
+                    </button>
+                    <button 
+                      onClick={() => setProposeDialog({ id: apt._id, requestedDate: apt.requestedDate })}
+                      className="w-full flex items-center justify-center gap-2 py-3 bg-white border-2 border-amber-300 text-amber-700 font-bold text-sm rounded-2xl hover:bg-amber-50 transition"
+                    >
+                      Propose Different Date
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       )}
 
@@ -364,6 +458,47 @@ const HospitalAppointmentsPage = () => {
                 className="flex-1 py-4 bg-red-600 text-white font-black rounded-2xl hover:bg-red-700 transition shadow-lg shadow-red-100"
               >
                 Yes, Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Propose Alternative Date Dialog */}
+      {proposeDialog && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fadeIn">
+          <div className="bg-white rounded-[2.5rem] w-full max-w-md shadow-2xl p-8 space-y-6">
+            <div className="text-center space-y-2">
+              <h3 className="text-2xl font-black text-amber-600 tracking-tight">Propose Alternative Date</h3>
+              <p className="text-sm text-slate-500 font-medium">The donor requested {formatDate(proposeDialog.requestedDate)} @ {formatTime(proposeDialog.requestedDate)}</p>
+            </div>
+            
+            <div className="space-y-2">
+              <label className="block text-xs font-black text-slate-400 uppercase tracking-widest">Your Proposed Date & Time</label>
+              <input 
+                type="datetime-local" 
+                onChange={(e) => setProposedDate(e.target.value)} 
+                min={new Date().toISOString().slice(0, 16)}
+                className="w-full px-4 py-3 rounded-2xl border-2 border-amber-200 focus:border-amber-500 outline-none text-sm font-bold transition" 
+              />
+            </div>
+
+            <div className="flex gap-3">
+              <button onClick={() => setProposeDialog(null)} className="flex-1 py-4 bg-slate-100 text-slate-600 font-black rounded-2xl hover:bg-slate-200 transition">Cancel</button>
+              <button 
+                onClick={() => {
+                  if (!proposedDate) {
+                    toast.error("Please select a date and time");
+                    return;
+                  }
+                  proposeRescheduleMut.mutate({ 
+                    appointmentId: proposeDialog.id, 
+                    proposedDate: new Date(proposedDate).toISOString() 
+                  });
+                }}
+                className="flex-1 py-4 bg-amber-600 text-white font-black rounded-2xl hover:bg-amber-700 shadow-lg shadow-amber-100 transition"
+              >
+                Send Proposal
               </button>
             </div>
           </div>
