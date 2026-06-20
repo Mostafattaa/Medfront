@@ -197,7 +197,7 @@ const BloodFinderFulfillModal = ({ request, inventory, onClose, onSuccess }) => 
           </div>
 
           <p className="text-xs font-black text-slate-400 uppercase tracking-wider mb-3">Choose Fulfillment Method</p>
-          <div className="grid grid-cols-3 gap-3 mb-5">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
             {/* Inventory */}
             <button
               onClick={() => setMethod("inventory")}
@@ -332,6 +332,7 @@ const BloodFinderFulfillModal = ({ request, inventory, onClose, onSuccess }) => 
                                   <RiMapPinLine size={11} />
                                   {donor.location.address.substring(0, 40)}
                                   {donor.location.address.length > 40 && "..."}
+                                  {donor.distanceKm !== undefined ? ` — ${donor.distanceKm.toFixed(1)} km away` : ""}
                                 </p>
                               )}
                               {donor.isAvailable && (
@@ -466,7 +467,7 @@ const BloodFinderDonateModal = ({ request, onClose, onSuccess }) => {
             </div>
             <div>
               <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Donation Type</label>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {[{ value: "blood", label: "Blood", sub: "450ml · 56-day wait" }, { value: "plasma", label: "Plasma", sub: "600ml · 7-day wait" }].map(({ value, label, sub }) => (
                   <button key={value} type="button" onClick={() => setDonationType(value)}
                     className={`p-3 rounded-xl border-2 text-left transition ${donationType === value ? (value === "blood" ? "border-red-500 bg-red-50" : "border-purple-500 bg-purple-50") : "border-slate-200 hover:border-slate-300"}`}>
@@ -501,8 +502,15 @@ export default function BloodFinderPage() {
   const qc = useQueryClient();
 
   const { data: boardData, isLoading: boardLoading } = useQuery({
-    queryKey: ["blood-board"],
-    queryFn: () => getBloodBoard(),
+    queryKey: ["blood-board", user?.location?.coordinates],
+    queryFn: () => {
+      const params = {};
+      if (user?.location?.coordinates?.length === 2) {
+        params.lng = user.location.coordinates[0];
+        params.lat = user.location.coordinates[1];
+      }
+      return getBloodBoard(params);
+    },
     refetchInterval: 30000,
   });
 
@@ -567,9 +575,9 @@ export default function BloodFinderPage() {
 
       {/* Eligibility Status Banner — logged-in Users only */}
       {isLoggedIn && !isHospital && (
-        <div className="max-w-3xl mx-auto px-6 -mt-8 relative z-10">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 -mt-8 relative z-10">
           {!user?.hasMedicalRecord ? (
-            <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-center justify-between shadow-lg">
+            <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-lg">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 bg-amber-100 rounded-full flex items-center justify-center">
                   <RiTestTubeLine size={20} className="text-amber-600" />
@@ -579,12 +587,12 @@ export default function BloodFinderPage() {
                   <p className="text-xs text-amber-700">Please complete your record to see your eligibility status.</p>
                 </div>
               </div>
-              <Link to="/medical-record" className="bg-amber-600 text-white text-xs font-bold px-4 py-2 rounded-xl hover:bg-amber-700 transition">
+              <Link to="/medical-record" className="w-full sm:w-auto text-center bg-amber-600 text-white text-xs font-bold px-4 py-2.5 rounded-xl hover:bg-amber-700 transition shrink-0">
                 Complete Now
               </Link>
             </div>
           ) : (
-            <div className={`rounded-2xl p-4 flex items-center justify-between shadow-lg border ${user.bloodEligible ? "bg-green-600 border-green-500 text-white" : "bg-white border-red-100 text-slate-800"}`}>
+            <div className={`rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-lg border ${user.bloodEligible ? "bg-green-600 border-green-500 text-white" : "bg-white border-red-100 text-slate-800"}`}>
               <div className="flex items-center gap-4">
                 <div className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${user.bloodEligible ? "bg-white/20" : "bg-red-50"}`}>
                   <RiDropLine size={24} className={user.bloodEligible ? "text-white" : "text-red-600"} />
@@ -613,8 +621,8 @@ export default function BloodFinderPage() {
 
       {/* Hospital Banner */}
       {isLoggedIn && isHospital && (
-        <div className="max-w-3xl mx-auto px-6 -mt-8 relative z-10">
-          <div className="bg-[#0060a8] rounded-2xl p-4 flex items-center justify-between shadow-lg">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 -mt-8 relative z-10">
+          <div className="bg-[#0060a8] rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-lg">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center">
                 <RiHospitalLine size={20} className="text-white" />
@@ -624,7 +632,7 @@ export default function BloodFinderPage() {
                 <p className="text-xs text-white/70">Click &quot;Manage&quot; on any Pending request to approve it via inventory, donor, or alert.</p>
               </div>
             </div>
-            <Link to="/hospital/blood-board" className="bg-white text-[#0060a8] text-xs font-black px-4 py-2 rounded-xl hover:bg-blue-50 transition flex-shrink-0">
+            <Link to="/hospital/blood-board" className="w-full sm:w-auto text-center bg-white text-[#0060a8] text-xs font-black px-4 py-2.5 rounded-xl hover:bg-blue-50 transition flex-shrink-0">
               Full Board →
             </Link>
           </div>
@@ -632,15 +640,15 @@ export default function BloodFinderPage() {
       )}
 
       {/* Blood type selector */}
-      <section className="py-12 px-6">
+      <section className="py-10 px-4 sm:px-6">
         <div className="max-w-3xl mx-auto">
           <h2 className="text-lg font-black text-gray-700 mb-4 text-center">Select Your Blood Type</h2>
-          <div className="grid grid-cols-4 md:grid-cols-8 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-8 gap-2 sm:gap-3">
             {BLOOD_TYPES.map((bt) => (
               <button
                 key={bt}
                 onClick={() => setSelected(bt === selected ? null : bt)}
-                className={`py-4 rounded-2xl font-black text-sm transition-all border-2 ${
+                className={`py-3 sm:py-4 rounded-2xl font-black text-xs sm:text-sm transition-all border-2 ${
                   selected === bt
                     ? "bg-red-600 text-white border-red-600 shadow-lg scale-105"
                     : "bg-white text-gray-700 border-gray-200 hover:border-red-300 hover:text-red-600"
@@ -652,10 +660,10 @@ export default function BloodFinderPage() {
           </div>
 
           {selected && (
-            <div className="mt-8 grid md:grid-cols-3 gap-5">
-              <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm">
+            <div className="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gray-100 shadow-sm">
                 <div className="flex items-center gap-2 mb-4">
-                  <div className="w-8 h-8 bg-red-100 rounded-lg flex items-center justify-center">
+                  <div className="w-8 h-8 bg-red-100 rounded-lg flex items-center justify-center flex-shrink-0">
                     <RiDropLine size={16} className="text-red-600" />
                   </div>
                   <h3 className="font-black text-gray-900 text-sm">Donate Blood To</h3>
@@ -666,9 +674,9 @@ export default function BloodFinderPage() {
                   ))}
                 </div>
               </div>
-              <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm">
+              <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gray-100 shadow-sm">
                 <div className="flex items-center gap-2 mb-4">
-                  <div className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center">
+                  <div className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0">
                     <RiDropLine size={16} className="text-blue-600" />
                   </div>
                   <h3 className="font-black text-gray-900 text-sm">Receive Blood From</h3>
@@ -679,9 +687,9 @@ export default function BloodFinderPage() {
                   ))}
                 </div>
               </div>
-              <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm">
+              <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gray-100 shadow-sm">
                 <div className="flex items-center gap-2 mb-4">
-                  <div className="w-8 h-8 bg-violet-100 rounded-lg flex items-center justify-center">
+                  <div className="w-8 h-8 bg-violet-100 rounded-lg flex items-center justify-center flex-shrink-0">
                     <RiTestTubeLine size={16} className="text-violet-600" />
                   </div>
                   <h3 className="font-black text-gray-900 text-sm">Donate Plasma To</h3>
@@ -699,14 +707,14 @@ export default function BloodFinderPage() {
       </section>
 
       {/* Live Blood Board */}
-      <section className="py-12 px-6">
+      <section className="py-10 px-4 sm:px-6">
         <div className="max-w-3xl mx-auto">
-          <div className="flex items-center justify-between mb-8">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-8">
             <div>
               <h2 className="text-2xl font-black text-gray-900">Live Blood Board</h2>
               <p className="text-gray-500 text-sm">Urgent requests from patients and hospitals near you</p>
             </div>
-            <div className="text-right">
+            <div className="self-start sm:text-right">
               <span className="text-[10px] font-black uppercase text-gray-400 block mb-1">Status</span>
               <div className="flex items-center gap-1.5 text-green-600 font-bold text-xs bg-green-50 px-3 py-1 rounded-full">
                 <div className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse" />
@@ -717,7 +725,7 @@ export default function BloodFinderPage() {
 
           {/* Guest CTA */}
           {!isLoggedIn && (
-            <div className="mb-6 bg-blue-50 border border-blue-100 rounded-2xl p-4 flex items-center justify-between gap-4">
+            <div className="mb-6 bg-blue-50 border border-blue-100 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center shrink-0">
                   <RiLoginBoxLine size={20} className="text-blue-600" />
@@ -726,7 +734,7 @@ export default function BloodFinderPage() {
                   <span className="font-black">Want to donate?</span> Log in to respond to requests and save lives.
                 </p>
               </div>
-              <Link to="/login" className="shrink-0 bg-blue-600 text-white text-xs font-bold px-4 py-2 rounded-xl hover:bg-blue-700 transition">Log In</Link>
+              <Link to="/login" className="w-full sm:w-auto text-center shrink-0 bg-blue-600 text-white text-xs font-bold px-4 py-2.5 rounded-xl hover:bg-blue-700 transition">Log In</Link>
             </div>
           )}
 
@@ -785,7 +793,7 @@ export default function BloodFinderPage() {
                         {req.location?.address && (
                           <div className="flex items-center gap-1.5">
                             <RiMapPinLine size={13} className="text-primary flex-shrink-0" />
-                            <span className="truncate">{req.location.address}</span>
+                            <span className="truncate">{req.location.address} {req.distanceKm !== undefined ? `— ${req.distanceKm.toFixed(1)} km away` : ''}</span>
                           </div>
                         )}
                         {req.receivedDate && (
@@ -810,15 +818,15 @@ export default function BloodFinderPage() {
                       {isLoggedIn && (
                         <div className="flex flex-wrap gap-2 mt-2">
                           {(fromHospital ? req.hospitalId?.email : req.userId?.email) && (
-                            <div className="flex items-center gap-1 bg-slate-50 px-2 py-1 rounded-lg text-[10px] text-slate-600 border border-slate-100">
-                              <RiMailLine size={11} className="text-primary" />
-                              {fromHospital ? req.hospitalId.email : req.userId.email}
+                            <div className="flex items-center gap-1 bg-slate-50 px-2 py-1 rounded-lg text-[10px] text-slate-600 border border-slate-100 max-w-full">
+                              <RiMailLine size={11} className="text-primary flex-shrink-0" />
+                              <span className="truncate">{fromHospital ? req.hospitalId.email : req.userId.email}</span>
                             </div>
                           )}
                           {(fromHospital ? req.hospitalId?.phone : req.userId?.phone) && (
-                            <div className="flex items-center gap-1 bg-slate-50 px-2 py-1 rounded-lg text-[10px] text-slate-600 border border-slate-100">
-                              <RiPhoneLine size={11} className="text-primary" />
-                              {fromHospital ? req.hospitalId.phone : req.userId.phone}
+                            <div className="flex items-center gap-1 bg-slate-50 px-2 py-1 rounded-lg text-[10px] text-slate-600 border border-slate-100 max-w-full">
+                              <RiPhoneLine size={11} className="text-primary flex-shrink-0" />
+                              <span className="truncate">{fromHospital ? req.hospitalId.phone : req.userId.phone}</span>
                             </div>
                           )}
                         </div>
@@ -826,15 +834,15 @@ export default function BloodFinderPage() {
                     </div>
 
                     {/* Action footer */}
-                    <div className="border-t border-slate-100 px-5 py-3 flex flex-col sm:flex-row items-center gap-2">
+                    <div className="border-t border-slate-100 px-5 py-3 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-2">
                       {/* User incompatibility/ineligibility hints */}
                       {isLoggedIn && !isHospital && !isCompatible && user?.bloodType && (
-                        <p className="text-[10px] text-orange-600 font-bold bg-orange-50 px-2 py-0.5 rounded italic">
+                        <p className="text-[10px] text-orange-600 font-bold bg-orange-50 px-2 py-1.5 sm:py-0.5 rounded italic text-center sm:text-left">
                           Incompatible with your {user.bloodType}
                         </p>
                       )}
                       {isLoggedIn && !isHospital && !isEligible && user?.bloodEligible === false && (
-                        <p className="text-[10px] text-red-600 font-black bg-red-50 px-2 py-0.5 rounded">
+                        <p className="text-[10px] text-red-600 font-black bg-red-50 px-2 py-1.5 sm:py-0.5 rounded text-center sm:text-left">
                           Rest Period Active
                         </p>
                       )}
@@ -843,13 +851,13 @@ export default function BloodFinderPage() {
                       {isHospital && req.status === "Pending" && (
                         <button
                           onClick={() => handleManage(req)}
-                          className="ml-auto flex items-center gap-2 bg-[#0060a8] hover:bg-[#004e8c] text-white text-xs font-black px-6 py-2.5 rounded-xl transition-all hover:scale-105 active:scale-95 shadow-sm"
+                          className="sm:ml-auto w-full sm:w-auto justify-center flex items-center gap-2 bg-[#0060a8] hover:bg-[#004e8c] text-white text-xs font-black px-6 py-2.5 rounded-xl transition-all hover:scale-105 active:scale-95 shadow-sm"
                         >
                           Manage Request <RiArrowRightLine size={14} />
                         </button>
                       )}
                       {isHospital && req.status !== "Pending" && (
-                        <span className="ml-auto text-xs text-slate-400 font-semibold">
+                        <span className="sm:ml-auto text-xs text-slate-400 font-semibold text-center sm:text-right">
                           {req.status === "Matched" ? "✓ Donor matched" : req.status}
                         </span>
                       )}
@@ -859,7 +867,7 @@ export default function BloodFinderPage() {
                         <button
                           onClick={() => handleDonate(req)}
                           disabled={isLoggedIn && !canAccept}
-                          className={`ml-auto px-6 py-2.5 rounded-xl font-black text-sm transition-all flex items-center gap-2 ${
+                          className={`sm:ml-auto w-full sm:w-auto justify-center px-6 py-2.5 rounded-xl font-black text-sm transition-all flex items-center gap-2 ${
                             !isLoggedIn
                               ? "bg-primary text-white hover:bg-red-700 hover:scale-105 active:scale-95"
                               : canAccept
@@ -903,13 +911,13 @@ export default function BloodFinderPage() {
       )}
 
       {/* Eligibility table */}
-      <section className="py-12 px-6 bg-white">
+      <section className="py-12 px-4 sm:px-6 bg-white">
         <div className="max-w-3xl mx-auto">
           <h2 className="mobile-title mb-2">Donation Eligibility Requirements</h2>
           <p className="text-gray-500 mb-8 text-sm">
             MedBridge automatically checks these when you submit your medical record.
           </p>
-          <div className="table-scroll rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+          <div className="table-scroll rounded-2xl border border-gray-100 shadow-sm overflow-x-auto">
             <table className="table-compact text-sm">
               <thead>
                 <tr className="bg-gray-50 border-b border-gray-100">
@@ -933,7 +941,7 @@ export default function BloodFinderPage() {
       </section>
 
       {/* CTA */}
-      <section className="py-14 px-6">
+      <section className="py-14 px-4 sm:px-6">
         <div className="max-w-xl mx-auto text-center">
           <h2 className="text-2xl font-black text-gray-900 mb-3">Ready to Check Your Eligibility?</h2>
           <p className="text-gray-500 mb-8">

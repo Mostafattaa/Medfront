@@ -313,7 +313,12 @@ const HospitalAppointmentsPage = () => {
                     {/* ACTIONS COLUMN - Simplified & Robust */}
                     <div className="flex flex-col sm:flex-row lg:flex-col gap-3 shrink-0 lg:w-48">
                       <button 
-                        onClick={() => setCompleteDialog({ id: apt._id })}
+                        onClick={() => {
+                          // Pass appointment context so dialog knows if this is a donor or patient (transfusion)
+                          const isPatientAppt = apt.donationType === "none" && apt.receiveRequestId;
+                          setDonationType(isPatientAppt ? "none" : apt.donationType || "blood");
+                          setCompleteDialog({ id: apt._id, isPatientAppointment: isPatientAppt, appointmentDonationType: apt.donationType });
+                        }}
                         className="w-full flex items-center justify-center gap-2 py-3.5 bg-green-600 text-white font-black text-sm rounded-2xl hover:bg-green-700 transition shadow-lg shadow-green-100"
                       >
                         <RiCheckLine size={20} /> Mark Completed
@@ -383,30 +388,74 @@ const HospitalAppointmentsPage = () => {
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fadeIn">
           <div className="bg-white rounded-[2.5rem] w-full max-w-md shadow-2xl p-8 space-y-6">
             <div className="text-center space-y-2">
-              <h3 className="text-2xl font-black text-slate-800 tracking-tight">Finalize Donation</h3>
-              <p className="text-sm text-slate-500 font-medium">Select the donation type to update the donor&apos;s records.</p>
+              {completeDialog.isPatientAppointment ? (
+                <>
+                  <div className="w-14 h-14 bg-blue-50 rounded-2xl flex items-center justify-center mx-auto mb-2">
+                    <RiHeartPulseLine size={32} className="text-blue-500" />
+                  </div>
+                  <h3 className="text-2xl font-black text-slate-800 tracking-tight">Complete Transfusion</h3>
+                  <p className="text-sm text-slate-500 font-medium">This is a <span className="font-black text-blue-600">patient transfusion appointment</span>. Confirming will mark the patient as having received blood from inventory.</p>
+                  <p className="text-xs text-amber-600 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 mt-2 font-semibold">⚠ If this is a matched donor appointment, complete the <span className="font-black">donor&apos;s</span> appointment instead — it will auto-complete this one.</p>
+                </>
+              ) : (
+                <>
+                  <div className="w-14 h-14 bg-green-50 rounded-2xl flex items-center justify-center mx-auto mb-2">
+                    <RiDropLine size={32} className="text-green-600" />
+                  </div>
+                  <h3 className="text-2xl font-black text-slate-800 tracking-tight">Finalize Donation</h3>
+                  <p className="text-sm text-slate-500 font-medium">Select the donation type to update the donor&apos;s records and inventory.</p>
+                </>
+              )}
             </div>
             
-            <div className="grid grid-cols-3 gap-3">
-              <button type="button" onClick={() => setDonationType("blood")} className={`p-4 rounded-2xl border-2 transition-all flex flex-col items-center gap-2 text-center ${donationType === "blood" ? 'border-red-500 bg-red-50 text-red-600' : 'border-slate-100 bg-white text-slate-400 hover:border-slate-200'}`}>
-                <RiDropLine size={28} />
-                <span className="font-black text-xs uppercase tracking-tighter">Whole Blood</span>
-              </button>
-              <button type="button" onClick={() => setDonationType("plasma")} className={`p-4 rounded-2xl border-2 transition-all flex flex-col items-center gap-2 text-center ${donationType === "plasma" ? 'border-purple-500 bg-purple-50 text-purple-600' : 'border-slate-100 bg-white text-slate-400 hover:border-slate-200'}`}>
-                <RiHeartPulseLine size={28} />
-                <span className="font-black text-xs uppercase tracking-tighter">Plasma</span>
-              </button>
-              <button type="button" onClick={() => setDonationType("none")} className={`p-4 rounded-2xl border-2 transition-all flex flex-col items-center gap-2 text-center ${donationType === "none" ? 'border-slate-500 bg-slate-50 text-slate-700' : 'border-slate-100 bg-white text-slate-400 hover:border-slate-200'}`}>
-                <RiCloseCircleLine size={28} />
-                <span className="font-black text-xs uppercase tracking-tighter">Not Done</span>
-              </button>
-            </div>
+            {completeDialog.isPatientAppointment ? (
+              /* Patient appointment: only Confirm Transfusion or Not Done */
+              <div className="grid grid-cols-2 gap-3">
+                <button type="button" onClick={() => setDonationType("none")} className={`p-4 rounded-2xl border-2 transition-all flex flex-col items-center gap-2 text-center ${donationType === "none" && 'completeDonationType' !== 'confirmed' ? 'border-blue-500 bg-blue-50 text-blue-600' : 'border-slate-100 bg-white text-slate-400 hover:border-slate-200'}`}>
+                  <RiCheckLine size={28} className="text-blue-500" />
+                  <span className="font-black text-xs uppercase tracking-tighter">Confirm Transfusion</span>
+                  <span className="text-[10px] text-slate-400">Inventory deducted</span>
+                </button>
+                <button type="button" onClick={() => setDonationType("aborted")} className={`p-4 rounded-2xl border-2 transition-all flex flex-col items-center gap-2 text-center ${donationType === "aborted" ? 'border-red-500 bg-red-50 text-red-600' : 'border-slate-100 bg-white text-slate-400 hover:border-slate-200'}`}>
+                  <RiCloseCircleLine size={28} />
+                  <span className="font-black text-xs uppercase tracking-tighter">Not Done</span>
+                  <span className="text-[10px] text-slate-400">No inventory change</span>
+                </button>
+              </div>
+            ) : (
+              /* Donor appointment: Blood / Plasma / Not Done */
+              <div className="grid grid-cols-3 gap-3">
+                <button type="button" onClick={() => setDonationType("blood")} className={`p-4 rounded-2xl border-2 transition-all flex flex-col items-center gap-2 text-center ${donationType === "blood" ? 'border-red-500 bg-red-50 text-red-600' : 'border-slate-100 bg-white text-slate-400 hover:border-slate-200'}`}>
+                  <RiDropLine size={28} />
+                  <span className="font-black text-xs uppercase tracking-tighter">Whole Blood</span>
+                </button>
+                <button type="button" onClick={() => setDonationType("plasma")} className={`p-4 rounded-2xl border-2 transition-all flex flex-col items-center gap-2 text-center ${donationType === "plasma" ? 'border-purple-500 bg-purple-50 text-purple-600' : 'border-slate-100 bg-white text-slate-400 hover:border-slate-200'}`}>
+                  <RiHeartPulseLine size={28} />
+                  <span className="font-black text-xs uppercase tracking-tighter">Plasma</span>
+                </button>
+                <button type="button" onClick={() => setDonationType("none")} className={`p-4 rounded-2xl border-2 transition-all flex flex-col items-center gap-2 text-center ${donationType === "none" ? 'border-slate-500 bg-slate-50 text-slate-700' : 'border-slate-100 bg-white text-slate-400 hover:border-slate-200'}`}>
+                  <RiCloseCircleLine size={28} />
+                  <span className="font-black text-xs uppercase tracking-tighter">Not Done</span>
+                </button>
+              </div>
+            )}
 
             <div className="flex gap-3 pt-2">
               <button onClick={() => setCompleteDialog(null)} className="flex-1 py-4 bg-slate-100 text-slate-600 font-black rounded-2xl hover:bg-slate-200 transition">Cancel</button>
               <button 
                 onClick={() => {
-                  completeMut.mutate({ id: completeDialog.id, data: { donationType } });
+                  if (completeDialog.isPatientAppointment) {
+                    if (donationType === "aborted") {
+                      // Patient transfusion aborted — send abort signal
+                      completeMut.mutate({ id: completeDialog.id, data: { abort: true } });
+                    } else {
+                      // Transfusion confirmed — donationType stays "none" on the appointment
+                      completeMut.mutate({ id: completeDialog.id, data: {} });
+                    }
+                  } else {
+                    // Donor appointment
+                    completeMut.mutate({ id: completeDialog.id, data: { donationType } });
+                  }
                   setCompleteDialog(null);
                 }}
                 className="flex-1 py-4 bg-green-600 text-white font-black rounded-2xl hover:bg-green-700 transition shadow-lg shadow-green-100"

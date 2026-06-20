@@ -25,15 +25,17 @@ import { formatDate, formatTime } from '../../utils/dateUtils'
 
 // Determine the "type" of appointment from context
 const getAppointmentType = (apt) => {
-  const notes = apt.notes || ''
+  // A donationType of "none" means patient is receiving (transfusion), not donating
+  if (apt.donationType === 'none' && apt.receiveRequestId) {
+    return { label: 'Transfusion (Receiver)', color: 'bg-blue-100 text-blue-700', icon: RiHeartLine }
+  }
   if (!apt.scheduledBy) return { label: 'Self-Booked', color: 'bg-slate-100 text-slate-600', icon: RiUserLine }
-  if (notes.toLowerCase().includes('transfusion') || notes.toLowerCase().includes('patient')) {
-    return { label: 'User → User (Patient)', color: 'bg-blue-100 text-blue-700', icon: RiHeartLine }
+  // Check if matched for a specific patient (donor perspective)
+  const notes = apt.notes || ''
+  if (apt.receiveRequestId || notes.toLowerCase().includes('patient request')) {
+    return { label: 'Matched Donation (Donor)', color: 'bg-purple-100 text-purple-700', icon: RiArrowRightUpLine }
   }
-  if (notes.toLowerCase().includes('matched donation') || notes.toLowerCase().includes('donor')) {
-    return { label: 'User → User (Donor)', color: 'bg-purple-100 text-purple-700', icon: RiArrowRightUpLine }
-  }
-  return { label: 'User → Hospital', color: 'bg-red-100 text-red-700', icon: RiHospitalLine }
+  return { label: 'Donation → Hospital', color: 'bg-red-100 text-red-700', icon: RiHospitalLine }
 }
 
 const getTimeRemaining = (appointmentDate) => {

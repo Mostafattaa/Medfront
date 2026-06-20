@@ -117,7 +117,7 @@ const SupportPage = () => {
             <RiChatSmile2Line size={32} className="text-[#db322f]" />
           </div>
           <div className="text-center sm:text-left">
-            <h3 className="text-white font-black text-lg mb-1">Try MedBot — Our AI Assistant</h3>
+            <h3 className="text-[#db322f] font-black text-lg mb-1">Try MedBot — Our AI Assistant</h3>
             <p className="text-slate-400 text-sm leading-relaxed">
               Get instant answers about eligibility, blood types, donation process, and more — available 24/7.
             </p>

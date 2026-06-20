@@ -179,7 +179,7 @@ const MatchedDonorsPage = () => {
                           ) : '—'}
                         </td>
                         <td className="table-cell-nowrap text-slate-500 flex items-center gap-1">
-                          <RiMapPinLine size={14} /> {d.distance ? `${(d.distance / 1000).toFixed(1)} km` : '—'}
+                          <RiMapPinLine size={14} /> {d.distanceKm !== undefined ? `${d.distanceKm.toFixed(1)} km` : '—'}
                         </td>
                         <td className="table-cell-nowrap">
                           <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${d.bloodEligible ? 'bg-green-50 text-green-600' : 'bg-slate-100 text-slate-400'}`}>
