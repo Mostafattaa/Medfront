@@ -296,17 +296,46 @@ const HospitalAppointmentsPage = () => {
                           {isOverdue && <span className="px-2.5 py-1 bg-amber-500 text-white text-[10px] font-black rounded-lg uppercase tracking-wider">Overdue</span>}
                         </div>
                         
-                        <div className="flex flex-col sm:flex-row sm:items-center gap-4 bg-slate-50/50 p-4 rounded-2xl border border-slate-100">
-                          <div className="flex items-center gap-3 pr-4 sm:border-r border-slate-200">
-                            <p className="font-black text-slate-800 truncate">{apt.userId?.firstName} {apt.userId?.lastName}</p>
-                            {apt.userId?.bloodType && <BloodTypeBadge type={apt.userId.bloodType} />}
+                        {/* If matched, show both Donor and Patient */}
+                        {apt.receiveRequestId && apt.receiveRequestId.donorId ? (
+                          <div className="flex flex-col gap-2">
+                            <div className="flex flex-col sm:flex-row sm:items-center gap-4 bg-slate-50/50 p-3 rounded-xl border border-slate-100">
+                              <div className="w-16 shrink-0"><span className="text-[10px] font-black uppercase text-green-600 bg-green-50 px-2 py-1 rounded-md">Donor</span></div>
+                              <div className="flex items-center gap-3 pr-4 sm:border-r border-slate-200">
+                                <p className="font-black text-slate-800 truncate">{apt.receiveRequestId.donorId.firstName} {apt.receiveRequestId.donorId.lastName}</p>
+                                {apt.receiveRequestId.donorId.bloodType && <BloodTypeBadge type={apt.receiveRequestId.donorId.bloodType} />}
+                              </div>
+                              <div className="flex flex-wrap items-center gap-4 text-xs font-bold text-slate-500">
+                                 <div className="flex items-center gap-1.5"><RiMailLine size={14} className="text-slate-400" /> {apt.receiveRequestId.donorId.email}</div>
+                                 <div className="flex items-center gap-1.5"><RiPhoneLine size={14} className="text-slate-400" /> {apt.receiveRequestId.donorId.phone}</div>
+                              </div>
+                            </div>
+                            <div className="flex flex-col sm:flex-row sm:items-center gap-4 bg-blue-50/30 p-3 rounded-xl border border-blue-50">
+                              <div className="w-16 shrink-0"><span className="text-[10px] font-black uppercase text-blue-600 bg-blue-100 px-2 py-1 rounded-md">Patient</span></div>
+                              <div className="flex items-center gap-3 pr-4 sm:border-r border-blue-100">
+                                <p className="font-black text-slate-800 truncate">{apt.receiveRequestId.userId.firstName} {apt.receiveRequestId.userId.lastName}</p>
+                                {apt.receiveRequestId.userId.bloodType && <BloodTypeBadge type={apt.receiveRequestId.userId.bloodType} />}
+                              </div>
+                              <div className="flex flex-wrap items-center gap-4 text-xs font-bold text-slate-500">
+                                 <div className="flex items-center gap-1.5"><RiMailLine size={14} className="text-slate-400" /> {apt.receiveRequestId.userId.email}</div>
+                                 <div className="flex items-center gap-1.5"><RiPhoneLine size={14} className="text-slate-400" /> {apt.receiveRequestId.userId.phone}</div>
+                                 <StatusBadge status={apt.status} />
+                              </div>
+                            </div>
                           </div>
-                          <div className="flex flex-wrap items-center gap-4 text-xs font-bold text-slate-500">
-                             <div className="flex items-center gap-1.5"><RiMailLine size={14} className="text-slate-400" /> {apt.userId?.email}</div>
-                             <div className="flex items-center gap-1.5"><RiPhoneLine size={14} className="text-slate-400" /> {apt.userId?.phone}</div>
-                             <StatusBadge status={apt.status} />
+                        ) : (
+                          <div className="flex flex-col sm:flex-row sm:items-center gap-4 bg-slate-50/50 p-4 rounded-2xl border border-slate-100">
+                            <div className="flex items-center gap-3 pr-4 sm:border-r border-slate-200">
+                              <p className="font-black text-slate-800 truncate">{apt.userId?.firstName} {apt.userId?.lastName}</p>
+                              {apt.userId?.bloodType && <BloodTypeBadge type={apt.userId.bloodType} />}
+                            </div>
+                            <div className="flex flex-wrap items-center gap-4 text-xs font-bold text-slate-500">
+                               <div className="flex items-center gap-1.5"><RiMailLine size={14} className="text-slate-400" /> {apt.userId?.email}</div>
+                               <div className="flex items-center gap-1.5"><RiPhoneLine size={14} className="text-slate-400" /> {apt.userId?.phone}</div>
+                               <StatusBadge status={apt.status} />
+                            </div>
                           </div>
-                        </div>
+                        )}
                       </div>
                     </div>
 
@@ -359,17 +388,30 @@ const HospitalAppointmentsPage = () => {
                 <div key={apt._id} className="bg-white rounded-2xl p-4 flex items-center justify-between gap-4 border border-slate-100 opacity-90 hover:opacity-100 transition shadow-sm">
                    <div className="flex items-center gap-4 min-w-0">
                       <div className="w-12 h-12 bg-slate-50 rounded-xl flex items-center justify-center text-slate-400 shrink-0"><RiCalendarLine size={24} /></div>
-                      <div className="min-w-0">
-                         <div className="flex items-center gap-2 mb-1">
-                           <p className="text-sm font-black text-slate-700 truncate">{apt.userId?.firstName} {apt.userId?.lastName}</p>
-                           {apt.userId?.bloodType && <BloodTypeBadge type={apt.userId.bloodType} />}
-                         </div>
-                         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                           <p className="text-[10px] font-bold text-slate-400 uppercase tracking-tighter">{formatDate(apt.date)} • {formatTime(apt.date)}</p>
-                           {apt.donationType && <DonationTypeBadge type={apt.donationType} />}
-                           <div className="flex items-center gap-1 text-[10px] text-slate-400"><RiMailLine size={10}/> {apt.userId?.email}</div>
-                         </div>
-                      </div>
+                       {apt.receiveRequestId && apt.receiveRequestId.donorId ? (
+                          <div className="min-w-0">
+                             <div className="flex items-center gap-2 mb-1">
+                               <span className="text-[10px] font-black uppercase text-green-600 bg-green-50 px-1.5 py-0.5 rounded">Match</span>
+                               <p className="text-sm font-black text-slate-700 truncate">{apt.receiveRequestId.donorId.firstName} → {apt.receiveRequestId.userId.firstName}</p>
+                             </div>
+                             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                               <p className="text-[10px] font-bold text-slate-400 uppercase tracking-tighter">{formatDate(apt.date)} • {formatTime(apt.date)}</p>
+                               {apt.donationType && <DonationTypeBadge type={apt.donationType} />}
+                             </div>
+                          </div>
+                       ) : (
+                          <div className="min-w-0">
+                             <div className="flex items-center gap-2 mb-1">
+                               <p className="text-sm font-black text-slate-700 truncate">{apt.userId?.firstName} {apt.userId?.lastName}</p>
+                               {apt.userId?.bloodType && <BloodTypeBadge type={apt.userId.bloodType} />}
+                             </div>
+                             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                               <p className="text-[10px] font-bold text-slate-400 uppercase tracking-tighter">{formatDate(apt.date)} • {formatTime(apt.date)}</p>
+                               {apt.donationType && <DonationTypeBadge type={apt.donationType} />}
+                               <div className="flex items-center gap-1 text-[10px] text-slate-400"><RiMailLine size={10}/> {apt.userId?.email}</div>
+                             </div>
+                          </div>
+                       )}
                    </div>
                    <div className="shrink-0 flex flex-col items-end gap-1">
                      <StatusBadge status={apt.status} />
@@ -395,7 +437,6 @@ const HospitalAppointmentsPage = () => {
                   </div>
                   <h3 className="text-2xl font-black text-slate-800 tracking-tight">Complete Transfusion</h3>
                   <p className="text-sm text-slate-500 font-medium">This is a <span className="font-black text-blue-600">patient transfusion appointment</span>. Confirming will mark the patient as having received blood from inventory.</p>
-                  <p className="text-xs text-amber-600 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 mt-2 font-semibold">⚠ If this is a matched donor appointment, complete the <span className="font-black">donor&apos;s</span> appointment instead — it will auto-complete this one.</p>
                 </>
               ) : (
                 <>
