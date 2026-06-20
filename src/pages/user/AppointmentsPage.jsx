@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { getAppointments, bookAppointment, cancelAppointment } from '../../api/user.api'
@@ -215,13 +216,13 @@ const AppointmentsPage = () => {
                     {apt.status === 'Scheduled' && (
                       <>
                         {apt.rescheduleCount < 1 && apt.scheduledBy && (
-                          <a
-                            href={`/dashboard/appointments`}
+                          <Link
+                            to="/appointments"
                             className="text-xs text-blue-500 font-bold border border-blue-200 px-3 py-1.5 rounded-lg hover:bg-blue-50 transition"
                             title="Contact hospital to reschedule, or use the link in your confirmation email"
                           >
                             Reschedule
-                          </a>
+                          </Link>
                         )}
                         <button onClick={() => setCancelId(apt._id)}
                           className="text-xs text-red-500 font-bold hover:underline">

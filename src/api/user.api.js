@@ -57,6 +57,11 @@ export const updateReceiveRequest = (id, data) =>
     .put(`/api/user/receive-request/${id}`, data)
     .then((r) => log("updateReceiveRequest", r))
     .catch((e) => logErr("updateReceiveRequest", e));
+export const updateDonateRequest = (id, data) =>
+  client
+    .put(`/api/user/donation-request/${id}`, data)
+    .then((r) => log("updateDonateRequest", r))
+    .catch((e) => logErr("updateDonateRequest", e));
 export const getMyRequests = (type) =>
   client
     .get(`/api/user/my-requests${type ? `?type=${type}` : ""}`)

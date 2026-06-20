@@ -55,7 +55,7 @@ const RequestCard = ({ request, type = 'donation', onCancel, onRespond }) => {
         )}
         {canCancel && (
           <div className="flex gap-2">
-            <Link to={`/requests/receive/${request._id}`}
+            <Link to={`/requests/${type === 'donation' ? 'donate' : 'receive'}/${request._id}`}
               className="py-2 px-3 bg-slate-50 border border-slate-200 text-slate-500 text-xs font-black rounded-lg hover:bg-white transition flex items-center gap-1">
               <RiEditLine size={13} /> Edit
             </Link>
