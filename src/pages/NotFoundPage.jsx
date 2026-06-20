@@ -1,11 +1,10 @@
 import { Link } from 'react-router-dom'
 import { MdBloodtype } from 'react-icons/md'
 import { RiArrowLeftLine } from 'react-icons/ri'
-import Navbar from '../components/layout/Navbar.jsx'
 
 const NotFoundPage = () => (
   <div className="min-h-screen bg-[#f8f9fa]">
-    <Navbar />
+    
     <div className="flex items-center justify-center px-6 min-h-[calc(100vh-4rem)]">
       <div className="text-center">
         <div className="w-20 h-20 bg-red-50 rounded-2xl flex items-center justify-center mx-auto mb-6">
