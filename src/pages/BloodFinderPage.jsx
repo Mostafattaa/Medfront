@@ -501,6 +501,15 @@ export default function BloodFinderPage() {
   const navigate = useNavigate();
   const qc = useQueryClient();
 
+  const { data: profileData } = useQuery({
+    queryKey: ["profile"],
+    queryFn: isHospital ? getHospitalProfile : getProfile,
+    enabled: isLoggedIn,
+  });
+
+  // Declare user BEFORE any hook that references it in queryKey
+  const user = profileData?.data || storeUser;
+
   const { data: boardData, isLoading: boardLoading } = useQuery({
     queryKey: ["blood-board", user?.location?.coordinates],
     queryFn: () => {
@@ -514,12 +523,6 @@ export default function BloodFinderPage() {
     refetchInterval: 30000,
   });
 
-  const { data: profileData } = useQuery({
-    queryKey: ["profile"],
-    queryFn: isHospital ? getHospitalProfile : getProfile,
-    enabled: isLoggedIn,
-  });
-
   // Hospital inventory (needed for fulfillment modal)
   const { data: invData } = useQuery({
     queryKey: ["inventory"],
@@ -527,8 +530,6 @@ export default function BloodFinderPage() {
     enabled: isHospital,
   });
   const rawInventory = Array.isArray(invData?.data) ? invData.data : [];
-
-  const user = profileData?.data || storeUser;
 
   const handleDonate = (req) => {
     if (!isLoggedIn) {
