@@ -275,7 +275,27 @@ export default function App() {
             }
           />
           <Route
+            path="/requests/donate/:id"
+            element={
+              <PrivateRoute allowedRoles={["User"]}>
+                <DashboardLayout>
+                  <DonateRequestPage />
+                </DashboardLayout>
+              </PrivateRoute>
+            }
+          />
+          <Route
             path="/requests/receive"
+            element={
+              <PrivateRoute allowedRoles={["User"]}>
+                <DashboardLayout>
+                  <ReceiveRequestPage />
+                </DashboardLayout>
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/requests/receive/:id"
             element={
               <PrivateRoute allowedRoles={["User"]}>
                 <DashboardLayout>
