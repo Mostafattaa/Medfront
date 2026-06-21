@@ -848,8 +848,8 @@ const LandingPage = () => {
           ))}
         </div>
         <div className="max-w-7xl mx-auto px-6 pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center text-white/30 text-sm">
-          <p>© 2025 MedBridge. All rights reserved.</p>
-          <p className="mt-2 md:mt-0">Made in Egypt</p>
+          <p>© 202 MedBridge. All rights reserved.</p>
+          <p className="mt-2 md:mt-0">Egypt</p>
         </div>
       </footer>
     </div>
