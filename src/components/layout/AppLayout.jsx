@@ -47,7 +47,7 @@ const MOBILE_MAP = {
 };
 
 export default function AppLayout() {
-  const { role, accessToken, setAuth, refreshToken, user } = useAuthStore();
+  const { role, accessToken, setAuth, refreshToken } = useAuthStore();
   const mobileLinks = MOBILE_MAP[role] || MOBILE_USER;
   const isAdmin = role === "Admin";
 

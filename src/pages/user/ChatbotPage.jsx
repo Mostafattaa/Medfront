@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { analyzeScan } from "../../api/chatbot.api";
-import { sendAiMessage, listAiSessions, getAiSession, archiveAiSession } from "../../api/ai-chat.api.js";
+import { sendAiMessage, listAiSessions, getAiSession } from "../../api/ai-chat.api.js";
 import {
   RiSendPlaneLine,
   RiUserLine,
