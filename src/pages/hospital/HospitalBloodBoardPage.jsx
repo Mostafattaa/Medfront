@@ -6,6 +6,7 @@ import {
   getMatchedDonors,
 } from "../../api/hospital.api";
 import { getBloodBoard as getPublicBoard } from "../../api/user.api";
+import useAuthStore from "../../store/authStore";
 import LoadingSpinner from "../../components/shared/LoadingSpinner.jsx";
 import EmptyState from "../../components/shared/EmptyState.jsx";
 import Pagination from "../../components/shared/Pagination.jsx";
@@ -435,7 +436,7 @@ const HospitalFulfillModal = ({ request, inventory, onClose, onSuccess }) => {
 };
 
 /* ─── Request Card ───────────────────────────────────────────────────── */
-const BoardCard = ({ r, onManage }) => {
+const BoardCard = ({ r, onManage, distanceKm }) => {
   const fromHospital = !!r.hospitalId;
 
   return (
@@ -505,6 +506,11 @@ const BoardCard = ({ r, onManage }) => {
             <div className="flex items-center gap-2 font-medium">
               <RiMapPinLine size={14} className="text-[#0060a8] flex-shrink-0" />
               <span className="truncate text-slate-650">{r.location.address}</span>
+              {distanceKm != null && (
+                <span className="ml-1 text-[10px] font-bold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded-md flex-shrink-0">
+                  {distanceKm < 1 ? '< 1 km away' : `${distanceKm.toFixed(1)} km away`}
+                </span>
+              )}
             </div>
           )}
           {r.receivedDate && (
@@ -570,6 +576,7 @@ const BoardCard = ({ r, onManage }) => {
 
 /* ─── Main Page ──────────────────────────────────────────────────────── */
 const HospitalBloodBoardPage = () => {
+  const user = useAuthStore((s) => s.user)
   const [filter, setFilter] = useState("All");
   const [urgentOnly, setUrgentOnly] = useState(false);
   const [search, setSearch] = useState("");
@@ -578,9 +585,15 @@ const HospitalBloodBoardPage = () => {
   const PER_PAGE = 8;
   const qc = useQueryClient();
 
+  const coords = user?.location?.coordinates // GeoJSON [lng, lat]
+  const hospitalLng = coords?.[0]
+  const hospitalLat = coords?.[1]
+  const hasLocation = hospitalLat && hospitalLng && hospitalLat !== 0 && hospitalLng !== 0
+  const boardParams = hasLocation ? { lat: hospitalLat, lng: hospitalLng, radius: 50 } : {}
+
   const { data: boardData, isLoading, refetch, isFetching } = useQuery({
-    queryKey: ["hospital-blood-board"],
-    queryFn: getPublicBoard,
+    queryKey: ["hospital-blood-board", hospitalLat, hospitalLng],
+    queryFn: () => getPublicBoard(boardParams),
     refetchInterval: 30000,
   });
 
@@ -718,6 +731,7 @@ const HospitalBloodBoardPage = () => {
                 r={r}
                 inventory={rawInventory}
                 onManage={setManageTarget}
+                distanceKm={r.distanceKm}
               />
             ))}
           </div>

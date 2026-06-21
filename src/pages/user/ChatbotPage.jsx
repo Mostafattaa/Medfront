@@ -10,6 +10,10 @@ import {
   RiUploadCloud2Line,
   RiArrowLeftLine,
   RiLoader2Line,
+  RiAlertLine,
+  RiStethoscopeLine,
+  RiShieldLine,
+  RiQuestionLine,
 } from "react-icons/ri";
 
 const SUGGESTIONS = [
@@ -55,16 +59,128 @@ Check our Compatibility Page for a full visual chart!`,
 Be sure to drink plenty of water, eat a healthy meal beforehand, and bring a valid ID!`
 };
 
+/* ── urgency colour helper ─────────────────────────────────────── */
+const urgencyStyle = (level) => {
+  const l = (level || "").toLowerCase();
+  if (l === "emergency" || l === "high") return "bg-red-50 border-red-200 text-red-700";
+  if (l === "medium" || l === "moderate") return "bg-amber-50 border-amber-200 text-amber-700";
+  return "bg-green-50 border-green-200 text-green-700";
+};
+
+/* ── Rich AI response card ─────────────────────────────────────── */
+const AiResponseCard = ({ data }) => {
+  if (!data || typeof data !== "object") return null;
+  const {
+    answer,
+    possible_diagnosis,
+    display_diagnosis_ar,
+    confidence,
+    urgency_level,
+    suggested_doctor,
+    display_doctor_ar,
+    precautions = [],
+    follow_up_questions = [],
+    mode,
+  } = data;
+
+  const isEmergency = (urgency_level || "").toLowerCase() === "emergency";
+
+  return (
+    <div className="space-y-3">
+      {/* Emergency banner */}
+      {isEmergency && (
+        <div className="flex items-center gap-2 bg-red-100 border border-red-300 rounded-xl px-3 py-2">
+          <RiAlertLine size={16} className="text-red-600 flex-shrink-0" />
+          <span className="text-xs font-black text-red-700">⚠️ Emergency — seek immediate medical attention</span>
+        </div>
+      )}
+
+      {/* Main answer */}
+      <div className="text-sm text-slate-700 leading-relaxed whitespace-pre-line">{answer}</div>
+
+      {/* Diagnosis + urgency row */}
+      {(possible_diagnosis || urgency_level) && (
+        <div className="grid grid-cols-2 gap-2">
+          {possible_diagnosis && (
+            <div className="bg-slate-50 border border-slate-100 rounded-lg p-2.5">
+              <p className="text-[10px] font-black text-slate-400 uppercase mb-1 flex items-center gap-1">
+                <RiStethoscopeLine size={11} /> Possible Diagnosis
+              </p>
+              <p className="text-xs font-bold text-slate-800">{display_diagnosis_ar || possible_diagnosis}</p>
+              {confidence > 0 && (
+                <div className="mt-1.5">
+                  <div className="flex justify-between text-[10px] text-slate-400 mb-0.5">
+                    <span>Confidence</span><span>{(confidence * 100).toFixed(0)}%</span>
+                  </div>
+                  <div className="w-full bg-slate-200 h-1.5 rounded-full">
+                    <div className="bg-red-500 h-full rounded-full" style={{ width: `${confidence * 100}%` }} />
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+          {urgency_level && (
+            <div className={`border rounded-lg p-2.5 ${urgencyStyle(urgency_level)}`}>
+              <p className="text-[10px] font-black uppercase mb-1 opacity-70">Urgency</p>
+              <p className="text-xs font-black capitalize">{urgency_level}</p>
+              {(suggested_doctor || display_doctor_ar) && (
+                <p className="text-[10px] mt-1 opacity-80">
+                  See: {display_doctor_ar || suggested_doctor}
+                </p>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Precautions */}
+      {precautions.length > 0 && (
+        <div className="bg-blue-50 border border-blue-100 rounded-lg p-3">
+          <p className="text-[10px] font-black text-blue-600 uppercase mb-1.5 flex items-center gap-1">
+            <RiShieldLine size={11} /> Precautions
+          </p>
+          <ul className="space-y-1">
+            {precautions.map((p, i) => (
+              <li key={i} className="text-xs text-slate-700 flex items-start gap-1.5">
+                <span className="text-blue-400 mt-0.5 flex-shrink-0">•</span>{p}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {/* Follow-up questions */}
+      {follow_up_questions.length > 0 && (
+        <div className="space-y-1">
+          <p className="text-[10px] font-black text-slate-400 uppercase flex items-center gap-1">
+            <RiQuestionLine size={11} /> Follow-up
+          </p>
+          <div className="flex flex-wrap gap-1.5">
+            {follow_up_questions.map((q, i) => (
+              <span key={i} className="text-[11px] bg-slate-100 text-slate-600 px-2 py-1 rounded-full border border-slate-200">
+                {q}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
 const ChatbotPage = () => {
   const [mode, setMode] = useState(null); // null, "scan", "symptoms"
   const [scanType, setScanType] = useState("Brain MRI");
   const [selectedFile, setSelectedFile] = useState(null);
   const [filePreview, setFilePreview] = useState(null);
 
+  // conversation history for multi-turn context (AI service format)
+  const [chatHistory, setChatHistory] = useState([]);
+
   const [symptomsMessages, setSymptomsMessages] = useState([
     {
       role: "bot",
-      text: "Hello! I'm the MedBridge Clinical Assistant. Ask me anything about symptoms, donor eligibility, plasma, or blood compatibility.\n\n(Note: The advanced clinical symptom diagnostic model is under development and will be integrated soon! For now, feel free to chat with me or ask general health and platform questions.)",
+      text: "مرحباً! أنا المساعد الطبي من MedBridge. يمكنك وصف أعراضك باللغة العربية أو الإنجليزية وسأساعدك.\n\nHello! I'm the MedBridge Clinical Assistant. Describe your symptoms in Arabic or English and I'll help you.",
     },
   ]);
 
@@ -82,22 +198,27 @@ const ChatbotPage = () => {
 
   // Text message mutation
   const messageMut = useMutation({
-    mutationFn: (message) => analyzeMessage({ message }),
-    onSuccess: (res) => {
-      const reply =
-        res.data?.reply ||
-        res.data?.recommendations ||
-        (typeof res.data?.message === "string" ? res.data.message : null) ||
-        "The AI clinical assistant is currently under development. Please check back later.";
-      setSymptomsMessages((prev) => [...prev, { role: "bot", text: reply }]);
+    mutationFn: ({ message, history }) => analyzeMessage({ message, history }),
+    onSuccess: (res, variables) => {
+      const aiData = res.data?.reply || res.data;
+      const answer = aiData?.answer || res.data?.recommendations || "Sorry, I couldn't process that.";
+
+      // Update history for next turn
+      setChatHistory((prev) => [
+        ...prev,
+        { role: "user", content: variables.message },
+        { role: "assistant", content: answer },
+      ]);
+
+      setSymptomsMessages((prev) => [
+        ...prev,
+        { role: "bot", aiData: typeof aiData === "object" ? aiData : null, text: typeof aiData === "string" ? aiData : null },
+      ]);
     },
     onError: () =>
       setSymptomsMessages((prev) => [
         ...prev,
-        {
-          role: "bot",
-          text: "Sorry, I could not process that. Please try again.",
-        },
+        { role: "bot", text: "Sorry, I could not process that. Please try again." },
       ]),
   });
 
@@ -161,7 +282,7 @@ const ChatbotPage = () => {
         setLocalIsTyping(false);
       }, 1000);
     } else {
-      messageMut.mutate(msg);
+      messageMut.mutate({ message: msg, history: chatHistory });
     }
   };
 
@@ -284,7 +405,7 @@ const ChatbotPage = () => {
                   Discuss Symptoms (Clinical Chat)
                 </h2>
                 <p className="text-xs text-slate-500 leading-relaxed">
-                  Discuss current symptoms, explore blood compatibility charts, verify donor eligibility parameters, and get clinical advice.
+                  Describe symptoms in Arabic or English. Get AI-powered diagnosis suggestions, urgency level, specialist recommendations, and precautions.
                 </p>
               </div>
             </div>
@@ -378,7 +499,10 @@ const ChatbotPage = () => {
                     : "bg-red-500 text-white rounded-tr-none"
                 }`}
               >
-                {m.text}
+                {m.role === "bot" && m.aiData
+                  ? <AiResponseCard data={m.aiData} />
+                  : m.text
+                }
               </div>
             )}
 

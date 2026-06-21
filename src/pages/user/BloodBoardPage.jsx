@@ -257,7 +257,9 @@ const RequestCard = ({ r, isEligible, onDonate, userLocation }) => {
     ? `${r.userId.firstName} ${r.userId.lastName}`
     : 'Anonymous'
     
-  const distance = calculateDistance(userLocation, r.location?.coordinates)
+  const distance = r.distanceKm != null
+    ? r.distanceKm
+    : calculateDistance(userLocation, r.location?.coordinates)
 
   return (
     <div
@@ -424,9 +426,15 @@ const BloodBoardPage = () => {
   const [urgentOnly, setUrgentOnly] = useState(false)
   const [donateTarget, setDonateTarget] = useState(null) // request to donate to
 
+  const coords = user?.location?.coordinates // GeoJSON [lng, lat]
+  const userLng = coords?.[0]
+  const userLat = coords?.[1]
+  const hasLocation = userLat && userLng && userLat !== 0 && userLng !== 0
+  const boardParams = hasLocation ? { lat: userLat, lng: userLng, radius: 50 } : {}
+
   const { data, isLoading } = useQuery({
-    queryKey: ['blood-board'],
-    queryFn: getBloodBoard,
+    queryKey: ['blood-board', userLat, userLng],
+    queryFn: () => getBloodBoard(boardParams),
     refetchInterval: 30000,
   })
   const { data: eligData } = useQuery({

@@ -1,7 +1,11 @@
 import { Outlet, NavLink } from "react-router-dom";
+import { useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
 import Sidebar from "./Sidebar.jsx";
 import Navbar from "./Navbar.jsx";
 import useAuthStore from "../../store/authStore";
+import { getProfile } from "../../api/user.api";
+import { getHospitalProfile } from "../../api/hospital.api";
 import { MdBloodtype } from "react-icons/md";
 import {
   RiDashboardLine,
@@ -43,9 +47,29 @@ const MOBILE_MAP = {
 };
 
 export default function AppLayout() {
-  const { role } = useAuthStore();
+  const { role, accessToken, setAuth, refreshToken, user } = useAuthStore();
   const mobileLinks = MOBILE_MAP[role] || MOBILE_USER;
   const isAdmin = role === "Admin";
+
+  // Hydrate the full user/hospital profile (with location) into the store on app load.
+  // The login response only returns minimal data — location is only in the full profile.
+  const isHospital = role === "Hospital";
+  const { data: profileData } = useQuery({
+    queryKey: ["app-profile", role],
+    queryFn: isHospital ? getHospitalProfile : getProfile,
+    enabled: !!accessToken && role !== "Admin",
+    staleTime: 5 * 60 * 1000, // re-fetch at most every 5 minutes
+  });
+
+  useEffect(() => {
+    if (!profileData) return;
+    const freshUser = isHospital
+      ? profileData?.data?.hospital || profileData?.data || profileData
+      : profileData?.data || profileData;
+    if (freshUser?._id) {
+      setAuth({ accessToken, refreshToken, user: freshUser, role });
+    }
+  }, [profileData]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div className="flex min-h-screen bg-gray-50">
