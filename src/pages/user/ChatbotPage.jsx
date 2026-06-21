@@ -46,7 +46,7 @@ const WELCOME_MSG = {
 };
 
 /* ─── Rich AI response card ──────────────────────────────────────────────── */
-const AiMessageCard = ({ content, meta, onFollowUp }) => {
+const AiMessageCard = ({ content, meta }) => {
   const isEmergency =
     meta?.mode === "emergency" ||
     (meta?.urgency || "").toLowerCase() === "high";
@@ -107,20 +107,6 @@ const AiMessageCard = ({ content, meta, onFollowUp }) => {
         </div>
       )}
 
-      {/* Follow-up question chips — clickable to auto-send */}
-      {meta?.followUpQuestions?.length > 0 && (
-        <div className="flex flex-wrap gap-1.5 pt-2 border-t border-slate-100">
-          {meta.followUpQuestions.map((q, i) => (
-            <button
-              key={i}
-              onClick={() => onFollowUp?.(q)}
-              className="text-[11px] bg-slate-50 border border-slate-200 rounded-full px-3 py-1 text-slate-600 hover:border-red-300 hover:text-red-600 transition text-right"
-            >
-              {q}
-            </button>
-          ))}
-        </div>
-      )}
     </div>
   );
 };
@@ -386,7 +372,6 @@ const SymptomsChat = ({ onBack }) => {
                   <AiMessageCard
                     content={m.content}
                     meta={m.aiMetadata}
-                    onFollowUp={(q) => handleSend(q)}
                   />
                 ) : (
                   <p className="whitespace-pre-line leading-relaxed">{m.content}</p>
