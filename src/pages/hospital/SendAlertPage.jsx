@@ -133,7 +133,7 @@ const SendAlertPage = () => {
                       {hospitalAddress || `${hospitalCoords[1].toFixed(5)}, ${hospitalCoords[0].toFixed(5)}`}
                     </p>
                     <p className="text-[10px] text-blue-500 mt-1.5">
-                      Alert will be broadcast from your hospital's registered location. Click "Edit Location" to use a different origin point.
+                      Alert will be broadcast from your hospital&apos;s registered location. Click &quot;Edit Location&quot; to use a different origin point.
                     </p>
                   </div>
                 </div>
@@ -145,7 +145,7 @@ const SendAlertPage = () => {
                       No Hospital Location Set
                     </p>
                     <p className="text-sm text-amber-800">
-                      Your hospital profile doesn't have a location. Please use "Edit Location" below to pin a location manually.
+                      Your hospital profile doesn&apos;t have a location. Please use &quot;Edit Location&quot; below to pin a location manually.
                     </p>
                   </div>
                 </div>

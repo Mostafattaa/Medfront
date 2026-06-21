@@ -154,7 +154,7 @@ const HospitalReceiveRequestPage = () => {
                       {hospitalAddress || `${hospitalCoords[1].toFixed(5)}, ${hospitalCoords[0].toFixed(5)}`}
                     </p>
                     <p className="text-[10px] text-blue-500 mt-1.5">
-                      Donors will see your hospital's registered address. Click "Edit Location" to use a different location.
+                      Donors will see your hospital&apos;s registered address. Click &quot;Edit Location&quot; to use a different location.
                     </p>
                   </div>
                 </div>
@@ -166,7 +166,7 @@ const HospitalReceiveRequestPage = () => {
                       No Hospital Location Set
                     </p>
                     <p className="text-sm text-amber-800">
-                      Your hospital profile doesn't have a location. Please use "Edit Location" to pin a location, or update your hospital profile.
+                      Your hospital profile doesn&apos;t have a location. Please use &quot;Edit Location&quot; to pin a location, or update your hospital profile.
                     </p>
                   </div>
                 </div>

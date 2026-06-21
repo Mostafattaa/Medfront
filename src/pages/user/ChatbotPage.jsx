@@ -46,7 +46,7 @@ const WELCOME_MSG = {
 };
 
 /* ─── Rich AI response card ──────────────────────────────────────────────── */
-const AiMessageCard = ({ content, meta }) => {
+const AiMessageCard = ({ content, meta, onFollowUp }) => {
   const isEmergency =
     meta?.mode === "emergency" ||
     (meta?.urgency || "").toLowerCase() === "high";
@@ -66,7 +66,7 @@ const AiMessageCard = ({ content, meta }) => {
       {/* Main answer */}
       <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-line">{content}</p>
 
-      {/* Conditional badges only for diagnosis/emergency */}
+      {/* Diagnosis / doctor badges — diagnosis and emergency modes only */}
       {meta && (meta.mode === "diagnosis" || meta.mode === "emergency") && (meta.displayDiagnosisAr || meta.displayDoctorAr) && (
         <div className="grid grid-cols-2 gap-2 mt-2">
           {meta.displayDiagnosisAr && (
@@ -89,6 +89,36 @@ const AiMessageCard = ({ content, meta }) => {
               </p>
             </div>
           )}
+        </div>
+      )}
+
+      {/* Precautions — shown in diagnosis mode only */}
+      {meta?.precautions?.length > 0 && !isEmergency && (
+        <div className="bg-amber-50 border border-amber-100 rounded-lg p-2.5">
+          <p className="text-[10px] font-black text-amber-600 uppercase mb-1.5">احتياطات</p>
+          <ul className="space-y-0.5">
+            {meta.precautions.map((p, i) => (
+              <li key={i} className="text-xs text-amber-800 flex items-start gap-1.5">
+                <span className="mt-0.5 flex-shrink-0">•</span>
+                <span>{p}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {/* Follow-up question chips — clickable to auto-send */}
+      {meta?.followUpQuestions?.length > 0 && (
+        <div className="flex flex-wrap gap-1.5 pt-2 border-t border-slate-100">
+          {meta.followUpQuestions.map((q, i) => (
+            <button
+              key={i}
+              onClick={() => onFollowUp?.(q)}
+              className="text-[11px] bg-slate-50 border border-slate-200 rounded-full px-3 py-1 text-slate-600 hover:border-red-300 hover:text-red-600 transition text-right"
+            >
+              {q}
+            </button>
+          ))}
         </div>
       )}
     </div>
