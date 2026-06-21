@@ -13,8 +13,6 @@ import {
   RiLoader2Line,
   RiAlertLine,
   RiStethoscopeLine,
-  RiShieldLine,
-  RiQuestionLine,
   RiAddLine,
   RiHistoryLine,
   RiMenuLine,
@@ -31,12 +29,7 @@ function timeAgo(date) {
   return `${Math.floor(diff / 86400)}d ago`;
 }
 
-function urgencyColor(level) {
-  const l = (level || "").toLowerCase();
-  if (l === "high" || l === "emergency") return "bg-red-100 text-red-700 border-red-200";
-  if (l === "medium" || l === "moderate") return "bg-amber-50 text-amber-700 border-amber-200";
-  return "bg-green-50 text-green-700 border-green-200";
-}
+
 
 function urgencyDot(level) {
   const l = (level || "").toLowerCase();
@@ -53,7 +46,7 @@ const WELCOME_MSG = {
 };
 
 /* ─── Rich AI response card ──────────────────────────────────────────────── */
-const AiMessageCard = ({ content, meta, onFollowUp }) => {
+const AiMessageCard = ({ content, meta }) => {
   const isEmergency =
     meta?.mode === "emergency" ||
     (meta?.urgency || "").toLowerCase() === "high";
