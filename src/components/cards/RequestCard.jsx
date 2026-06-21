@@ -40,27 +40,27 @@ const RequestCard = ({ request, type = 'donation', onCancel, onRespond }) => {
         )}
       </div>
 
-      <div className="flex gap-2">
+      <div className="flex flex-wrap sm:flex-nowrap gap-2">
         {canRespond && (
           <button onClick={() => onRespond?.(request._id, 'accept')}
-            className="flex-1 py-2 bg-green-600 text-white text-xs font-bold rounded-lg hover:bg-green-700 transition">
+            className="flex-1 w-full sm:w-auto py-2 bg-green-600 text-white text-xs font-bold rounded-lg hover:bg-green-700 transition">
             Accept
           </button>
         )}
         {canRespond && (
           <button onClick={() => onRespond?.(request._id, 'reject')}
-            className="flex-1 py-2 bg-slate-100 text-slate-600 text-xs font-bold rounded-lg hover:bg-slate-200 transition">
+            className="flex-1 w-full sm:w-auto py-2 bg-slate-100 text-slate-600 text-xs font-bold rounded-lg hover:bg-slate-200 transition">
             Decline
           </button>
         )}
         {canCancel && (
-          <div className="flex gap-2">
+          <div className="flex flex-wrap sm:flex-nowrap gap-2 w-full">
             <Link to={`/requests/${type === 'donation' ? 'donate' : 'receive'}/${request._id}`}
-              className="py-2 px-3 bg-slate-50 border border-slate-200 text-slate-500 text-xs font-black rounded-lg hover:bg-white transition flex items-center gap-1">
+              className="flex-1 w-full sm:w-auto justify-center py-2 px-3 bg-slate-50 border border-slate-200 text-slate-500 text-xs font-black rounded-lg hover:bg-white transition flex items-center gap-1">
               <RiEditLine size={13} /> Edit
             </Link>
             <button onClick={() => onCancel?.(request._id)}
-              className="py-2 px-3 border border-slate-200 text-slate-500 text-xs font-bold rounded-lg hover:bg-slate-50 transition">
+              className="flex-1 w-full sm:w-auto py-2 px-3 border border-slate-200 text-slate-500 text-xs font-bold rounded-lg hover:bg-slate-50 transition">
               Cancel
             </button>
           </div>
