@@ -62,7 +62,7 @@ const AiMessageCard = ({ content, meta, onFollowUp }) => {
     <div className="space-y-2.5">
       {/* Emergency banner */}
       {isEmergency && (
-        <div className="flex items-center gap-2 bg-red-100 border border-red-300 rounded-xl px-3 py-2">
+        <div className="flex items-center gap-2 bg-red-100 border border-red-300 rounded-xl px-3 py-2 mb-2">
           <RiAlertLine size={15} className="text-red-600 flex-shrink-0" />
           <span className="text-xs font-black text-red-700">
             ⚠️ طارئ — اطلب مساعدة طبية فوراً / Emergency — seek immediate care
@@ -73,81 +73,29 @@ const AiMessageCard = ({ content, meta, onFollowUp }) => {
       {/* Main answer */}
       <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-line">{content}</p>
 
-      {/* Diagnosis + urgency row */}
-      {meta && (meta.possibleDiagnosis || meta.displayDiagnosisAr || meta.urgency) && (
-        <div className="grid grid-cols-2 gap-2">
-          {(meta.possibleDiagnosis || meta.displayDiagnosisAr) && (
+      {/* Conditional badges only for diagnosis/emergency */}
+      {meta && (meta.mode === "diagnosis" || meta.mode === "emergency") && (meta.displayDiagnosisAr || meta.displayDoctorAr) && (
+        <div className="grid grid-cols-2 gap-2 mt-2">
+          {meta.displayDiagnosisAr && (
             <div className="bg-slate-50 border border-slate-100 rounded-lg p-2.5">
               <p className="text-[10px] font-black text-slate-400 uppercase mb-1 flex items-center gap-1">
-                <RiStethoscopeLine size={11} /> التشخيص / Diagnosis
+                <RiStethoscopeLine size={11} /> التشخيص المبدئي
               </p>
               <p className="text-xs font-bold text-slate-800">
-                {meta.displayDiagnosisAr || meta.possibleDiagnosis}
+                {meta.displayDiagnosisAr}
               </p>
-              {meta.confidence > 0 && (
-                <div className="mt-1.5">
-                  <div className="flex justify-between text-[10px] text-slate-400 mb-0.5">
-                    <span>Confidence</span>
-                    <span>{(meta.confidence * 100).toFixed(0)}%</span>
-                  </div>
-                  <div className="w-full bg-slate-200 h-1.5 rounded-full">
-                    <div
-                      className="bg-red-500 h-full rounded-full"
-                      style={{ width: `${meta.confidence * 100}%` }}
-                    />
-                  </div>
-                </div>
-              )}
             </div>
           )}
-          {meta.urgency && (
-            <div className={`border rounded-lg p-2.5 ${urgencyColor(meta.urgency)}`}>
-              <p className="text-[10px] font-black uppercase mb-1 opacity-70">Urgency</p>
-              <p className="text-xs font-black capitalize">{meta.urgency}</p>
-              {(meta.displayDoctorAr || meta.doctorSuggestion) && (
-                <p className="text-[10px] mt-1 opacity-80">
-                  See: {meta.displayDoctorAr || meta.doctorSuggestion}
-                </p>
-              )}
+          {meta.displayDoctorAr && (
+            <div className="bg-slate-50 border border-slate-100 rounded-lg p-2.5">
+              <p className="text-[10px] font-black text-slate-400 uppercase mb-1">
+                التخصص المقترح
+              </p>
+              <p className="text-xs font-bold text-slate-800">
+                {meta.displayDoctorAr}
+              </p>
             </div>
           )}
-        </div>
-      )}
-
-      {/* Precautions */}
-      {meta?.precautions?.length > 0 && (
-        <div className="bg-blue-50 border border-blue-100 rounded-lg p-2.5">
-          <p className="text-[10px] font-black text-blue-600 uppercase mb-1.5 flex items-center gap-1">
-            <RiShieldLine size={11} /> الاحتياطات / Precautions
-          </p>
-          <ul className="space-y-1">
-            {meta.precautions.map((p, i) => (
-              <li key={i} className="text-xs text-slate-700 flex items-start gap-1.5">
-                <span className="text-blue-400 mt-0.5 flex-shrink-0">•</span>
-                {p}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-
-      {/* Follow-up question chips */}
-      {meta?.followUpQuestions?.length > 0 && (
-        <div className="space-y-1">
-          <p className="text-[10px] font-black text-slate-400 uppercase flex items-center gap-1">
-            <RiQuestionLine size={11} /> متابعة / Follow-up
-          </p>
-          <div className="flex flex-wrap gap-1.5">
-            {meta.followUpQuestions.map((q, i) => (
-              <button
-                key={i}
-                onClick={() => onFollowUp && onFollowUp(q)}
-                className="text-[11px] bg-slate-100 hover:bg-red-50 hover:border-red-300 hover:text-red-700 text-slate-600 px-2 py-1 rounded-full border border-slate-200 transition text-left"
-              >
-                {q}
-              </button>
-            ))}
-          </div>
         </div>
       )}
     </div>
