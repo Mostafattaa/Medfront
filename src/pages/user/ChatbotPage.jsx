@@ -20,6 +20,12 @@ import {
 } from "react-icons/ri";
 
 /* ─── Helpers ────────────────────────────────────────────────────────────── */
+function detectLang(text) {
+  const arabic = (text.match(/[؀-ۿ]/g) || []).length;
+  const latin = (text.match(/[A-Za-z]/g) || []).length;
+  return latin > 0 && arabic === 0 ? "en" : "ar";
+}
+
 function timeAgo(date) {
   if (!date) return "";
   const diff = (Date.now() - new Date(date)) / 1000;
@@ -241,6 +247,7 @@ const SymptomsChat = ({ onBack }) => {
     sendMut.mutate({
       message: msg,
       conversationId: activeSessionId || undefined,
+      language: detectLang(msg),
     });
   };
 
