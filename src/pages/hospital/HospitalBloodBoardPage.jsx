@@ -53,8 +53,15 @@ const HospitalFulfillModal = ({ request, inventory, onClose, onSuccess }) => {
 
   // Fetch matched donors when donor method is selected
   const { data: matchedDonorsData, isLoading: donorsLoading } = useQuery({
-    queryKey: ["matched-donors-for-blood-board", request.bloodType],
-    queryFn: () => getMatchedDonors({ bloodType: request.bloodType }),
+    queryKey: ["matched-donors-for-blood-board", request.bloodType, request._id],
+    queryFn: () => {
+      const params = { bloodType: request.bloodType };
+      if (request.location?.coordinates?.length === 2) {
+        params.lng = request.location.coordinates[0];
+        params.lat = request.location.coordinates[1];
+      }
+      return getMatchedDonors(params);
+    },
     enabled: method === "donor",
   });
   const matchedDonors = matchedDonorsData?.data?.donors || [];
@@ -336,8 +343,14 @@ const HospitalFulfillModal = ({ request, inventory, onClose, onSuccess }) => {
                               {donor.location?.address && (
                                 <p className="text-xs text-slate-500 flex items-center gap-1 mt-0.5">
                                   <RiMapPinLine size={11} />
-                                  {donor.location.address.substring(0, 40)}
-                                  {donor.location.address.length > 40 && "..."}
+                                  <span className="truncate max-w-[200px]">
+                                    {donor.location.address}
+                                  </span>
+                                  {donor.distanceKm != null && (
+                                    <span className="ml-1 text-[10px] font-bold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded-md flex-shrink-0">
+                                      {donor.distanceKm < 1 ? '< 1 km' : `${donor.distanceKm} km`}
+                                    </span>
+                                  )}
                                 </p>
                               )}
                               {donor.isAvailable && (
