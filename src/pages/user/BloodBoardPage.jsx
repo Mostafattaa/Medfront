@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { useState, useEffect } from 'react'
+import { useQuery, useMutation, useQueryClient, keepPreviousData } from '@tanstack/react-query'
 import {
   getBloodBoard,
   acceptBloodBoardRequest,
@@ -426,17 +426,24 @@ const BloodBoardPage = () => {
   const [urgentOnly, setUrgentOnly] = useState(false)
   const [donateTarget, setDonateTarget] = useState(null) // request to donate to
   const [radius, setRadius] = useState(30)
+  const [debouncedRadius, setDebouncedRadius] = useState(30)
+
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedRadius(radius), 500)
+    return () => clearTimeout(t)
+  }, [radius])
 
   const coords = user?.location?.coordinates // GeoJSON [lng, lat]
   const userLng = coords?.[0]
   const userLat = coords?.[1]
   const hasLocation = userLat && userLng && userLat !== 0 && userLng !== 0
-  const boardParams = hasLocation ? { lat: userLat, lng: userLng, radius } : {}
+  const boardParams = hasLocation ? { lat: userLat, lng: userLng, radius: debouncedRadius } : {}
 
-  const { data, isLoading } = useQuery({
-    queryKey: ['blood-board', userLat, userLng, radius],
+  const { data, isLoading, isFetching } = useQuery({
+    queryKey: ['blood-board', userLat, userLng, debouncedRadius],
     queryFn: () => getBloodBoard(boardParams),
     refetchInterval: 30000,
+    placeholderData: keepPreviousData,
   })
   const { data: eligData } = useQuery({
     queryKey: ['eligibility'],
@@ -556,8 +563,11 @@ const BloodBoardPage = () => {
             <div className="flex-1">
               <div className="flex items-center justify-between mb-1">
                 <label className="text-xs font-bold text-slate-600">Search Radius</label>
-                <span className="text-xs font-black text-red-600 bg-red-50 px-2 py-0.5 rounded-full">
+                <span className="text-xs font-black text-red-600 bg-red-50 px-2 py-0.5 rounded-full flex items-center gap-1.5">
                   {radius} km {radius <= 30 ? '· Emergency default' : '· Extended'}
+                  {isFetching && (
+                    <span className="w-2.5 h-2.5 border-2 border-red-500 border-t-transparent rounded-full animate-spin inline-block" />
+                  )}
                 </span>
               </div>
               <input
