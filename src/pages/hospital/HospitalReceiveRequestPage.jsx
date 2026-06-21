@@ -4,15 +4,45 @@ import { useForm } from 'react-hook-form'
 import { useMutation } from '@tanstack/react-query'
 import { submitReceiveRequest } from '../../api/hospital.api'
 import MapPicker from '../../components/shared/MapPicker.jsx'
-import { RiArrowRightLine, RiInformationLine } from 'react-icons/ri'
+import useAuthStore from '../../store/authStore'
+import {
+  RiArrowRightLine,
+  RiInformationLine,
+  RiMapPinLine,
+  RiEditLine,
+  RiHospitalLine,
+  RiAlertLine,
+} from 'react-icons/ri'
 import toast from 'react-hot-toast'
 
 const BLOOD_TYPES = ['O-', 'O+', 'A-', 'A+', 'B-', 'B+', 'AB-', 'AB+']
 
 const HospitalReceiveRequestPage = () => {
   const navigate = useNavigate()
-  const [location, setLocation] = useState(null)
+  const user = useAuthStore((s) => s.user)
   const { register, handleSubmit, formState: { errors } } = useForm()
+
+  // Build the hospital's registered location from auth store
+  const hospitalCoords = user?.location?.coordinates // GeoJSON [lng, lat]
+  const hospitalAddress = user?.location?.address || null
+  const hasHospitalLocation =
+    hospitalCoords &&
+    hospitalCoords[0] !== 0 &&
+    hospitalCoords[1] !== 0
+
+  const defaultLocation = hasHospitalLocation
+    ? {
+        type: 'Point',
+        coordinates: hospitalCoords,
+        address: hospitalAddress || `${hospitalCoords[1].toFixed(4)}, ${hospitalCoords[0].toFixed(4)}`,
+      }
+    : null
+
+  const [editingLocation, setEditingLocation] = useState(false)
+  const [customLocation, setCustomLocation] = useState(null)
+
+  // The active location: custom (if editing) else hospital default
+  const activeLocation = editingLocation ? customLocation : defaultLocation
 
   const mut = useMutation({
     mutationFn: submitReceiveRequest,
@@ -24,11 +54,16 @@ const HospitalReceiveRequestPage = () => {
   })
 
   const onSubmit = (data) => {
-    if (!location) return toast.error('Please select a location on the map')
+    if (!activeLocation) {
+      return toast.error('Your hospital location is not set. Please contact support or edit the location.')
+    }
+    if (editingLocation && !customLocation) {
+      return toast.error('Please pin a location on the map')
+    }
     mut.mutate({
       ...data,
       isUrgent: data.isUrgent === true || data.isUrgent === 'true',
-      location: { type: 'Point', ...location },
+      location: activeLocation,
     })
   }
 
@@ -85,9 +120,72 @@ const HospitalReceiveRequestPage = () => {
             </label>
           </div>
 
-          <div>
-            <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">Location</label>
-            <MapPicker value={location} onChange={setLocation} />
+          {/* ─── Location Section ─────────────────────────────── */}
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <label className="block text-xs font-bold text-slate-500 uppercase">Request Location</label>
+              <button
+                type="button"
+                onClick={() => {
+                  setEditingLocation(!editingLocation)
+                  setCustomLocation(null)
+                }}
+                className={`flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-lg transition border ${
+                  editingLocation
+                    ? 'bg-slate-800 text-white border-slate-800'
+                    : 'bg-white text-slate-600 border-slate-200 hover:border-slate-400'
+                }`}
+              >
+                <RiEditLine size={13} />
+                {editingLocation ? 'Use Hospital Location' : 'Edit Location'}
+              </button>
+            </div>
+
+            {!editingLocation ? (
+              /* Show hospital's registered location as a read-only banner */
+              hasHospitalLocation ? (
+                <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 flex items-start gap-3">
+                  <RiHospitalLine size={18} className="text-blue-500 flex-shrink-0 mt-0.5" />
+                  <div>
+                    <p className="text-xs font-black text-blue-700 uppercase tracking-wide mb-1">
+                      Hospital Location (Fixed)
+                    </p>
+                    <p className="text-sm text-blue-800 font-medium leading-relaxed">
+                      {hospitalAddress || `${hospitalCoords[1].toFixed(5)}, ${hospitalCoords[0].toFixed(5)}`}
+                    </p>
+                    <p className="text-[10px] text-blue-500 mt-1.5">
+                      Donors will see your hospital's registered address. Click "Edit Location" to use a different location.
+                    </p>
+                  </div>
+                </div>
+              ) : (
+                <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 flex items-start gap-3">
+                  <RiAlertLine size={18} className="text-amber-500 flex-shrink-0 mt-0.5" />
+                  <div>
+                    <p className="text-xs font-black text-amber-700 uppercase tracking-wide mb-1">
+                      No Hospital Location Set
+                    </p>
+                    <p className="text-sm text-amber-800">
+                      Your hospital profile doesn't have a location. Please use "Edit Location" to pin a location, or update your hospital profile.
+                    </p>
+                  </div>
+                </div>
+              )
+            ) : (
+              /* Show the MapPicker for custom location */
+              <div className="space-y-2">
+                <p className="text-xs text-slate-500 font-medium">
+                  Pin a different location (e.g., off-site clinic or accident scene)
+                </p>
+                <MapPicker value={customLocation} onChange={setCustomLocation} />
+                {customLocation && (
+                  <div className="flex items-center gap-2 text-xs text-green-700 bg-green-50 border border-green-200 rounded-lg px-3 py-2">
+                    <RiMapPinLine size={13} className="text-green-600" />
+                    Location selected — this will override the hospital address.
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
           <button type="submit" disabled={mut.isPending}

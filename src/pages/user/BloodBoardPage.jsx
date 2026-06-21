@@ -425,15 +425,16 @@ const BloodBoardPage = () => {
   const [filter, setFilter] = useState('All')
   const [urgentOnly, setUrgentOnly] = useState(false)
   const [donateTarget, setDonateTarget] = useState(null) // request to donate to
+  const [radius, setRadius] = useState(30)
 
   const coords = user?.location?.coordinates // GeoJSON [lng, lat]
   const userLng = coords?.[0]
   const userLat = coords?.[1]
   const hasLocation = userLat && userLng && userLat !== 0 && userLng !== 0
-  const boardParams = hasLocation ? { lat: userLat, lng: userLng, radius: 50 } : {}
+  const boardParams = hasLocation ? { lat: userLat, lng: userLng, radius } : {}
 
   const { data, isLoading } = useQuery({
-    queryKey: ['blood-board', userLat, userLng],
+    queryKey: ['blood-board', userLat, userLng, radius],
     queryFn: () => getBloodBoard(boardParams),
     refetchInterval: 30000,
   })
@@ -520,32 +521,60 @@ const BloodBoardPage = () => {
       )}
 
       {/* Filters */}
-      <div className="flex flex-wrap items-center gap-3">
-        <div className="flex flex-wrap gap-2">
-          {BLOOD_TYPES.map((t) => (
-            <button
-              key={t}
-              onClick={() => setFilter(t)}
-              className={`px-3 py-1.5 rounded-full text-xs font-bold transition ${
-                filter === t
-                  ? 'bg-red-600 text-white'
-                  : 'bg-white border border-slate-200 text-slate-600 hover:border-red-300'
-              }`}
-            >
-              {t}
-            </button>
-          ))}
+      <div className="space-y-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap gap-2">
+            {BLOOD_TYPES.map((t) => (
+              <button
+                key={t}
+                onClick={() => setFilter(t)}
+                className={`px-3 py-1.5 rounded-full text-xs font-bold transition ${
+                  filter === t
+                    ? 'bg-red-600 text-white'
+                    : 'bg-white border border-slate-200 text-slate-600 hover:border-red-300'
+                }`}
+              >
+                {t}
+              </button>
+            ))}
+          </div>
+          <button
+            onClick={() => setUrgentOnly(!urgentOnly)}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition border ${
+              urgentOnly
+                ? 'bg-red-600 text-white border-red-600'
+                : 'bg-white border-slate-200 text-slate-600 hover:border-red-300'
+            }`}
+          >
+            <RiAlertLine size={12} /> Urgent Only
+          </button>
         </div>
-        <button
-          onClick={() => setUrgentOnly(!urgentOnly)}
-          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition border ${
-            urgentOnly
-              ? 'bg-red-600 text-white border-red-600'
-              : 'bg-white border-slate-200 text-slate-600 hover:border-red-300'
-          }`}
-        >
-          <RiAlertLine size={12} /> Urgent Only
-        </button>
+
+        {hasLocation && (
+          <div className="bg-white border border-slate-200 rounded-xl px-4 py-3 flex items-center gap-4">
+            <RiMapPinLine size={15} className="text-red-500 flex-shrink-0" />
+            <div className="flex-1">
+              <div className="flex items-center justify-between mb-1">
+                <label className="text-xs font-bold text-slate-600">Search Radius</label>
+                <span className="text-xs font-black text-red-600 bg-red-50 px-2 py-0.5 rounded-full">
+                  {radius} km {radius <= 30 ? '· Emergency default' : '· Extended'}
+                </span>
+              </div>
+              <input
+                type="range"
+                min={5}
+                max={100}
+                step={5}
+                value={radius}
+                onChange={(e) => setRadius(Number(e.target.value))}
+                className="w-full accent-red-600 h-1.5"
+              />
+              <div className="flex justify-between text-[10px] text-slate-400 mt-1">
+                <span>5 km</span><span>100 km</span>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Cards */}

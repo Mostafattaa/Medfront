@@ -582,6 +582,7 @@ const HospitalBloodBoardPage = () => {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [manageTarget, setManageTarget] = useState(null);
+  const [radius, setRadius] = useState(30);
   const PER_PAGE = 8;
   const qc = useQueryClient();
 
@@ -589,10 +590,10 @@ const HospitalBloodBoardPage = () => {
   const hospitalLng = coords?.[0]
   const hospitalLat = coords?.[1]
   const hasLocation = hospitalLat && hospitalLng && hospitalLat !== 0 && hospitalLng !== 0
-  const boardParams = hasLocation ? { lat: hospitalLat, lng: hospitalLng, radius: 50 } : {}
+  const boardParams = hasLocation ? { lat: hospitalLat, lng: hospitalLng, radius } : {}
 
   const { data: boardData, isLoading, refetch, isFetching } = useQuery({
-    queryKey: ["hospital-blood-board", hospitalLat, hospitalLng],
+    queryKey: ["hospital-blood-board", hospitalLat, hospitalLng, radius],
     queryFn: () => getPublicBoard(boardParams),
     refetchInterval: 30000,
   });
@@ -676,43 +677,71 @@ const HospitalBloodBoardPage = () => {
       </div>
 
       {/* Filters & Search */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-4 rounded-3xl border border-slate-100 shadow-sm">
-        <div className="flex flex-wrap items-center gap-2">
-          {BLOOD_TYPES.map((t) => (
+      <div className="space-y-3 bg-white p-4 rounded-3xl border border-slate-100 shadow-sm">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center gap-2">
+            {BLOOD_TYPES.map((t) => (
+              <button
+                key={t}
+                onClick={() => setFilter(t)}
+                className={`px-4 py-2 rounded-xl text-xs font-black transition ${
+                  filter === t
+                    ? "bg-[#0060a8] text-white shadow-sm"
+                    : "bg-slate-50 border border-slate-100 text-slate-600 hover:border-blue-250 hover:bg-white"
+                }`}
+              >
+                {t}
+              </button>
+            ))}
             <button
-              key={t}
-              onClick={() => setFilter(t)}
-              className={`px-4 py-2 rounded-xl text-xs font-black transition ${
-                filter === t
-                  ? "bg-[#0060a8] text-white shadow-sm"
-                  : "bg-slate-50 border border-slate-100 text-slate-600 hover:border-blue-250 hover:bg-white"
+              onClick={() => setUrgentOnly(!urgentOnly)}
+              className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-black transition border ${
+                urgentOnly
+                  ? "bg-red-650 text-white border-red-650 shadow-sm"
+                  : "bg-slate-50 border-slate-100 text-slate-600 hover:border-red-300 hover:bg-white"
               }`}
             >
-              {t}
+              <RiAlertLine size={13} /> Urgent Only
             </button>
-          ))}
-          <button
-            onClick={() => setUrgentOnly(!urgentOnly)}
-            className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-black transition border ${
-              urgentOnly
-                ? "bg-red-650 text-white border-red-650 shadow-sm"
-                : "bg-slate-50 border-slate-100 text-slate-600 hover:border-red-300 hover:bg-white"
-            }`}
-          >
-            <RiAlertLine size={13} /> Urgent Only
-          </button>
+          </div>
+
+          <div className="relative w-full md:w-72">
+            <RiSearchLine className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search patient, notes..."
+              className="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 placeholder:text-slate-400 outline-none text-xs focus:border-[#0060a8] focus:bg-white transition"
+            />
+          </div>
         </div>
 
-        <div className="relative w-full md:w-72">
-          <RiSearchLine className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search patient, notes..."
-            className="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 placeholder:text-slate-400 outline-none text-xs focus:border-[#0060a8] focus:bg-white transition"
-          />
-        </div>
+        {hasLocation && (
+          <div className="flex items-center gap-4 pt-2 border-t border-slate-100">
+            <RiMapPinLine size={15} className="text-[#0060a8] flex-shrink-0" />
+            <div className="flex-1">
+              <div className="flex items-center justify-between mb-1">
+                <label className="text-xs font-bold text-slate-600">Search Radius</label>
+                <span className="text-xs font-black text-[#0060a8] bg-blue-50 px-2 py-0.5 rounded-full">
+                  {radius} km {radius <= 30 ? '· Emergency default' : '· Extended'}
+                </span>
+              </div>
+              <input
+                type="range"
+                min={5}
+                max={100}
+                step={5}
+                value={radius}
+                onChange={(e) => setRadius(Number(e.target.value))}
+                className="w-full accent-[#0060a8] h-1.5"
+              />
+              <div className="flex justify-between text-[10px] text-slate-400 mt-1">
+                <span>5 km</span><span>100 km</span>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Cards */}
