@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+﻿import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient, keepPreviousData } from "@tanstack/react-query";
 import {
   reviewRequest,
@@ -799,7 +799,7 @@ const HospitalBloodBoardPage = () => {
           onClose={() => setManageTarget(null)}
           onSuccess={() => {
             setManageTarget(null);
-            qc.invalidateQueries(["hospital-blood-board"]);
+            qc.invalidateQueries({ queryKey: ["hospital-blood-board"] });
           }}
         />
       )}

@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm, useWatch } from "react-hook-form";
 import { getProfile, updateProfile, uploadAvatar } from "../../api/user.api";
@@ -69,7 +69,7 @@ const ProfilePage = () => {
         user: res.data.user || res.data,
         role,
       });
-      qc.invalidateQueries(["profile"]);
+      qc.invalidateQueries({ queryKey: ["profile"] });
       toast.success("Profile updated");
     },
     onError: () => toast.error("Update failed"),
@@ -88,7 +88,7 @@ const ProfilePage = () => {
         user: res.data.user || res.data,
         role,
       });
-      qc.invalidateQueries(["profile"]);
+      qc.invalidateQueries({ queryKey: ["profile"] });
       toast.success("Avatar updated");
     },
     onError: () => toast.error("Upload failed"),

@@ -20,7 +20,7 @@ const HospitalNotificationsPage = () => {
 
   const readMut = useMutation({
     mutationFn: markHospitalNotifRead,
-    onSuccess: () => qc.invalidateQueries(["hospital-notifications"]),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["hospital-notifications"] }),
   });
 
   if (isLoading) return <LoadingSpinner fullPage />;

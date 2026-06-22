@@ -29,7 +29,7 @@ const MyRequestsPage = () => {
   const cancelMut = useMutation({
     mutationFn: ({ type, id }) => cancelRequest(type, id),
     onSuccess: () => {
-      qc.invalidateQueries(["my-requests"]);
+      qc.invalidateQueries({ queryKey: ["my-requests"] });
       toast.success("Request cancelled");
     },
     onError: (e) => toast.error(e.response?.data?.message || "Cancel failed"),
@@ -38,7 +38,7 @@ const MyRequestsPage = () => {
   const respondMut = useMutation({
     mutationFn: ({ id, response }) => respondToDonation(id, { response }),
     onSuccess: () => {
-      qc.invalidateQueries(["my-requests"]);
+      qc.invalidateQueries({ queryKey: ["my-requests"] });
       toast.success("Response sent");
     },
     onError: (e) => toast.error(e.response?.data?.message || "Response failed"),

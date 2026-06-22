@@ -1,4 +1,4 @@
-import { useState } from 'react'
+﻿import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
@@ -65,13 +65,13 @@ const AppointmentsPage = () => {
 
   const bookMut = useMutation({
     mutationFn: bookAppointment,
-    onSuccess: () => { qc.invalidateQueries(['appointments']); toast.success('Appointment booked'); reset(); setShowForm(false) },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['appointments'] }); toast.success('Appointment booked'); reset(); setShowForm(false) },
     onError: (e) => toast.error(e.response?.data?.message || 'Booking failed'),
   })
 
   const cancelMut = useMutation({
     mutationFn: cancelAppointment,
-    onSuccess: () => { qc.invalidateQueries(['appointments']); toast.success('Appointment cancelled') },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['appointments'] }); toast.success('Appointment cancelled') },
     onError: () => toast.error('Cancel failed'),
   })
 

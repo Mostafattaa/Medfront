@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+﻿import { useState, useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { getAllUsers, deleteUser, toggleUserBan } from '../../api/admin.api'
 import LoadingSpinner from '../../components/shared/LoadingSpinner.jsx'
@@ -36,13 +36,13 @@ const AdminUsersPage = () => {
 
   const banMut = useMutation({
     mutationFn: ({ id, isBanned }) => toggleUserBan(id, { isBanned }),
-    onSuccess: () => { qc.invalidateQueries(['admin-users']); toast.success('User status updated') },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['admin-users'] }); toast.success('User status updated') },
     onError: () => toast.error('Failed'),
   })
 
   const deleteMut = useMutation({
     mutationFn: deleteUser,
-    onSuccess: () => { qc.invalidateQueries(['admin-users']); toast.success('User deleted') },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['admin-users'] }); toast.success('User deleted') },
     onError: () => toast.error('Delete failed'),
   })
 

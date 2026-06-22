@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+﻿import { useState, useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { getMatchedDonors, setUserAvailability, getEligibleRequestsForDonor, assignDonorToRequest, scheduleAppointment } from '../../api/hospital.api'
 import BloodTypeBadge from '../../components/shared/BloodTypeBadge.jsx'
@@ -46,17 +46,17 @@ const MatchedDonorsPage = () => {
 
   const availMut = useMutation({
     mutationFn: ({ userId, isAvailable }) => setUserAvailability(userId, { isAvailable }),
-    onSuccess: () => { qc.invalidateQueries(['matched-donors']); toast.success('Availability updated') },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['matched-donors'] }); toast.success('Availability updated') },
     onError: () => toast.error('Update failed'),
   })
 
   const assignMut = useMutation({
     mutationFn: assignDonorToRequest,
     onSuccess: () => {
-      qc.invalidateQueries(['matched-donors'])
-      qc.invalidateQueries(['eligible-requests'])
-      qc.invalidateQueries(['hospital-requests'])
-      qc.invalidateQueries(['hospital-appointments'])
+      qc.invalidateQueries({ queryKey: ['matched-donors'] })
+      qc.invalidateQueries({ queryKey: ['eligible-requests'] })
+      qc.invalidateQueries({ queryKey: ['hospital-requests'] })
+      qc.invalidateQueries({ queryKey: ['hospital-appointments'] })
       toast.success('Donor assigned and appointment scheduled!')
       setAssignModal({ open: false, donor: null, request: null })
       setSelectedDonor(null)
@@ -91,8 +91,8 @@ const MatchedDonorsPage = () => {
   const scheduleMut = useMutation({
     mutationFn: (data) => scheduleAppointment(data),
     onSuccess: () => {
-      qc.invalidateQueries(['matched-donors']);
-      qc.invalidateQueries(['hospital-appointments']);
+      qc.invalidateQueries({ queryKey: ['matched-donors'] });
+      qc.invalidateQueries({ queryKey: ['hospital-appointments'] });
       toast.success('Appointment scheduled for general donation!');
       setAssignModal({ open: false, donor: null, request: null });
       setAppointmentDate('');

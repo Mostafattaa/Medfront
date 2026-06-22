@@ -17,13 +17,13 @@ const MedicalReportsPage = () => {
 
   const uploadMut = useMutation({
     mutationFn: (file) => { const fd = new FormData(); fd.append('report', file); return uploadReport(fd) },
-    onSuccess: () => { qc.invalidateQueries(['reports']); toast.success('Report uploaded') },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['reports'] }); toast.success('Report uploaded') },
     onError: () => toast.error('Upload failed'),
   })
 
   const deleteMut = useMutation({
     mutationFn: deleteReport,
-    onSuccess: () => { qc.invalidateQueries(['reports']); toast.success('Report deleted') },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['reports'] }); toast.success('Report deleted') },
     onError: () => toast.error('Delete failed'),
   })
 

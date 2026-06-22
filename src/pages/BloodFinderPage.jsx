@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   RiArrowRightLine,
@@ -418,8 +418,8 @@ const BloodFinderDonateModal = ({ request, onClose, onSuccess }) => {
         notes: `Responding to blood board request — ${request.bloodType} needed${request.location?.address ? ` at ${request.location.address}` : ""}`,
         ...(request.hospitalId?._id && { hospitalId: request.hospitalId._id }),
       });
-      qc.invalidateQueries(["blood-board"]);
-      qc.invalidateQueries(["appointments"]);
+      qc.invalidateQueries({ queryKey: ["blood-board"] });
+      qc.invalidateQueries({ queryKey: ["appointments"] });
       toast.success("Thank you! Request accepted and appointment booked.");
       onSuccess();
     } catch (err) {
@@ -906,7 +906,7 @@ export default function BloodFinderPage() {
           onClose={() => setManageTarget(null)}
           onSuccess={() => {
             setManageTarget(null);
-            qc.invalidateQueries(["blood-board"]);
+            qc.invalidateQueries({ queryKey: ["blood-board"] });
           }}
         />
       )}

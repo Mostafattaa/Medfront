@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+﻿import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import {
@@ -83,7 +83,7 @@ const HospitalAppointmentsPage = () => {
   const scheduleMut = useMutation({
     mutationFn: scheduleAppointment,
     onSuccess: () => {
-      qc.invalidateQueries(["hospital-appointments"]);
+      qc.invalidateQueries({ queryKey: ["hospital-appointments"] });
       toast.success("Appointment scheduled");
       reset();
       setShowForm(false);
@@ -94,7 +94,7 @@ const HospitalAppointmentsPage = () => {
   const completeMut = useMutation({
     mutationFn: ({ id, data }) => completeAppointment(id, data),
     onSuccess: () => {
-      qc.invalidateQueries(["hospital-appointments"]);
+      qc.invalidateQueries({ queryKey: ["hospital-appointments"] });
       toast.success("Marked as completed");
     },
     onError: (e) => toast.error(e.response?.data?.message || "Failed"),
@@ -103,7 +103,7 @@ const HospitalAppointmentsPage = () => {
   const rescheduleMut = useMutation({
     mutationFn: ({ id, date }) => rescheduleAppointment(id, { date }),
     onSuccess: () => {
-      qc.invalidateQueries(["hospital-appointments"]);
+      qc.invalidateQueries({ queryKey: ["hospital-appointments"] });
       toast.success("Rescheduled");
       setRescheduleDialog(null);
     },
@@ -113,7 +113,7 @@ const HospitalAppointmentsPage = () => {
   const cancelMut = useMutation({
     mutationFn: (id) => cancelAppointment(id),
     onSuccess: () => {
-      qc.invalidateQueries(["hospital-appointments"]);
+      qc.invalidateQueries({ queryKey: ["hospital-appointments"] });
       toast.success("Cancelled");
       setCancelDialog(null);
     },
@@ -123,8 +123,8 @@ const HospitalAppointmentsPage = () => {
   const acceptRescheduleMut = useMutation({
     mutationFn: (appointmentId) => acceptRescheduleRequest(appointmentId),
     onSuccess: () => {
-      qc.invalidateQueries(["hospital-appointments"]);
-      qc.invalidateQueries(["pending-reschedules"]);
+      qc.invalidateQueries({ queryKey: ["hospital-appointments"] });
+      qc.invalidateQueries({ queryKey: ["pending-reschedules"] });
       toast.success("Reschedule request accepted!");
     },
     onError: (e) => toast.error(e.response?.data?.message || "Failed to accept"),
@@ -133,8 +133,8 @@ const HospitalAppointmentsPage = () => {
   const proposeRescheduleMut = useMutation({
     mutationFn: ({ appointmentId, proposedDate }) => proposeRescheduleDate(appointmentId, proposedDate),
     onSuccess: () => {
-      qc.invalidateQueries(["hospital-appointments"]);
-      qc.invalidateQueries(["pending-reschedules"]);
+      qc.invalidateQueries({ queryKey: ["hospital-appointments"] });
+      qc.invalidateQueries({ queryKey: ["pending-reschedules"] });
       toast.success("Alternative date proposed!");
       setProposeDialog(null);
     },

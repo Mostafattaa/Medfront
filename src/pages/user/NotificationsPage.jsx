@@ -32,7 +32,7 @@ const NotificationsPage = () => {
     mutationFn: markNotifRead,
     onSuccess: (_, id) => {
       markRead(id);
-      qc.invalidateQueries(["notifications"]);
+      qc.invalidateQueries({ queryKey: ["notifications"] });
     },
   });
 
@@ -40,7 +40,7 @@ const NotificationsPage = () => {
     mutationFn: markAllNotifsRead,
     onSuccess: () => {
       markAllRead();
-      qc.invalidateQueries(["notifications"]);
+      qc.invalidateQueries({ queryKey: ["notifications"] });
       toast.success("All marked as read");
     },
   });

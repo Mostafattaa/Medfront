@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+﻿import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import {
   getDashboard,
@@ -61,7 +61,7 @@ const UserDashboard = () => {
 
   const readMut = useMutation({
     mutationFn: markNotifRead,
-    onSuccess: () => qc.invalidateQueries(["notifications"]),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["notifications"] }),
   });
 
   const stats = dashData?.data;

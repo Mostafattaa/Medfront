@@ -1,4 +1,4 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+﻿import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { getDashboardStats, getAllHospitals, verifyHospital, getAllDonationRequests } from '../../api/admin.api'
 import LoadingSpinner from '../../components/shared/LoadingSpinner.jsx'
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } from 'recharts'
@@ -48,7 +48,7 @@ const AdminDashboard = () => {
 
   const verifyMut = useMutation({
     mutationFn: verifyHospital,
-    onSuccess: () => { qc.invalidateQueries(['admin-hospitals']); toast.success('Hospital Authorized') },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['admin-hospitals'] }); toast.success('Hospital Authorized') },
     onError: () => toast.error('Authorization failed'),
   })
 

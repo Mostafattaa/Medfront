@@ -1,4 +1,4 @@
-import { useParams, useNavigate } from "react-router-dom";
+﻿import { useParams, useNavigate } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { 
   getRequestById, 
@@ -93,13 +93,13 @@ const RequestDetailPage = () => {
         appointmentDate 
       }),
     onSuccess: () => {
-      qc.invalidateQueries(["hospital-requests"]);
-      qc.invalidateQueries(["request-detail", type, id]);
+      qc.invalidateQueries({ queryKey: ["hospital-requests"] });
+      qc.invalidateQueries({ queryKey: ["request-detail", type, id] });
       toast.success("Request reviewed");
     },
     onError: (e) => {
       toast.error(e.response?.data?.message || "Review failed");
-      qc.invalidateQueries(["request-detail", type, id]);
+      qc.invalidateQueries({ queryKey: ["request-detail", type, id] });
     },
   });
 
@@ -107,8 +107,8 @@ const RequestDetailPage = () => {
     mutationFn: ({ donorId, requestId, appointmentDate }) =>
       assignDonorToRequest({ donorId, requestId, appointmentDate }),
     onSuccess: () => {
-      qc.invalidateQueries(["hospital-requests"]);
-      qc.invalidateQueries(["request-detail", type, id]);
+      qc.invalidateQueries({ queryKey: ["hospital-requests"] });
+      qc.invalidateQueries({ queryKey: ["request-detail", type, id] });
       toast.success("Donor assigned and appointments scheduled");
       setShowDonorModal(false);
       setShowAppointmentModal(false);

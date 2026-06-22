@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+﻿import { useState, useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { getAllDonationRequests, updateDonationRequest } from '../../api/admin.api'
 import LoadingSpinner from '../../components/shared/LoadingSpinner.jsx'
@@ -35,8 +35,8 @@ const AdminDonationRequestsPage = () => {
   const updateMut = useMutation({
     mutationFn: ({ id, status }) => updateDonationRequest(id, { status }),
     onSuccess: () => {
-      qc.invalidateQueries(['admin-donation-requests'])
-      qc.invalidateQueries(['admin-stats'])
+      qc.invalidateQueries({ queryKey: ['admin-donation-requests'] })
+      qc.invalidateQueries({ queryKey: ['admin-stats'] })
       toast.success('Status updated successfully')
     },
     onError: () => toast.error('Platform override failed'),

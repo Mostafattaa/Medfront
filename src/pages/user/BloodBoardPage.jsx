@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+﻿import { useState, useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient, keepPreviousData } from '@tanstack/react-query'
 import {
   getBloodBoard,
@@ -82,9 +82,9 @@ const DonateModal = ({ request, onClose, onSuccess }) => {
         }`,
         ...(request.hospitalId?._id && { hospitalId: request.hospitalId._id }),
       })
-      qc.invalidateQueries(['blood-board'])
-      qc.invalidateQueries(['appointments'])
-      qc.invalidateQueries(['user-dashboard'])
+      qc.invalidateQueries({ queryKey: ['blood-board'] })
+      qc.invalidateQueries({ queryKey: ['appointments'] })
+      qc.invalidateQueries({ queryKey: ['user-dashboard'] })
       toast.success('Thank you! Request accepted and appointment booked.')
       onSuccess()
     } catch (err) {

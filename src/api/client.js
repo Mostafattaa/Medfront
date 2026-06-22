@@ -67,6 +67,7 @@ client.interceptors.response.use(
           refreshToken: currentState.refreshToken,
           user: currentState.user,
           role: currentState.role,
+          hasMedicalRecord: currentState.hasMedicalRecord,
         });
         processQueue(null, data.accessToken);
         original.headers.Authorization = `Bearer ${data.accessToken}`;

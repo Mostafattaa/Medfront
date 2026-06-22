@@ -27,7 +27,7 @@ const HospitalProfilePage = () => {
   const mut = useMutation({
     mutationFn: updateHospitalProfile,
     onSuccess: () => {
-      qc.invalidateQueries(["hospital-profile"]);
+      qc.invalidateQueries({ queryKey: ["hospital-profile"] });
       toast.success("Profile updated");
       setEditing(false);
     },

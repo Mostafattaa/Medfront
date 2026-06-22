@@ -1,4 +1,4 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+﻿import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { getProfile, updateProfile, uploadAvatar } from '../../api/user.api'
 import useAuthStore from '../../store/authStore'
@@ -28,7 +28,7 @@ const AdminProfilePage = () => {
     mutationFn: updateProfile,
     onSuccess: (res) => {
       setAuth({ accessToken, refreshToken, user: res.data.user || res.data, role })
-      qc.invalidateQueries(['profile'])
+      qc.invalidateQueries({ queryKey: ['profile'] })
       toast.success('Profile updated')
     },
     onError: () => toast.error('Update failed'),
@@ -38,7 +38,7 @@ const AdminProfilePage = () => {
     mutationFn: (file) => { const fd = new FormData(); fd.append('avatar', file); return uploadAvatar(fd) },
     onSuccess: (res) => {
       setAuth({ accessToken, refreshToken, user: res.data.user || res.data, role })
-      qc.invalidateQueries(['profile'])
+      qc.invalidateQueries({ queryKey: ['profile'] })
       toast.success('Avatar updated')
     },
     onError: () => toast.error('Upload failed'),

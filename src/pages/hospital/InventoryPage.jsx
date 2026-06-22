@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import {
@@ -149,7 +149,7 @@ const InventoryPage = () => {
   const addMut = useMutation({
     mutationFn: addInventory,
     onSuccess: () => {
-      qc.invalidateQueries(["inventory"]);
+      qc.invalidateQueries({ queryKey: ["inventory"] });
       toast.success("Inventory added");
       reset();
       setShowForm(false);
@@ -161,7 +161,7 @@ const InventoryPage = () => {
   const updateMut = useMutation({
     mutationFn: ({ id, data }) => updateInventory(id, data),
     onSuccess: () => {
-      qc.invalidateQueries(["inventory"]);
+      qc.invalidateQueries({ queryKey: ["inventory"] });
       toast.success("Updated");
       setEditItem(null);
       setShowForm(false);

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+﻿import { useState, useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { getAllHospitals, deleteHospital, verifyHospital, rejectHospital } from '../../api/admin.api'
 import LoadingSpinner from '../../components/shared/LoadingSpinner.jsx'
@@ -38,14 +38,14 @@ const AdminHospitalsPage = () => {
 
   const verifyMut = useMutation({
     mutationFn: verifyHospital,
-    onSuccess: () => { qc.invalidateQueries(['admin-hospitals']); toast.success('Hospital verified') },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['admin-hospitals'] }); toast.success('Hospital verified') },
     onError: () => toast.error('Failed'),
   })
 
   const rejectMut = useMutation({
     mutationFn: ({ id, reason }) => rejectHospital(id, reason),
     onSuccess: () => {
-      qc.invalidateQueries(['admin-hospitals'])
+      qc.invalidateQueries({ queryKey: ['admin-hospitals'] })
       toast.success('Hospital rejected and notified')
       setRejectReason(null)
     },
@@ -54,7 +54,7 @@ const AdminHospitalsPage = () => {
 
   const deleteMut = useMutation({
     mutationFn: deleteHospital,
-    onSuccess: () => { qc.invalidateQueries(['admin-hospitals']); toast.success('Hospital deleted') },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['admin-hospitals'] }); toast.success('Hospital deleted') },
     onError: () => toast.error('Delete failed'),
   })
 

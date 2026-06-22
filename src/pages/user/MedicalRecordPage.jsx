@@ -1,4 +1,4 @@
-import { forwardRef } from "react";
+﻿import { forwardRef } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import {
@@ -95,9 +95,9 @@ const MedicalRecordPage = () => {
     mutationFn: (d) =>
       recordData ? updateMedicalRecord(d) : saveMedicalRecord(d),
     onSuccess: () => {
-      qc.invalidateQueries(["medical-record"]);
-      qc.invalidateQueries(["eligibility"]);
-      qc.invalidateQueries(["user-dashboard"]);
+      qc.invalidateQueries({ queryKey: ["medical-record"] });
+      qc.invalidateQueries({ queryKey: ["eligibility"] });
+      qc.invalidateQueries({ queryKey: ["user-dashboard"] });
 
       // Update store so redirection doesn't happen again
       useAuthStore.getState().setAuth({
