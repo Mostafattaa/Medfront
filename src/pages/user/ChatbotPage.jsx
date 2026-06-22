@@ -588,10 +588,15 @@ const ScanChat = ({ onBack }) => {
                 <div className="bg-slate-50 rounded-lg p-2.5 border border-slate-100 text-xs">
                   <div className="flex justify-between items-center mb-1.5">
                     <span className="text-slate-400 font-semibold">Confidence Score</span>
-                    <span className="font-bold text-primary">{(m.confidence * 100).toFixed(2)}%</span>
+                    <span className="font-bold text-primary">
+                      {m.confidence != null ? `${(m.confidence * 100).toFixed(2)}%` : "N/A"}
+                    </span>
                   </div>
                   <div className="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
-                    <div className="bg-primary h-full rounded-full transition-all duration-500" style={{ width: `${m.confidence * 100}%` }} />
+                    <div
+                      className="bg-primary h-full rounded-full transition-all duration-500"
+                      style={{ width: m.confidence != null ? `${m.confidence * 100}%` : "0%" }}
+                    />
                   </div>
                 </div>
                 <div className="relative bg-slate-50 rounded-lg p-3 border border-slate-100 text-xs leading-relaxed text-right font-sans" dir="rtl">

@@ -246,7 +246,7 @@ const SupportPage = () => {
         <div className="grid sm:grid-cols-3 gap-4">
           {[
             { label: "Email", value: "support@medbridge.eg", icon: RiMailLine },
-            { label: "Working Hours", value: "Sun – Thu: 9am – 6pm (EGY)", icon: RiCustomerServiceLine },
+            { label: "Working Hours", value: "24/7 Customer support", icon: RiCustomerServiceLine },
             { label: "Emergency", value: "For medical emergencies, call 123", icon: RiDropLine },
           ].map(({ label, value, icon: Icon }) => (
             <div key={label} className="bg-white rounded-xl border border-slate-100 shadow-sm p-4 text-center">
