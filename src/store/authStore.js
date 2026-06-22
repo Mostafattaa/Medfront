@@ -20,7 +20,7 @@ const useAuthStore = create(
         }),
 
       clearAuth: () =>
-        set({ accessToken: null, refreshToken: null, user: null, role: null }),
+        set({ accessToken: null, refreshToken: null, user: null, role: null, hasMedicalRecord: false }),
     }),
     { name: "medbridge-auth" },
   ),
